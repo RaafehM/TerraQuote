@@ -85,8 +85,11 @@ func NewClient(ctx context.Context, cfg Config) (*Client, error) {
 	var credential azcore.TokenCredential
 	var err error
 
-	// Try service principal authentication first
+	// Try authentication methods in order of precedence.
+	// The Azure Retail Prices API is public and doesn't require authentication,
+	// but we support it for future extensibility and consistency with other providers.
 	if cfg.ClientID != "" && cfg.ClientSecret != "" && cfg.TenantID != "" {
+		// Method 1: Service Principal authentication (explicit credentials).
 		credential, err = azidentity.NewClientSecretCredential(
 			cfg.TenantID,
 			cfg.ClientID,
@@ -97,13 +100,13 @@ func NewClient(ctx context.Context, cfg Config) (*Client, error) {
 			return nil, fmt.Errorf("failed to create service principal credential: %w", err)
 		}
 	} else if cfg.UseManagedIdentity {
-		// Try managed identity authentication
+		// Method 2: Managed Identity authentication (for Azure-hosted environments).
 		credential, err = azidentity.NewManagedIdentityCredential(nil)
 		if err != nil {
 			return nil, fmt.Errorf("failed to create managed identity credential: %w", err)
 		}
 	} else {
-		// Try environment variables
+		// Method 3: Try environment variables for service principal.
 		clientID := os.Getenv("AZURE_CLIENT_ID")
 		clientSecret := os.Getenv("AZURE_CLIENT_SECRET")
 		tenantID := os.Getenv("AZURE_TENANT_ID")
@@ -116,14 +119,16 @@ func NewClient(ctx context.Context, cfg Config) (*Client, error) {
 				nil,
 			)
 			if err != nil {
-				// Log error but continue without authentication (public API)
+				// Log error but continue without authentication (public API).
+				// Authentication failures don't prevent using the public API.
 				credential = nil
 			}
 		} else {
-			// Try default credential chain
+			// Method 4: Try default credential chain (Azure CLI, etc.).
 			credential, err = azidentity.NewDefaultAzureCredential(nil)
 			if err != nil {
-				// No authentication available, but that's OK for public API
+				// No authentication available, but that's OK for public API.
+				// The API works without authentication, so we continue.
 				credential = nil
 			}
 		}

@@ -13,17 +13,25 @@ import (
 )
 
 // LocalConfig holds configuration for local filesystem storage.
+// This is the simplest storage backend, storing artifacts as files on the local filesystem.
+// Useful for development, testing, and single-machine deployments.
 type LocalConfig struct {
 	// BasePath is the base directory for storing artifacts.
+	// All artifacts are stored under this directory with their metadata in .meta files.
 	BasePath string
 }
 
 // LocalBackend implements StorageBackend using the local filesystem.
+// Artifacts are stored as regular files with corresponding .meta files for metadata.
+// This backend calculates SHA256 checksums automatically and stores them in metadata.
 type LocalBackend struct {
+	// basePath is the root directory where all artifacts are stored.
 	basePath string
 }
 
 // NewLocalBackend creates a new local filesystem storage backend.
+// The base directory is created automatically if it doesn't exist.
+// Returns an error if the base path cannot be created or is invalid.
 func NewLocalBackend(cfg LocalConfig) (*LocalBackend, error) {
 	if cfg.BasePath == "" {
 		return nil, ErrInvalidConfig{Message: "BasePath is required for local storage backend"}
@@ -57,7 +65,9 @@ func (b *LocalBackend) Upload(ctx context.Context, name string, reader io.Reader
 	}
 	defer file.Close()
 
-	// Copy data and calculate checksum
+	// Copy data and calculate SHA256 checksum in parallel.
+	// Using MultiWriter allows us to write to both the file and the hash calculator
+	// simultaneously, avoiding the need to read the file twice.
 	hasher := sha256.New()
 	multiWriter := io.MultiWriter(file, hasher)
 
@@ -115,6 +125,11 @@ func (b *LocalBackend) Download(ctx context.Context, path string) (io.ReadCloser
 }
 
 // List lists all artifacts in the local filesystem matching the prefix.
+// This recursively walks the base directory to find all artifacts that match the prefix.
+// Metadata files (.meta) are read to populate artifact information.
+//
+// Returns a list of artifact information including path, metadata, and size.
+// This is useful for finding the latest artifact or listing all available caches.
 func (b *LocalBackend) List(ctx context.Context, prefix string) ([]ArtifactInfo, error) {
 	var artifacts []ArtifactInfo
 
@@ -163,6 +178,8 @@ func (b *LocalBackend) List(ctx context.Context, prefix string) ([]ArtifactInfo,
 }
 
 // Delete deletes an artifact from the local filesystem.
+// This permanently removes both the artifact file and its associated metadata file (.meta).
+// Returns an error if the artifact doesn't exist or deletion fails.
 func (b *LocalBackend) Delete(ctx context.Context, path string) error {
 	filePath := filepath.Join(b.basePath, path)
 	metadataPath := filePath + ".meta"
@@ -179,6 +196,8 @@ func (b *LocalBackend) Delete(ctx context.Context, path string) error {
 }
 
 // Exists checks if an artifact exists in the local filesystem.
+// This is a lightweight check that doesn't read the file contents,
+// just verifies the file exists at the given path.
 func (b *LocalBackend) Exists(ctx context.Context, path string) (bool, error) {
 	filePath := filepath.Join(b.basePath, path)
 	_, err := os.Stat(filePath)

@@ -44,7 +44,12 @@ type PriceResponse struct {
 }
 
 // ExtractPricingData extracts pricing information from Azure Retail Prices API response.
-// Returns a slice of Price structs, one for each price item found.
+// This parses the JSON response from the Azure Retail Prices API and normalizes
+// the pricing data into our standard Price format. The function handles multiple
+// price items in a single response and filters out zero prices.
+//
+// Returns a slice of Price structs, one for each valid price item found.
+// Zero prices are filtered out as they typically represent free tiers or included services.
 func ExtractPricingData(responseJSON string) ([]pricing.Price, error) {
 	var response PriceResponse
 	if err := json.Unmarshal([]byte(responseJSON), &response); err != nil {
@@ -68,13 +73,19 @@ func ExtractPricingData(responseJSON string) ([]pricing.Price, error) {
 }
 
 // extractPriceFromItem extracts a Price from a PriceItem.
+// This normalizes Azure-specific pricing data into our standard Price format,
+// handling service name normalization, region mapping, and SKU identification.
+//
+// The function uses retail price if available, falling back to unit price.
+// Zero prices are skipped as they represent free tiers or included services.
 func extractPriceFromItem(item PriceItem) (*pricing.Price, error) {
-	// Skip if no price available
+	// Skip if no price available (free tier or included service).
 	if item.RetailPrice == 0 && item.UnitPrice == 0 {
 		return nil, nil
 	}
 
-	// Use retail price if available, otherwise unit price
+	// Use retail price if available, otherwise fall back to unit price.
+	// Retail price is the standard pricing, unit price is a fallback for some item types.
 	priceAmount := item.RetailPrice
 	if priceAmount == 0 {
 		priceAmount = item.UnitPrice

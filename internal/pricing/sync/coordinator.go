@@ -15,12 +15,27 @@ import (
 )
 
 // Coordinator orchestrates pricing data synchronization across multiple cloud providers.
+// It manages parallel execution of sync operations, progress tracking, and result aggregation.
+// The coordinator is designed to handle syncs for AWS, Azure, and GCP simultaneously,
+// with each provider running in its own goroutine for optimal performance.
 type Coordinator struct {
-	db          *cache.DB
-	awsClient   *aws.Client
+	// db is the database connection for storing synced pricing data.
+	db *cache.DB
+
+	// awsClient is the AWS Pricing API client.
+	// If nil, AWS sync operations will be skipped.
+	awsClient *aws.Client
+
+	// azureClient is the Azure Retail Prices API client.
+	// If nil, Azure sync operations will be skipped.
 	azureClient *azure.Client
-	gcpClient   *gcp.Client
-	progress    *ProgressTracker
+
+	// gcpClient is the GCP Cloud Billing API client.
+	// If nil, GCP sync operations will be skipped.
+	gcpClient *gcp.Client
+
+	// progress tracks the progress of sync operations across all providers.
+	progress *ProgressTracker
 }
 
 // Config holds configuration for the sync coordinator.
@@ -42,6 +57,11 @@ type Config struct {
 }
 
 // NewCoordinator creates a new sync coordinator with the given configuration.
+// The coordinator requires at least a database connection. Provider clients are optional;
+// if a client is nil, that provider's sync will be skipped when calling SyncAllProviders.
+//
+// The coordinator initializes a progress tracker to monitor sync operations.
+// This allows callers to track progress in real-time during long-running syncs.
 func NewCoordinator(cfg Config) (*Coordinator, error) {
 	if cfg.DB == nil {
 		return nil, fmt.Errorf("database connection is required")
@@ -57,17 +77,46 @@ func NewCoordinator(cfg Config) (*Coordinator, error) {
 }
 
 // SyncResult represents the result of a sync operation for a single provider.
+// This is returned by both SyncProvider and SyncAllProviders to report
+// the outcome of each provider's sync operation.
 type SyncResult struct {
-	Provider    pricing.Provider
-	Success     bool
-	EntryCount  int
-	Error       error
-	Duration    time.Duration
-	Services    []string
+	// Provider is the cloud provider that was synced.
+	Provider pricing.Provider
+
+	// Success indicates whether the sync completed successfully.
+	// If false, check the Error field for details.
+	Success bool
+
+	// EntryCount is the number of pricing entries that were synced and stored.
+	EntryCount int
+
+	// Error contains any error that occurred during the sync operation.
+	// Nil if the sync was successful.
+	Error error
+
+	// Duration is the time taken to complete the sync operation.
+	Duration time.Duration
+
+	// Services is a list of service names that were synced (e.g., ["ec2", "rds", "s3"]).
+	// This provides visibility into which services were processed.
+	Services []string
 }
 
 // SyncAllProviders syncs pricing data for all configured providers in parallel.
-// Returns a map of provider to sync result.
+// This is the primary method for syncing multiple providers simultaneously.
+//
+// Each provider with a non-nil client is synced in its own goroutine, allowing
+// AWS, Azure, and GCP syncs to run concurrently for optimal performance.
+// The function waits for all provider syncs to complete before returning.
+//
+// The region parameter is optional. If empty, all regions are synced for each provider.
+// If specified, only that region is synced (provider-specific region format).
+//
+// Results are stored in the database automatically. Each provider's result is tracked
+// in the progress tracker for real-time monitoring.
+//
+// Returns a map of provider to sync result, allowing callers to inspect the outcome
+// for each provider individually. Returns an error only if no providers are configured.
 func (c *Coordinator) SyncAllProviders(ctx context.Context, region string) (map[pricing.Provider]SyncResult, error) {
 	results := make(map[pricing.Provider]SyncResult)
 	var wg sync.WaitGroup
@@ -120,7 +169,9 @@ func (c *Coordinator) SyncAllProviders(ctx context.Context, region string) (map[
 		return nil, fmt.Errorf("no providers configured")
 	}
 
-	// Sync all providers in parallel
+	// Sync all providers in parallel using goroutines.
+	// Each provider syncs independently, and we use a WaitGroup to wait for all to complete.
+	// Results are collected in a thread-safe map using a mutex.
 	for _, p := range providers {
 		wg.Add(1)
 		go func(provider pricing.Provider, syncFunc func(context.Context, string) ([]pricing.Price, error)) {
@@ -182,6 +233,18 @@ func (c *Coordinator) SyncAllProviders(ctx context.Context, region string) (map[
 }
 
 // SyncProvider syncs pricing data for a specific provider.
+// This method is useful when you only want to sync a single provider rather than all providers.
+//
+// The provider must have a corresponding client configured (awsClient, azureClient, or gcpClient).
+// If the client is nil, an error is returned indicating the provider is not configured.
+//
+// The region parameter is optional. If empty, all regions are synced for the provider.
+// If specified, only that region is synced (provider-specific region format).
+//
+// Results are automatically stored in the database. Progress is tracked in the progress tracker.
+//
+// Returns a SyncResult with details about the sync operation, or an error if the provider
+// is not configured or if the sync fails.
 func (c *Coordinator) SyncProvider(ctx context.Context, provider pricing.Provider, region string) (SyncResult, error) {
 	c.progress.StartProvider(provider)
 	defer c.progress.CompleteProvider(provider)

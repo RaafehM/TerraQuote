@@ -9,24 +9,39 @@ import (
 )
 
 // ServiceSyncConfig holds configuration for syncing a specific GCP service.
+// This allows fine-grained control over which pricing data to fetch for a service.
 type ServiceSyncConfig struct {
 	// ServiceID is the GCP service ID (e.g., "6F81-5844-456A" for Compute Engine).
-	// If empty, syncs all services.
+	// GCP service IDs are unique identifiers assigned by Google. If empty, syncs all services.
 	ServiceID string
 
 	// Region filters by region (e.g., "us-central1", "europe-west1").
-	// If empty, syncs all regions.
+	// If empty, syncs pricing for all regions. This is useful for getting
+	// comprehensive pricing data or for services available globally.
 	Region string
 
-	// Category filters by service category (e.g., "Compute", "Storage").
+	// Category filters by service category (e.g., "Compute", "Storage", "Database").
+	// This narrows down the SKUs fetched to a specific category within the service.
+	// If empty, all categories for the service are synced.
 	Category string
 
 	// UsageType filters by usage type (e.g., "OnDemand", "Preemptible").
+	// GCP offers different pricing for different usage types (on-demand vs preemptible VMs).
+	// If empty, all usage types are synced.
 	UsageType string
 }
 
 // SyncService syncs pricing data for a specific GCP service.
-// It lists SKUs, filters them, extracts pricing data, and returns normalized Price structs.
+// This is the core method for syncing GCP pricing data. It:
+//   1. Lists SKUs from the GCP Cloud Billing Catalog API
+//   2. Filters SKUs based on the configuration (service, region, category, usage type)
+//   3. Extracts pricing data from the filtered SKUs
+//   4. Returns normalized Price structs ready for storage in the cache
+//
+// The function handles GCP's tiered pricing model by extracting the base tier price.
+// Results are automatically normalized to our standard Price format.
+//
+// Returns a slice of Price structs and any error encountered during the sync.
 func (c *Client) SyncService(ctx context.Context, config ServiceSyncConfig) ([]pricing.Price, error) {
 	// Apply filters
 	filter := SKUFilter{

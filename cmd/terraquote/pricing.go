@@ -92,17 +92,32 @@ func init() {
 	uploadCmd.Flags().StringVar(&providersFlag, "provider", "", "Provider to upload (optional, uploads all if not specified)")
 }
 
+// runSync executes the pricing sync command.
+// This command syncs pricing data from cloud provider APIs and stores it in the local cache.
+// It supports syncing all providers or specific providers, with optional region filtering.
+//
+// The function:
+//   1. Initializes the local SQLite cache database
+//   2. Parses provider flags to determine which providers to sync
+//   3. Creates API clients for each provider (with credential detection)
+//   4. Uses the sync coordinator to perform parallel syncs
+//   5. Displays results with progress information
+//
+// GCP requires GCP_PROJECT_ID environment variable. If not set, GCP sync is skipped
+// (with a warning if verbose mode is enabled).
 func runSync(cmd *cobra.Command, args []string) error {
 	ctx := context.Background()
 
-	// Initialize database
+	// Initialize database connection to the local SQLite cache.
+	// The cache stores all synced pricing data for fast lookups during cost estimation.
 	db, err := cache.NewDB(cache.Config{})
 	if err != nil {
 		return fmt.Errorf("failed to initialize database: %w", err)
 	}
 	defer db.Close()
 
-	// Parse providers
+	// Parse providers from the --providers flag.
+	// If the flag is empty, default to syncing all providers (AWS, Azure, GCP).
 	var providers []pricing.Provider
 	if providersFlag != "" {
 		providerStrs := strings.Split(providersFlag, ",")
@@ -119,12 +134,19 @@ func runSync(cmd *cobra.Command, args []string) error {
 				return fmt.Errorf("unknown provider: %s", p)
 			}
 		}
-	} else {
-		// Default to all providers
-		providers = []pricing.Provider{pricing.ProviderAWS, pricing.ProviderAzure, pricing.ProviderGCP}
-	}
+		} else {
+			// Default to all providers if --providers flag is not specified.
+			providers = []pricing.Provider{pricing.ProviderAWS, pricing.ProviderAzure, pricing.ProviderGCP}
+		}
 
-	// Create clients for requested providers
+	// Create API clients for requested providers.
+	// Each provider uses its own authentication mechanism:
+	//   - AWS: Uses AWS SDK default credential chain (env vars, IAM role, ~/.aws/credentials)
+	//   - Azure: Public API (no auth required), but supports authentication for extensibility
+	//   - GCP: Requires GCP_PROJECT_ID environment variable and uses Application Default Credentials
+	//
+	// If a client fails to create, it's skipped (with a warning in verbose mode).
+	// This allows partial syncs when some providers aren't configured.
 	var awsClient *aws.Client
 	var azureClient *azure.Client
 	var gcpClient *gcp.Client
@@ -132,6 +154,7 @@ func runSync(cmd *cobra.Command, args []string) error {
 	for _, p := range providers {
 		switch p {
 		case pricing.ProviderAWS:
+			// AWS client uses default credential chain - no explicit credentials needed.
 			awsCfg := aws.Config{}
 			client, err := aws.NewClient(ctx, awsCfg)
 			if err != nil {
@@ -142,6 +165,7 @@ func runSync(cmd *cobra.Command, args []string) error {
 				awsClient = client
 			}
 		case pricing.ProviderAzure:
+			// Azure client works without authentication (public API).
 			azureCfg := azure.Config{}
 			client, err := azure.NewClient(ctx, azureCfg)
 			if err != nil {
@@ -152,7 +176,8 @@ func runSync(cmd *cobra.Command, args []string) error {
 				azureClient = client
 			}
 		case pricing.ProviderGCP:
-			// GCP requires project ID - try from environment
+			// GCP requires project ID - try from environment variable.
+			// If not set, GCP sync is skipped (this is expected in some environments).
 			projectID := os.Getenv("GCP_PROJECT_ID")
 			if projectID == "" {
 				if verboseFlag {
@@ -167,13 +192,14 @@ func runSync(cmd *cobra.Command, args []string) error {
 					}
 				} else {
 					gcpClient = client
-					defer client.Close()
+					defer client.Close() // GCP client needs explicit cleanup
 				}
 			}
 		}
 	}
 
-	// Create coordinator
+	// Create sync coordinator to orchestrate the pricing data sync.
+	// The coordinator manages parallel execution, progress tracking, and result aggregation.
 	coordinator, err := sync.NewCoordinator(sync.Config{
 		DB:          db,
 		AWSClient:   awsClient,
@@ -184,9 +210,11 @@ func runSync(cmd *cobra.Command, args []string) error {
 		return fmt.Errorf("failed to create coordinator: %w", err)
 	}
 
-	// Perform sync
+	// Perform sync operation.
+	// If only one provider is requested, use SyncProvider for simpler output.
+	// If multiple providers, use SyncAllProviders for parallel execution.
 	if len(providers) == 1 {
-		// Sync single provider
+		// Sync single provider with detailed result reporting.
 		result, err := coordinator.SyncProvider(ctx, providers[0], regionFlag)
 		if err != nil {
 			return fmt.Errorf("sync failed: %w", err)
@@ -207,9 +235,11 @@ func runSync(cmd *cobra.Command, args []string) error {
 				return result.Error
 			}
 		}
-	} else {
-		// Sync all providers
-		results, err := coordinator.SyncAllProviders(ctx, regionFlag)
+		} else {
+			// Sync all providers in parallel for optimal performance.
+			// Each provider syncs in its own goroutine, allowing AWS, Azure, and GCP
+			// to sync simultaneously rather than sequentially.
+			results, err := coordinator.SyncAllProviders(ctx, regionFlag)
 		if err != nil {
 			return fmt.Errorf("sync failed: %w", err)
 		}
@@ -235,15 +265,23 @@ func runSync(cmd *cobra.Command, args []string) error {
 	return nil
 }
 
+// runStatus executes the pricing status command.
+// This command displays information about the local pricing cache, including:
+//   - Last sync time for each provider
+//   - Version information
+//   - Total number of pricing entries per provider
+//
+// This is useful for checking cache freshness and understanding what pricing data
+// is available locally before running cost estimation.
 func runStatus(cmd *cobra.Command, args []string) error {
-	// Initialize database
+	// Initialize database connection to read cache status.
 	db, err := cache.NewDB(cache.Config{})
 	if err != nil {
 		return fmt.Errorf("failed to initialize database: %w", err)
 	}
 	defer db.Close()
 
-	// Get statistics for each provider
+	// Get statistics for each provider to display comprehensive cache status.
 	providers := []pricing.Provider{pricing.ProviderAWS, pricing.ProviderAzure, pricing.ProviderGCP}
 
 	fmt.Println("Pricing Cache Status")
@@ -274,16 +312,23 @@ func runStatus(cmd *cobra.Command, args []string) error {
 	return nil
 }
 
+// runDownload executes the pricing download command.
+// This command downloads a pricing cache from artifact storage (S3, GitHub Releases, or local).
+// This is useful in CI/CD pipelines where you want to use a pre-synced cache rather than
+// running a full sync (which takes 5-10 minutes).
+//
+// The downloaded cache is verified using checksum and size validation to ensure data integrity.
 func runDownload(cmd *cobra.Command, args []string) error {
 	ctx := context.Background()
 
-	// Create storage backend
+	// Create storage backend based on --storage-type flag.
+	// Supported types: "local", "s3", "github"
 	backend, err := createStorageBackend(storageTypeFlag, storageConfigFlag)
 	if err != nil {
 		return fmt.Errorf("failed to create storage backend: %w", err)
 	}
 
-	// Create downloader
+	// Create downloader to handle cache download and verification.
 	downloader := sync.NewCacheDownloader(backend)
 
 	// Determine provider
@@ -323,23 +368,29 @@ func runDownload(cmd *cobra.Command, args []string) error {
 	return nil
 }
 
+// runUpload executes the pricing upload command.
+// This command uploads the local pricing cache to artifact storage (S3, GitHub Releases, or local).
+// This is typically done after a sync operation to make the cache available for CI/CD pipelines.
+//
+// The cache is uploaded with metadata including version, checksum, size, and timestamp.
+// This enables verification and version tracking when downloading the cache later.
 func runUpload(cmd *cobra.Command, args []string) error {
 	ctx := context.Background()
 
-	// Initialize database
+	// Initialize database to access the cache file for upload.
 	db, err := cache.NewDB(cache.Config{})
 	if err != nil {
 		return fmt.Errorf("failed to initialize database: %w", err)
 	}
 	defer db.Close()
 
-	// Create storage backend
+	// Create storage backend based on --storage-type flag.
 	backend, err := createStorageBackend(storageTypeFlag, storageConfigFlag)
 	if err != nil {
 		return fmt.Errorf("failed to create storage backend: %w", err)
 	}
 
-	// Create uploader
+	// Create uploader to handle cache upload with checksum calculation and metadata.
 	uploader := sync.NewCacheUploader(db, backend)
 
 	// Determine provider
@@ -378,6 +429,15 @@ func runUpload(cmd *cobra.Command, args []string) error {
 }
 
 // createStorageBackend creates a storage backend based on type and config.
+// This is a helper function that instantiates the appropriate storage backend
+// implementation based on the storage type. Currently supports:
+//   - "local": Local filesystem storage
+//   - "s3": AWS S3 storage (requires configuration, not yet fully implemented)
+//   - "github": GitHub Releases storage (requires configuration, not yet fully implemented)
+//
+// The config parameter is interpreted differently based on storage type:
+//   - For "local": config is the base path (defaults to "./artifacts" if empty)
+//   - For "s3" and "github": config would be JSON configuration (not yet implemented)
 func createStorageBackend(storageType, config string) (storage.StorageBackend, error) {
 	switch storageType {
 	case "local":

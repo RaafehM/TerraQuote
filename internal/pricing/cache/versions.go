@@ -8,20 +8,42 @@ import (
 )
 
 // Version represents a pricing data sync version.
+// This tracks when pricing data was synced and how many entries were included,
+// enabling incremental syncs and version tracking.
 type Version struct {
-	ID         int64
-	Version    string
-	Provider   string
-	SyncedAt   int64
+	// ID is the unique database identifier for this version record.
+	ID int64
+
+	// Version is the version identifier string (e.g., timestamp-based or semantic version).
+	Version string
+
+	// Provider is the cloud provider this version applies to.
+	Provider string
+
+	// SyncedAt is the Unix timestamp in milliseconds when the sync completed.
+	// Millisecond precision is used to ensure unique ordering even for rapid successive syncs.
+	SyncedAt int64
+
+	// EntryCount is the number of pricing entries included in this sync version.
 	EntryCount int
 }
 
 // CreateVersion creates a new version record for a pricing data sync.
+// This should be called after successfully syncing pricing data to track
+// when the sync occurred and how many entries were processed.
+//
+// The version string should be unique per provider (e.g., timestamp-based or semantic version).
+// The synced_at timestamp is automatically set to the current time with millisecond precision.
+//
+// Returns an error if a version with the same (provider, version) already exists.
 func (d *DB) CreateVersion(version, provider string, entryCount int) error {
 	d.mu.Lock()
 	defer d.mu.Unlock()
 
-	now := time.Now().UnixNano() / int64(time.Millisecond) // Use millisecond precision
+	// Use millisecond precision to ensure unique ordering even for rapid successive syncs.
+	// This allows accurate determination of the most recent sync even if multiple syncs
+	// occur within the same second.
+	now := time.Now().UnixNano() / int64(time.Millisecond)
 	_, err := d.db.Exec(`
 		INSERT INTO pricing_versions (version, provider, synced_at, entry_count)
 		VALUES (?, ?, ?, ?)
@@ -35,7 +57,11 @@ func (d *DB) CreateVersion(version, provider string, entryCount int) error {
 }
 
 // GetLatestVersion retrieves the most recent version for a provider.
-// Returns nil if no version exists for the provider.
+// This is used to determine when the last sync occurred and whether an incremental
+// sync should be performed.
+//
+// Returns nil (with no error) if no version exists for the provider.
+// Returns an error only if the database query fails.
 func (d *DB) GetLatestVersion(provider string) (*Version, error) {
 	d.mu.RLock()
 	defer d.mu.RUnlock()
@@ -60,6 +86,8 @@ func (d *DB) GetLatestVersion(provider string) (*Version, error) {
 }
 
 // ListVersions retrieves all versions for a provider, ordered by sync time (newest first).
+// This provides a history of all sync operations for a given provider,
+// useful for auditing and understanding sync patterns.
 func (d *DB) ListVersions(provider string) ([]Version, error) {
 	d.mu.RLock()
 	defer d.mu.RUnlock()
@@ -93,7 +121,10 @@ func (d *DB) ListVersions(provider string) ([]Version, error) {
 }
 
 // GetVersion retrieves a specific version by provider and version string.
-// Returns nil if the version does not exist.
+// This allows looking up a particular sync version by its identifier.
+//
+// Returns nil (with no error) if the version does not exist.
+// Returns an error only if the database query fails.
 func (d *DB) GetVersion(provider, version string) (*Version, error) {
 	d.mu.RLock()
 	defer d.mu.RUnlock()
@@ -116,6 +147,8 @@ func (d *DB) GetVersion(provider, version string) (*Version, error) {
 }
 
 // CountVersions returns the count of versions for a provider.
+// This provides a quick way to see how many sync operations have been performed
+// for a given provider without fetching all version records.
 func (d *DB) CountVersions(provider string) (int, error) {
 	d.mu.RLock()
 	defer d.mu.RUnlock()

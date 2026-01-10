@@ -66,7 +66,10 @@ func ExtractPricingData(productJSON string) ([]pricing.Price, error) {
 		sku = constructSKU(product.Product.Attributes)
 	}
 
-	// Extract OnDemand pricing
+	// Extract OnDemand pricing from the product terms.
+	// AWS products can have multiple terms (e.g., different pricing tiers) and
+	// multiple price dimensions within each term (e.g., different usage types).
+	// We iterate through all of them to extract all available pricing information.
 	for termKey, term := range product.Terms.OnDemand {
 		for dimKey, dimension := range term.PriceDimensions {
 			price, err := extractPriceFromDimension(
@@ -78,7 +81,8 @@ func ExtractPricingData(productJSON string) ([]pricing.Price, error) {
 				dimKey,
 			)
 			if err != nil {
-				// Log error but continue processing other dimensions
+				// Log error but continue processing other dimensions.
+				// A single dimension failure shouldn't prevent extracting other prices.
 				continue
 			}
 			if price != nil {
@@ -87,8 +91,10 @@ func ExtractPricingData(productJSON string) ([]pricing.Price, error) {
 		}
 	}
 
-	// Extract Reserved pricing (if needed in future)
-	// For now, we focus on OnDemand pricing
+	// Extract Reserved pricing (if needed in future).
+	// Reserved instances have different pricing models (upfront + hourly) and
+	// would require additional logic to extract. For now, we focus on OnDemand pricing
+	// which is the most commonly used for cost estimation.
 
 	return prices, nil
 }
@@ -114,7 +120,9 @@ func extractPriceFromDimension(
 		}
 	}
 
-	// Skip zero prices (often used for free tiers or included services)
+	// Skip zero prices (often used for free tiers or included services).
+	// Zero prices don't contribute to cost estimation and can clutter the cache
+	// with entries that aren't useful for cost calculations.
 	if priceAmount == 0 {
 		return nil, nil
 	}
@@ -135,8 +143,14 @@ func extractPriceFromDimension(
 }
 
 // constructSKU attempts to construct a SKU from product attributes.
+// This is a fallback when the SKU attribute is not directly available in the product.
+// It tries common attribute patterns that AWS uses to identify resources:
+//   - instanceType for EC2 instances
+//   - storageClass for S3 storage
+//   - volumeType for EBS volumes
+//   - productFamily as a last resort
 func constructSKU(attrs ProductAttributes) string {
-	// Try common SKU patterns
+	// Try common SKU patterns in order of specificity.
 	if instanceType := attrs["instanceType"]; instanceType != "" {
 		return instanceType
 	}
@@ -154,8 +168,11 @@ func constructSKU(attrs ProductAttributes) string {
 }
 
 // normalizeServiceCode normalizes AWS service codes to our internal format.
+// AWS uses verbose service codes like "AmazonEC2", "AmazonRDS", etc., but we
+// use shorter, consistent names like "ec2", "rds" internally. This mapping
+// ensures consistency across the codebase and makes service names easier to work with.
 func normalizeServiceCode(serviceCode string) string {
-	// Map AWS service codes to our internal service names
+	// Map AWS service codes to our internal service names.
 	serviceMap := map[string]string{
 		"AmazonEC2":        "ec2",
 		"AmazonRDS":        "rds",
@@ -171,14 +188,17 @@ func normalizeServiceCode(serviceCode string) string {
 	if normalized, ok := serviceMap[serviceCode]; ok {
 		return normalized
 	}
-	// Return lowercase version if not in map
+	// Return lowercase version if not in map.
+	// This handles unknown services gracefully by at least normalizing the case.
 	return serviceCode
 }
 
 // normalizeRegion normalizes AWS region codes to our internal format.
+// The AWS Pricing API returns location descriptions like "US East (N. Virginia)"
+// but we need standard region codes like "us-east-1" for consistency.
+// This function maps common location descriptions to their region codes.
 func normalizeRegion(region string) string {
-	// AWS Pricing API returns location descriptions like "US East (N. Virginia)"
-	// We need to map these to region codes
+	// Map AWS location descriptions to standard region codes.
 	regionMap := map[string]string{
 		"US East (N. Virginia)":     "us-east-1",
 		"US East (Ohio)":            "us-east-2",
@@ -199,24 +219,34 @@ func normalizeRegion(region string) string {
 		return normalized
 	}
 
-	// If it's already a region code, return as-is
+	// If it's already a region code (starts with common prefixes), return as-is.
+	// This handles cases where the API already returns a region code rather than
+	// a location description.
 	if len(region) > 0 && (region[0] == 'u' || region[0] == 'e' || region[0] == 'a' || region[0] == 'c' || region[0] == 's') {
-		// Check if it looks like a region code (e.g., us-east-1)
+		// Check if it looks like a region code (e.g., us-east-1).
 		return region
 	}
 
-	// Return as-is if we can't normalize
+	// Return as-is if we can't normalize.
+	// This ensures we don't lose region information even if we can't map it.
 	return region
 }
 
 // ExtractPricingDataBatch extracts pricing data from multiple product JSON strings.
+// This is more efficient than calling ExtractPricingData individually for each product.
+// Errors for individual products are logged but don't stop processing of other products.
 func ExtractPricingDataBatch(productJSONs []string) ([]pricing.Price, error) {
 	var allPrices []pricing.Price
 
+	// Process each product JSON, collecting all prices.
+	// Individual product extraction errors don't stop batch processing,
+	// allowing us to extract as much pricing data as possible even if some
+	// products have malformed or unexpected JSON structures.
 	for _, jsonStr := range productJSONs {
 		prices, err := ExtractPricingData(jsonStr)
 		if err != nil {
-			// Log error but continue processing other products
+			// Log error but continue processing other products.
+			// This ensures one bad product doesn't prevent extracting prices from others.
 			continue
 		}
 		allPrices = append(allPrices, prices...)

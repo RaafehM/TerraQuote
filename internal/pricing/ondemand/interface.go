@@ -69,9 +69,20 @@ type QueryBackend interface {
 }
 
 // QueryEngine coordinates on-demand pricing queries across multiple backends.
+// It implements a fallback chain: first checks the cache, then queries API backends
+// if the cache doesn't have the data. Results from API queries are automatically
+// cached for subsequent lookups.
+//
+// This enables fast pricing lookups during cost estimation while maintaining
+// the ability to query live APIs when needed.
 type QueryEngine struct {
+	// backends is the list of query backends (one per provider: AWS, Azure, GCP).
+	// The engine finds the appropriate backend based on the provider in the request.
 	backends []QueryBackend
-	cache    CacheBackend
+
+	// cache is the cache backend for storing and retrieving query results.
+	// If nil, caching is disabled and all queries go directly to API backends.
+	cache CacheBackend
 }
 
 // CacheBackend is the interface for caching query results.
@@ -87,6 +98,9 @@ type CacheBackend interface {
 }
 
 // NewQueryEngine creates a new query engine with the given backends and cache.
+// The backends should include implementations for each provider you want to support
+// (typically one each for AWS, Azure, and GCP). The cache is optional but recommended
+// for performance - if nil, results won't be cached.
 func NewQueryEngine(backends []QueryBackend, cache CacheBackend) *QueryEngine {
 	return &QueryEngine{
 		backends: backends,
@@ -95,8 +109,16 @@ func NewQueryEngine(backends []QueryBackend, cache CacheBackend) *QueryEngine {
 }
 
 // Query queries pricing information using the fallback chain: cache → API backends.
+// This implements the core fallback logic:
+//   1. First checks the cache for a previously queried price
+//   2. If not in cache, finds the appropriate backend for the provider
+//   3. Queries the backend's API for the current price
+//   4. Caches the result for future lookups
+//
+// This ensures fast lookups for repeated queries while maintaining access to
+// the latest pricing data when the cache is empty or stale.
 func (e *QueryEngine) Query(ctx context.Context, req QueryRequest) (*QueryResult, error) {
-	// First, try cache
+	// First, try cache for fast lookup of previously queried prices.
 	if e.cache != nil {
 		cached, err := e.cache.Get(ctx, req)
 		if err == nil && cached != nil {
@@ -109,7 +131,8 @@ func (e *QueryEngine) Query(ctx context.Context, req QueryRequest) (*QueryResult
 		}
 	}
 
-	// Find backend that supports this provider
+	// Find backend that supports this provider.
+	// Each backend (AWS, Azure, GCP) only supports its own provider.
 	var backend QueryBackend
 	for _, b := range e.backends {
 		if b.SupportsProvider(req.Provider) {
@@ -122,13 +145,15 @@ func (e *QueryEngine) Query(ctx context.Context, req QueryRequest) (*QueryResult
 		return nil, ErrUnsupportedProvider{Provider: req.Provider}
 	}
 
-	// Query from API
+	// Query from API backend since cache didn't have the data.
 	result, err := backend.Query(ctx, req)
 	if err != nil {
 		return nil, err
 	}
 
-	// Cache the result if we have a cache backend
+	// Cache the result for future lookups.
+	// We ignore cache errors to avoid failing the query if caching fails.
+	// The query succeeded, so we return the result even if caching didn't work.
 	if e.cache != nil && result != nil {
 		_ = e.cache.Set(ctx, req, result.Price) // Ignore cache errors
 		result.Cached = true
@@ -138,6 +163,15 @@ func (e *QueryEngine) Query(ctx context.Context, req QueryRequest) (*QueryResult
 }
 
 // QueryBatch queries pricing information for multiple resources.
+// This is more efficient than calling Query individually for each resource,
+// as it can batch API calls and share cache lookups.
+//
+// Returns two maps:
+//   - results: Map of successful queries (request → result)
+//   - errors: Map of failed queries (request → error)
+//
+// Partial success is expected - some queries may succeed while others fail,
+// allowing callers to use whatever pricing data is available.
 func (e *QueryEngine) QueryBatch(ctx context.Context, requests []QueryRequest) (map[QueryRequest]*QueryResult, map[QueryRequest]error) {
 	results := make(map[QueryRequest]*QueryResult)
 	errors := make(map[QueryRequest]error)

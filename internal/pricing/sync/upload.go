@@ -16,12 +16,19 @@ import (
 )
 
 // CacheUploader handles uploading pricing cache to artifact storage.
+// This enables sharing pricing data across environments (e.g., CI/CD pipelines)
+// by uploading the SQLite cache file to a storage backend (S3, GitHub Releases, local filesystem).
 type CacheUploader struct {
-	db      *cache.DB
+	// db is the database connection to get the cache file path and version information.
+	db *cache.DB
+
+	// backend is the storage backend where the cache will be uploaded.
 	backend storage.StorageBackend
 }
 
-// NewCacheUploader creates a new cache uploader.
+// NewCacheUploader creates a new cache uploader with the given database and storage backend.
+// The uploader uses the database to locate the cache file and retrieve version information
+// for metadata in the uploaded artifact.
 func NewCacheUploader(db *cache.DB, backend storage.StorageBackend) *CacheUploader {
 	return &CacheUploader{
 		db:      db,
@@ -29,19 +36,32 @@ func NewCacheUploader(db *cache.DB, backend storage.StorageBackend) *CacheUpload
 	}
 }
 
-// UploadConfig holds configuration for cache upload.
+// UploadConfig holds configuration for cache upload operations.
 type UploadConfig struct {
 	// Provider is the cloud provider to upload (empty for all providers).
+	// This is used in the artifact name and metadata to identify which provider's
+	// data is contained in the uploaded cache.
 	Provider pricing.Provider
 
 	// Version is the version identifier for this upload.
+	// If empty, a timestamp-based version is automatically generated.
 	Version string
 
-	// Compress enables compression of the cache file.
+	// Compress enables compression of the cache file before upload.
+	// This reduces upload time and storage costs for large cache files.
 	Compress bool
 }
 
 // Upload uploads the pricing cache to the configured storage backend.
+// The cache file is read from the database path, a SHA256 checksum is calculated,
+// and the file is uploaded with metadata including version, checksum, size, and timestamp.
+//
+// The artifact name is automatically generated based on the version and provider.
+// Format: "pricing-cache-{provider}-{version}.db" or "pricing-cache-{version}.db" for all providers.
+//
+// Returns the storage path/identifier where the cache was uploaded, or an error
+// if the upload fails. The upload fails if the database is in-memory (no file path)
+// or if the storage backend operation fails.
 func (u *CacheUploader) Upload(ctx context.Context, cfg UploadConfig) (string, error) {
 	// Get cache file path from database
 	cachePath := u.db.DBPath()
@@ -56,14 +76,17 @@ func (u *CacheUploader) Upload(ctx context.Context, cfg UploadConfig) (string, e
 	}
 	defer file.Close()
 
-	// Calculate checksum
+	// Calculate SHA256 checksum for integrity verification.
+	// The checksum is stored in metadata and can be used by downloaders to verify
+	// the cache file wasn't corrupted during upload or storage.
 	hasher := sha256.New()
 	if _, err := io.Copy(hasher, file); err != nil {
 		return "", fmt.Errorf("failed to calculate checksum: %w", err)
 	}
 	checksum := hex.EncodeToString(hasher.Sum(nil))
 
-	// Reset file pointer
+	// Reset file pointer to beginning for the actual upload.
+	// We read the file once for checksum calculation, then need to read it again for upload.
 	if _, err := file.Seek(0, 0); err != nil {
 		return "", fmt.Errorf("failed to seek file: %w", err)
 	}
@@ -107,6 +130,11 @@ func (u *CacheUploader) Upload(ctx context.Context, cfg UploadConfig) (string, e
 }
 
 // UploadWithVersion uploads the cache using version from database.
+// This is a convenience method that automatically retrieves the latest version
+// for the provider from the database and uses it for the upload.
+//
+// If no version exists for the provider, a timestamp-based version is generated.
+// Compression is enabled by default for optimal storage efficiency.
 func (u *CacheUploader) UploadWithVersion(ctx context.Context, provider pricing.Provider) (string, error) {
 	// Get latest version for provider
 	version, err := u.db.GetLatestVersion(string(provider))
