@@ -99,16 +99,22 @@ func NewClient(ctx context.Context, cfg Config) (*Client, error) {
 }
 
 // GetPricingClient returns the underlying AWS Pricing API client.
+// This provides direct access to the AWS SDK client for advanced use cases
+// that require functionality not exposed by the Client wrapper.
 func (c *Client) GetPricingClient() *pricing.Client {
 	return c.pricingClient
 }
 
-// GetRegion returns the AWS region being used.
+// GetRegion returns the AWS region being used for Pricing API calls.
+// The AWS Pricing API is only available in us-east-1 and ap-south-1,
+// so this typically returns "us-east-1" (the default).
 func (c *Client) GetRegion() string {
 	return c.region
 }
 
 // GetRateLimiter returns the rate limiter instance.
+// This provides access to the rate limiting configuration and methods
+// for custom rate limiting logic if needed.
 func (c *Client) GetRateLimiter() *RateLimiter {
 	return c.rateLimiter
 }

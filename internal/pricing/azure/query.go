@@ -8,15 +8,29 @@ import (
 )
 
 // QueryBuilder builds OData queries for the Azure Retail Prices API.
+// OData (Open Data Protocol) is a standard query language used by Azure APIs.
+// This builder provides a fluent interface for constructing complex queries with
+// filters, pagination, ordering, and field selection.
 type QueryBuilder struct {
-	filters    []string
-	skip       int
-	top        int
-	orderBy    string
+	// filters holds OData filter expressions (e.g., "serviceName eq 'Virtual Machines'").
+	filters []string
+
+	// skip is the number of records to skip (for pagination).
+	skip int
+
+	// top is the maximum number of records to return (for pagination).
+	top int
+
+	// orderBy is the OData order by clause (e.g., "retailPrice asc").
+	orderBy string
+
+	// selectFields is the list of fields to select in the response.
 	selectFields []string
 }
 
 // NewQueryBuilder creates a new OData query builder.
+// The builder starts with no filters and can be configured using the fluent
+// With* methods. Call BuildQuery when ready to construct the final query URL.
 func NewQueryBuilder() *QueryBuilder {
 	return &QueryBuilder{
 		filters:    []string{},
@@ -27,8 +41,11 @@ func NewQueryBuilder() *QueryBuilder {
 	}
 }
 
-// WithService adds a service name filter.
-// Example: WithService("Virtual Machines")
+// WithService adds a service name filter to the OData query.
+// This filters results to only include pricing for the specified Azure service.
+// Example: WithService("Virtual Machines") filters to VM pricing only.
+//
+// Returns the QueryBuilder for method chaining.
 func (qb *QueryBuilder) WithService(serviceName string) *QueryBuilder {
 	if serviceName != "" {
 		qb.filters = append(qb.filters, fmt.Sprintf("serviceName eq '%s'", escapeODataString(serviceName)))
@@ -36,8 +53,11 @@ func (qb *QueryBuilder) WithService(serviceName string) *QueryBuilder {
 	return qb
 }
 
-// WithRegion adds a region filter.
-// Example: WithRegion("eastus")
+// WithRegion adds a region filter to the OData query.
+// This filters results to only include pricing for the specified Azure region.
+// Example: WithRegion("eastus") filters to pricing in the East US region.
+//
+// Returns the QueryBuilder for method chaining.
 func (qb *QueryBuilder) WithRegion(region string) *QueryBuilder {
 	if region != "" {
 		qb.filters = append(qb.filters, fmt.Sprintf("armRegionName eq '%s'", escapeODataString(region)))
@@ -80,8 +100,15 @@ func (qb *QueryBuilder) WithType(priceType string) *QueryBuilder {
 	return qb
 }
 
-// WithPagination adds pagination parameters.
-// skip is the number of records to skip, top is the maximum number of records to return.
+// WithPagination adds pagination parameters to the OData query.
+// This is used to fetch results in pages, which is necessary when dealing with
+// large result sets from the Azure Retail Prices API.
+//
+// Parameters:
+//   - skip: Number of records to skip (for paging through results)
+//   - top: Maximum number of records to return in this page
+//
+// Returns the QueryBuilder for method chaining.
 func (qb *QueryBuilder) WithPagination(skip, top int) *QueryBuilder {
 	if skip > 0 {
 		qb.skip = skip
@@ -110,8 +137,14 @@ func (qb *QueryBuilder) WithSelect(fields ...string) *QueryBuilder {
 	return qb
 }
 
-// BuildQuery constructs the full OData query URL.
-// baseURL should be the base URL for the Azure Retail Prices API.
+// BuildQuery constructs the full OData query URL from the configured filters and options.
+// This combines all the With* method configurations into a complete OData query string
+// that can be used to make HTTP requests to the Azure Retail Prices API.
+//
+// The baseURL should be the base URL for the Azure Retail Prices API
+// (e.g., "https://prices.azure.com/api/retail/prices").
+//
+// Returns the complete query URL with all OData parameters properly encoded.
 func (qb *QueryBuilder) BuildQuery(baseURL string) (string, error) {
 	u, err := url.Parse(baseURL)
 	if err != nil {
@@ -120,11 +153,12 @@ func (qb *QueryBuilder) BuildQuery(baseURL string) (string, error) {
 
 	query := u.Query()
 
-	// Build filter expression
-	if len(qb.filters) > 0 {
-		filterExpr := strings.Join(qb.filters, " and ")
-		query.Set("$filter", filterExpr)
-	}
+		// Build filter expression by joining all filters with " and ".
+		// OData uses "and" to combine multiple filter conditions.
+		if len(qb.filters) > 0 {
+			filterExpr := strings.Join(qb.filters, " and ")
+			query.Set("$filter", filterExpr)
+		}
 
 	// Add pagination
 	if qb.skip > 0 {
@@ -157,6 +191,9 @@ func (qb *QueryBuilder) BuildFilterExpression() string {
 }
 
 // escapeODataString escapes a string for use in OData filter expressions.
+// OData strings must have single quotes escaped by doubling them ('').
+// This prevents injection of malicious filter expressions and ensures
+// proper parsing by the Azure API.
 // OData strings need single quotes escaped by doubling them.
 func escapeODataString(s string) string {
 	return strings.ReplaceAll(s, "'", "''")

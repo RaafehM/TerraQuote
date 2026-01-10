@@ -10,19 +10,42 @@ import (
 )
 
 // Entry represents a pricing entry in the database.
+// This is the internal representation used when reading from the database,
+// as opposed to pricing.Price which is the external API format.
 type Entry struct {
-	ID        int64
-	Provider  string
-	Service   string
-	SKU       string
-	Region    string
-	Price     float64
-	Unit      string
+	// ID is the unique database identifier for this entry.
+	ID int64
+
+	// Provider is the cloud provider identifier.
+	Provider string
+
+	// Service is the normalized service name.
+	Service string
+
+	// SKU is the stock keeping unit identifier.
+	SKU string
+
+	// Region is the cloud region identifier.
+	Region string
+
+	// Price is the price amount in USD.
+	Price float64
+
+	// Unit is the billing unit.
+	Unit string
+
+	// UpdatedAt is the Unix timestamp (in seconds) when this entry was last updated.
 	UpdatedAt int64
 }
 
 // InsertPricingEntry inserts a single pricing entry into the database.
-// If an entry with the same (provider, service, sku, region) exists, it will be updated.
+// If an entry with the same (provider, service, sku, region) combination already exists,
+// it will be updated with the new price, unit, and updated_at timestamp (upsert behavior).
+//
+// This operation is thread-safe and uses the database's unique constraint
+// on (provider, service, sku, region) to handle conflicts automatically.
+//
+// The updated_at timestamp is set to the current time automatically.
 func (d *DB) InsertPricingEntry(entry pricing.Price) error {
 	d.mu.Lock()
 	defer d.mu.Unlock()
@@ -43,7 +66,16 @@ func (d *DB) InsertPricingEntry(entry pricing.Price) error {
 }
 
 // InsertPricingEntriesBatch inserts multiple pricing entries in a single transaction.
-// This is more efficient than inserting entries one by one.
+// This is significantly more efficient than inserting entries one by one, especially
+// for large sync operations that may involve thousands of entries.
+//
+// The operation uses a prepared statement within a transaction for optimal performance.
+// If any entry fails to insert, the entire transaction is rolled back and an error is returned.
+//
+// Like InsertPricingEntry, this performs upsert behavior: existing entries with the same
+// (provider, service, sku, region) are updated rather than causing an error.
+//
+// If entries is empty, the function returns immediately without performing any database operations.
 func (d *DB) InsertPricingEntriesBatch(entries []pricing.Price) error {
 	if len(entries) == 0 {
 		return nil
@@ -85,7 +117,10 @@ func (d *DB) InsertPricingEntriesBatch(entries []pricing.Price) error {
 }
 
 // GetPricingEntry retrieves a pricing entry by provider, service, sku, and region.
-// Returns nil if the entry is not found.
+// This is the primary lookup method for finding a specific pricing entry.
+//
+// Returns nil (with no error) if the entry is not found.
+// Returns an error only if the database query fails.
 func (d *DB) GetPricingEntry(provider, service, sku, region string) (*Entry, error) {
 	d.mu.RLock()
 	defer d.mu.RUnlock()
@@ -111,7 +146,11 @@ func (d *DB) GetPricingEntry(provider, service, sku, region string) (*Entry, err
 }
 
 // UpdatePricingEntry updates an existing pricing entry.
-// Returns an error if the entry does not exist.
+// Only the price, unit, and updated_at fields are updated.
+// The provider, service, sku, and region are used to identify the entry to update.
+//
+// Returns an error if the entry does not exist (no rows affected).
+// Use InsertPricingEntry if you want upsert behavior (insert or update).
 func (d *DB) UpdatePricingEntry(entry pricing.Price) error {
 	d.mu.Lock()
 	defer d.mu.Unlock()
@@ -140,7 +179,10 @@ func (d *DB) UpdatePricingEntry(entry pricing.Price) error {
 }
 
 // DeletePricingEntry deletes a pricing entry by provider, service, sku, and region.
-// Returns an error if the entry does not exist.
+// This permanently removes the entry from the database.
+//
+// Returns an error if the entry does not exist (no rows affected).
+// This is useful for cleaning up stale or incorrect pricing data.
 func (d *DB) DeletePricingEntry(provider, service, sku, region string) error {
 	d.mu.Lock()
 	defer d.mu.Unlock()
@@ -167,7 +209,11 @@ func (d *DB) DeletePricingEntry(provider, service, sku, region string) error {
 }
 
 // ListPricingEntries retrieves all pricing entries matching the given filters.
-// If a filter is empty, it matches all values for that field.
+// If a filter parameter is empty, it matches all values for that field.
+// For example, ListPricingEntries("aws", "", "", "") returns all AWS entries.
+//
+// Results are ordered by provider, service, sku, and region for consistent output.
+// This method is useful for bulk operations and reporting.
 func (d *DB) ListPricingEntries(provider, service, sku, region string) ([]Entry, error) {
 	d.mu.RLock()
 	defer d.mu.RUnlock()
@@ -224,6 +270,10 @@ func (d *DB) ListPricingEntries(provider, service, sku, region string) ([]Entry,
 }
 
 // CountPricingEntries returns the count of pricing entries matching the given filters.
+// This is more efficient than calling ListPricingEntries and counting the results,
+// as it only returns the count without fetching all the data.
+//
+// Empty filter parameters match all values for that field, same as ListPricingEntries.
 func (d *DB) CountPricingEntries(provider, service, sku, region string) (int, error) {
 	d.mu.RLock()
 	defer d.mu.RUnlock()

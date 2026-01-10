@@ -21,41 +21,62 @@ import (
 )
 
 // S3Config holds configuration for S3 storage.
+// This backend stores pricing cache artifacts in an AWS S3 bucket, enabling
+// sharing across teams and CI/CD pipelines. Artifacts are stored as S3 objects
+// with metadata stored in S3 object metadata.
 type S3Config struct {
-	// Bucket is the S3 bucket name.
+	// Bucket is the S3 bucket name where artifacts will be stored.
+	// This is required and must be an existing bucket with appropriate permissions.
 	Bucket string
 
 	// Region is the AWS region for the S3 bucket.
+	// If empty, defaults to "us-east-1". The bucket must exist in this region.
 	Region string
 
 	// Prefix is the key prefix for all artifacts (optional).
+	// This allows organizing artifacts in a "folder" structure within the bucket.
+	// Example: "pricing-cache/" would store artifacts under that prefix.
 	Prefix string
 
 	// Profile is the AWS profile name to use for credentials.
-	// If empty, uses default credential chain.
+	// If empty, uses default credential chain (env vars, IAM role, default profile).
 	Profile string
 
 	// AccessKeyID is the AWS access key ID.
-	// If provided, StaticCredentials will be used.
+	// If provided, StaticCredentials will be used for authentication.
 	AccessKeyID string
 
 	// SecretAccessKey is the AWS secret access key.
-	// Required if AccessKeyID is provided.
+	// Required if AccessKeyID is provided. Should be kept secure.
 	SecretAccessKey string
 
 	// Compress enables gzip compression for uploads.
+	// This reduces storage costs and download times for large cache files.
 	Compress bool
 }
 
 // S3Backend implements StorageBackend using AWS S3.
+// Artifacts are stored as S3 objects with metadata stored in S3 object metadata.
+// This backend supports compression, pagination for listings, and automatic
+// checksum calculation and storage.
 type S3Backend struct {
-	client   *s3.Client
-	bucket   string
-	prefix   string
+	// client is the AWS S3 client used for all S3 operations.
+	client *s3.Client
+
+	// bucket is the S3 bucket name where artifacts are stored.
+	bucket string
+
+	// prefix is the key prefix for organizing artifacts in the bucket.
+	prefix string
+
+	// compress indicates whether artifacts should be gzip-compressed before upload.
 	compress bool
 }
 
 // NewS3Backend creates a new S3 storage backend.
+// The backend uses AWS SDK v2 and supports multiple authentication methods:
+// static credentials, AWS profile, or default credential chain.
+// Returns an error if the bucket name is not provided or if AWS config fails.
 func NewS3Backend(cfg S3Config) (*S3Backend, error) {
 	if cfg.Bucket == "" {
 		return nil, ErrInvalidConfig{Message: "Bucket is required for S3 storage backend"}
@@ -110,21 +131,31 @@ func NewS3Backend(cfg S3Config) (*S3Backend, error) {
 }
 
 // Upload uploads an artifact to S3.
+// The artifact is stored as an S3 object with metadata stored in S3 object metadata.
+// If compression is enabled, the artifact is gzip-compressed before upload and
+// the .gz extension is added to the key. SHA256 checksum is calculated and stored
+// in both the metadata and S3 object metadata for verification.
 func (b *S3Backend) Upload(ctx context.Context, name string, reader io.Reader, metadata Metadata) (string, error) {
 	key := b.prefix + name
 
-	// Read all data first to calculate checksum and optionally compress
+	// Read all data first to calculate checksum and optionally compress.
+	// We need to read the entire artifact to compute the SHA256 checksum,
+	// and compression also requires the full data in memory.
 	data, err := io.ReadAll(reader)
 	if err != nil {
 		return "", fmt.Errorf("failed to read data: %w", err)
 	}
 
-	// Calculate checksum
+	// Calculate SHA256 checksum for integrity verification.
+	// The checksum is stored in S3 object metadata and can be used by downloaders
+	// to verify the artifact wasn't corrupted during upload or storage.
 	hasher := sha256.New()
 	hasher.Write(data)
 	checksum := hex.EncodeToString(hasher.Sum(nil))
 
-	// Compress if enabled
+	// Compress if enabled.
+	// Gzip compression reduces storage costs and download times for large cache files.
+	// When compressed, the .gz extension is added to the S3 key.
 	body := bytes.NewReader(data)
 	contentType := "application/octet-stream"
 	if b.compress {
@@ -173,6 +204,12 @@ func (b *S3Backend) Upload(ctx context.Context, name string, reader io.Reader, m
 }
 
 // Download downloads an artifact from S3.
+// The artifact is retrieved from S3 and returned as a reader. Metadata is extracted
+// from S3 object metadata. If the artifact was compressed during upload, it should be
+// decompressed by the caller (the backend doesn't automatically decompress).
+//
+// Returns a reader for the artifact content (caller must close it), the metadata,
+// and any error encountered during download.
 func (b *S3Backend) Download(ctx context.Context, path string) (io.ReadCloser, Metadata, error) {
 	key := path
 	if !strings.HasPrefix(key, b.prefix) {
@@ -263,6 +300,11 @@ func (r *gzipReadCloser) Close() error {
 }
 
 // List lists all artifacts in S3 matching the prefix.
+// This uses S3's pagination to retrieve all objects matching the prefix.
+// The prefix is combined with the backend's configured prefix to form the full key prefix.
+//
+// Returns a list of artifact information including path, metadata, and size.
+// This is useful for finding the latest artifact or listing all available caches.
 func (b *S3Backend) List(ctx context.Context, prefix string) ([]ArtifactInfo, error) {
 	keyPrefix := b.prefix + prefix
 
@@ -345,6 +387,9 @@ func (b *S3Backend) List(ctx context.Context, prefix string) ([]ArtifactInfo, er
 }
 
 // Delete deletes an artifact from S3.
+// This permanently removes the S3 object. The path should be the S3 key
+// (with or without the backend's prefix - it will be added if missing).
+// Returns an error if deletion fails.
 func (b *S3Backend) Delete(ctx context.Context, path string) error {
 	key := path
 	if !strings.HasPrefix(key, b.prefix) {
@@ -363,6 +408,9 @@ func (b *S3Backend) Delete(ctx context.Context, path string) error {
 }
 
 // Exists checks if an artifact exists in S3.
+// This uses S3's HeadObject operation, which is a lightweight check that
+// doesn't download the object contents. Returns true if the object exists,
+// false if it doesn't, and an error if the check fails.
 func (b *S3Backend) Exists(ctx context.Context, path string) (bool, error) {
 	key := path
 	if !strings.HasPrefix(key, b.prefix) {

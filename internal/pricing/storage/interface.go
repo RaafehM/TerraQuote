@@ -30,23 +30,36 @@ type Metadata struct {
 }
 
 // StorageBackend is the interface for artifact storage backends.
+// This provides a pluggable storage system that supports multiple backends
+// (local filesystem, S3, GitHub Releases) with a common interface.
+// Implementations handle backend-specific details like authentication, compression,
+// and metadata storage.
 type StorageBackend interface {
 	// Upload uploads an artifact to the storage backend.
-	// Returns the artifact path/identifier and metadata.
+	// The artifact is read from the provided reader and stored with the given name.
+	// Metadata is stored alongside the artifact for retrieval and verification.
+	// Returns the artifact path/identifier where it was stored, or an error.
 	Upload(ctx context.Context, name string, reader io.Reader, metadata Metadata) (string, error)
 
 	// Download downloads an artifact from the storage backend.
-	// Returns a reader for the artifact content and metadata.
+	// The artifact is identified by its path/identifier.
+	// Returns a reader for the artifact content (caller must close it), the metadata,
+	// and any error encountered during download.
 	Download(ctx context.Context, path string) (io.ReadCloser, Metadata, error)
 
 	// List lists all artifacts matching the given prefix/filter.
-	// Returns a list of artifact paths and their metadata.
+	// This is useful for finding the latest artifact or listing all available caches.
+	// Returns a list of artifact paths and their metadata, or an error.
 	List(ctx context.Context, prefix string) ([]ArtifactInfo, error)
 
 	// Delete deletes an artifact from the storage backend.
+	// This permanently removes the artifact and its metadata.
+	// Returns an error if the artifact doesn't exist or deletion fails.
 	Delete(ctx context.Context, path string) error
 
 	// Exists checks if an artifact exists at the given path.
+	// This is a lightweight check that doesn't download the artifact.
+	// Returns true if the artifact exists, false otherwise, and any error.
 	Exists(ctx context.Context, path string) (bool, error)
 }
 
@@ -78,6 +91,11 @@ type Config struct {
 }
 
 // NewStorageBackend creates a new storage backend based on the configuration.
+// This is a factory function that instantiates the appropriate backend implementation
+// (S3, GitHub, or Local) based on the Type field in the configuration.
+//
+// The configuration must include the appropriate config struct (S3Config, GitHubConfig, or LocalConfig)
+// matching the Type. Returns an error if the configuration is invalid or incomplete.
 func NewStorageBackend(cfg Config) (StorageBackend, error) {
 	switch cfg.Type {
 	case "s3":

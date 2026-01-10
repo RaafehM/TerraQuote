@@ -13,11 +13,15 @@ import (
 )
 
 // AzureBackend implements QueryBackend for Azure.
+// This backend queries the Azure Retail Prices API on-demand for specific resources
+// when pricing data is not available in the local cache.
 type AzureBackend struct {
+	// client is the Azure Retail Prices API client used to query pricing data.
 	client *azure.Client
 }
 
 // NewAzureBackend creates a new Azure on-demand query backend.
+// The backend uses the provided Azure client to query the Retail Prices API.
 func NewAzureBackend(client *azure.Client) *AzureBackend {
 	return &AzureBackend{
 		client: client,
@@ -25,6 +29,12 @@ func NewAzureBackend(client *azure.Client) *AzureBackend {
 }
 
 // Query queries pricing information for a specific Azure resource.
+// This performs an on-demand query to the Azure Retail Prices API for the exact resource
+// specified in the request (service, SKU, region). This is slower than cache lookups
+// but ensures we get the latest pricing data when the cache is unavailable.
+//
+// The function builds an OData query with filters for service, SKU, and region,
+// makes an HTTP request to the Azure API, and extracts the matching price from the response.
 func (b *AzureBackend) Query(ctx context.Context, req QueryRequest) (*QueryResult, error) {
 	if req.Provider != pricing.ProviderAzure {
 		return nil, fmt.Errorf("Azure backend does not support provider: %s", req.Provider)

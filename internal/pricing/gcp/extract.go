@@ -10,7 +10,14 @@ import (
 )
 
 // ExtractPricingData extracts pricing information from GCP SKU.
-// Returns a slice of Price structs, one for each pricing tier found.
+// GCP uses tiered pricing where the price per unit decreases as usage increases.
+// This function extracts the base tier (first tier) price for simplicity.
+//
+// The function handles service ID extraction (from category or SKU name),
+// region normalization, and usage unit normalization. Zero prices are filtered out.
+//
+// Returns a slice of Price structs. Currently returns one price (base tier),
+// but could be extended to return all tiers for more sophisticated cost modeling.
 func ExtractPricingData(sku *billingpb.Sku) ([]pricing.Price, error) {
 	if sku == nil {
 		return nil, fmt.Errorf("SKU is nil")
@@ -26,10 +33,14 @@ func ExtractPricingData(sku *billingpb.Sku) ([]pricing.Price, error) {
 		return nil, nil // No pricing information
 	}
 
-	// Extract service information
+	// Extract service information.
+	// First try to get service ID from category, which is the standard way.
+	// If category is not available, fall back to extracting from SKU name,
+	// which follows the format "services/SERVICE_ID/skus/SKU_ID".
 	service := normalizeServiceID(sku.Category)
 	if service == "" && sku.Name != "" {
-		// Try to extract service ID from SKU name (format: "services/SERVICE_ID/skus/SKU_ID")
+		// Try to extract service ID from SKU name (format: "services/SERVICE_ID/skus/SKU_ID").
+		// This is a fallback when category information is missing from the SKU.
 		service = extractServiceIDFromName(sku.Name)
 	}
 
@@ -49,8 +60,11 @@ func ExtractPricingData(sku *billingpb.Sku) ([]pricing.Price, error) {
 
 	var prices []pricing.Price
 
-	// Create a price entry for the base tier (first tier)
-	// For tiered pricing, we use the first tier as the base price
+	// Create a price entry for the base tier (first tier).
+	// GCP uses tiered pricing where prices decrease with higher usage volumes.
+	// For cost estimation, we use the base tier (first tier) price, which represents
+	// the starting price before volume discounts apply. This provides a conservative
+	// estimate that errs on the side of higher costs.
 	basePrice := tieredPrices[0]
 	unit := normalizeUsageUnit(basePrice.UsageUnit)
 	if unit == "" {
@@ -76,6 +90,9 @@ func ExtractPricingData(sku *billingpb.Sku) ([]pricing.Price, error) {
 }
 
 // ExtractPricingDataBatch extracts pricing data from multiple SKUs.
+// This is more efficient than calling ExtractPricingData individually for each SKU.
+// Errors for individual SKUs are logged but don't stop processing of other SKUs,
+// allowing maximum data extraction even if some SKUs have issues.
 func ExtractPricingDataBatch(skus []*billingpb.Sku) ([]pricing.Price, error) {
 	var allPrices []pricing.Price
 

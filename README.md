@@ -107,6 +107,27 @@ go test ./test/integration/... -tags=integration
 go test ./... -cover
 ```
 
+### Code Quality and Documentation
+
+```bash
+# Install development tools (golangci-lint, goimports)
+make install-tools
+
+# Run all linters (including documentation checks)
+make lint
+
+# Check for missing documentation
+make check-docs
+
+# Run only documentation linters
+make lint-docs
+
+# Format code
+make format
+```
+
+**Note:** Documentation is mandatory. All exported functions, types, and methods must have godoc comments. Missing documentation will cause CI to fail. See `docs/guides/development/documentation-template.md` for examples.
+
 ## Documentation
 
 - [Project Documentation](docs/README.md)

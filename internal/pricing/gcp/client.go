@@ -79,7 +79,9 @@ func NewClient(ctx context.Context, cfg Config) (*Client, error) {
 	}, nil
 }
 
-// Close closes the Cloud Catalog client.
+// Close closes the Cloud Catalog client and releases all resources.
+// This should be called when the client is no longer needed to properly
+// clean up connections and resources.
 func (c *Client) Close() error {
 	if c.cloudCatalogClient != nil {
 		return c.cloudCatalogClient.Close()
@@ -88,21 +90,27 @@ func (c *Client) Close() error {
 }
 
 // GetCloudCatalogClient returns the underlying Cloud Catalog client.
+// This provides direct access to the GCP SDK client for advanced use cases
+// that require functionality not exposed by the Client wrapper.
 func (c *Client) GetCloudCatalogClient() *billing.CloudCatalogClient {
 	return c.cloudCatalogClient
 }
 
 // GetProjectID returns the GCP project ID being used.
+// The project ID is required for listing services and SKUs in the Cloud Billing Catalog.
 func (c *Client) GetProjectID() string {
 	return c.projectID
 }
 
 // GetBillingAccountID returns the GCP billing account ID if configured.
+// The billing account ID is optional and used for billing account-specific operations.
 func (c *Client) GetBillingAccountID() string {
 	return c.billingAccountID
 }
 
 // ListServices lists all services available in the Cloud Billing Catalog.
+// This returns all GCP services that have pricing information available.
+// Services are returned as an iterator, which is converted to a slice for convenience.
 func (c *Client) ListServices(ctx context.Context) ([]*billingpb.Service, error) {
 	req := &billingpb.ListServicesRequest{}
 	it := c.cloudCatalogClient.ListServices(ctx, req)
