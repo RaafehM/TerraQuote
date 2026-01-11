@@ -19,9 +19,10 @@ type S3Handler struct {
 // NewS3Handler creates a new S3 handler.
 func NewS3Handler() *S3Handler {
 	return &S3Handler{
-		BaseHandler: handlers.NewBaseHandler(
+		BaseHandler: handlers.NewBaseHandlerWithUsageCostKeys(
 			"aws_s3_bucket",
 			[]string{"region"},
+			[]string{"storage_gb", "put_requests", "get_requests", "data_transfer_gb"},
 		),
 	}
 }

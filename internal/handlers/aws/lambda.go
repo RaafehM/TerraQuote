@@ -21,9 +21,10 @@ type LambdaHandler struct {
 // NewLambdaHandler creates a new Lambda handler.
 func NewLambdaHandler() *LambdaHandler {
 	return &LambdaHandler{
-		BaseHandler: handlers.NewBaseHandler(
+		BaseHandler: handlers.NewBaseHandlerWithUsageCostKeys(
 			"aws_lambda_function",
 			[]string{"memory_size", "region"},
+			[]string{"invocations", "duration_gb_seconds"},
 		),
 	}
 }

@@ -9,7 +9,9 @@ import (
 
 	"github.com/raafeh/terraquote/internal/handlers"
 	"github.com/raafeh/terraquote/internal/parser"
+	"github.com/raafeh/terraquote/internal/pricing"
 	"github.com/raafeh/terraquote/internal/pricing/lookup"
+	"github.com/raafeh/terraquote/internal/usage"
 )
 
 // Calculator processes resource changes and calculates cost estimates.
@@ -19,6 +21,12 @@ type Calculator struct {
 
 	// lookupEngine is the pricing lookup engine for handlers to use.
 	lookupEngine *lookup.Engine
+
+	// usageProfile is the optional usage profile for usage-based cost modeling.
+	usageProfile *usage.Profile
+
+	// usageCalculator is the usage cost calculator.
+	usageCalculator *usage.Calculator
 }
 
 // Config holds configuration for the cost calculator.
@@ -28,6 +36,9 @@ type Config struct {
 
 	// LookupEngine is the pricing lookup engine.
 	LookupEngine *lookup.Engine
+
+	// UsageProfile is an optional usage profile for usage-based cost modeling.
+	UsageProfile *usage.Profile
 }
 
 // NewCalculator creates a new cost calculator.
@@ -39,10 +50,18 @@ func NewCalculator(config Config) (*Calculator, error) {
 		return nil, fmt.Errorf("lookup engine is required")
 	}
 
-	return &Calculator{
+	calc := &Calculator{
 		registry:     config.Registry,
 		lookupEngine: config.LookupEngine,
-	}, nil
+		usageProfile: config.UsageProfile,
+	}
+
+	// Create usage calculator if usage profile is provided.
+	if config.UsageProfile != nil {
+		calc.usageCalculator = usage.NewCalculator(config.LookupEngine)
+	}
+
+	return calc, nil
 }
 
 // ResourceEstimate represents a cost estimate for a single resource change.
@@ -59,6 +78,9 @@ type ResourceEstimate struct {
 	// Estimate is the cost estimate for this resource.
 	Estimate *handlers.Estimate
 
+	// UsageCost is the usage-based cost for this resource (if usage profile is provided).
+	UsageCost *usage.ResourceUsageCost
+
 	// Error is any error that occurred during estimation.
 	Error error
 }
@@ -68,8 +90,14 @@ type Result struct {
 	// ResourceEstimates contains estimates for each resource change.
 	ResourceEstimates []ResourceEstimate
 
-	// TotalCost is the total monthly cost change across all resources.
+	// TotalCost is the total monthly cost change across all resources (fixed + usage).
 	TotalCost float64
+
+	// FixedCost is the total fixed cost (provisioned capacity).
+	FixedCost float64
+
+	// UsageCost is the total usage-based cost.
+	UsageCost float64
 
 	// ProviderCosts contains cost breakdown by provider.
 	ProviderCosts map[string]float64
@@ -156,7 +184,7 @@ func (c *Calculator) Calculate(ctx context.Context, resourceChanges []parser.Res
 		// Determine which resource config to use based on action.
 		resourceConfig := c.getResourceConfig(change)
 
-		// Estimate cost using the handler.
+		// Estimate fixed cost using the handler.
 		estimate, err := handler.EstimateCost(ctx, resourceConfig, c.lookupEngine)
 		if err != nil {
 			resourceEstimate.Error = err
@@ -171,19 +199,37 @@ func (c *Calculator) Calculate(ctx context.Context, resourceChanges []parser.Res
 			resourceEstimate.Estimate = estimate
 		}
 
-		// Adjust cost based on action.
-		// estimate is guaranteed to be non-nil here (either from handler or error case above).
-		adjustedCost := c.adjustCostForAction(estimate, change.Change.Actions)
+		// Calculate usage costs if usage profile is provided.
+		var usageCost *usage.ResourceUsageCost
+		if c.usageProfile != nil && c.usageCalculator != nil {
+			usageCost = c.calculateUsageCost(ctx, handler, change.Type, resourceConfig)
+			resourceEstimate.UsageCost = usageCost
+		}
+
+		// Adjust fixed cost based on action.
+		adjustedFixedCost := c.adjustCostForAction(estimate, change.Change.Actions)
+
+		// Adjust usage cost based on action (usage costs are always positive for create/update).
+		adjustedUsageCost := 0.0
+		if usageCost != nil {
+			adjustedUsageCost = usageCost.TotalCost
+			// For delete operations, usage costs are also savings (negative).
+			if parser.IsDeleteAction(change.Change.Actions) {
+				adjustedUsageCost = -adjustedUsageCost
+			}
+		}
 
 		// Aggregate costs.
-		result.TotalCost += adjustedCost
+		result.FixedCost += adjustedFixedCost
+		result.UsageCost += adjustedUsageCost
+		result.TotalCost += adjustedFixedCost + adjustedUsageCost
 
 		// Extract provider and aggregate by provider.
 		provider, _, err := parser.ParseResourceAddress(change.Address)
 		if err != nil {
 			provider = "unknown"
 		}
-		result.ProviderCosts[provider] += adjustedCost
+		result.ProviderCosts[provider] += adjustedFixedCost + adjustedUsageCost
 
 		result.ResourceEstimates = append(result.ResourceEstimates, resourceEstimate)
 	}
@@ -305,4 +351,136 @@ func (c *Calculator) calculateOverallConfidence(estimates []ResourceEstimate) ha
 	}
 
 	return handlers.ConfidenceUnknown
+}
+
+// calculateUsageCost calculates usage-based costs for a resource.
+func (c *Calculator) calculateUsageCost(
+	ctx context.Context,
+	handler handlers.ResourceHandler,
+	resourceType string,
+	resourceConfig map[string]interface{},
+) *usage.ResourceUsageCost {
+	// Get usage cost keys from handler.
+	usageCostKeys := handler.UsageCostKeys()
+	if len(usageCostKeys) == 0 {
+		// Handler doesn't support usage-based cost modeling.
+		return nil
+	}
+
+	// Extract provider and service from resource type.
+	provider, service, region := c.extractProviderInfo(resourceType, resourceConfig)
+
+	// Calculate usage cost using usage calculator.
+	usageCost, err := c.usageCalculator.CalculateUsageCostFromProfile(
+		ctx,
+		provider,
+		service,
+		region,
+		resourceType,
+		usageCostKeys,
+		c.usageProfile,
+	)
+	if err != nil {
+		// Return nil on error (usage cost calculation failed).
+		return nil
+	}
+
+	return usageCost
+}
+
+// extractProviderInfo extracts provider, service, and region from resource type and config.
+func (c *Calculator) extractProviderInfo(resourceType string, resourceConfig map[string]interface{}) (pricing.Provider, string, string) {
+	// Extract provider from resource type prefix.
+	var provider pricing.Provider
+	var service string
+
+	if len(resourceType) > 4 && resourceType[:4] == "aws_" {
+		provider = pricing.ProviderAWS
+		service = c.mapResourceTypeToService(resourceType)
+	} else if len(resourceType) > 8 && resourceType[:8] == "azurerm_" {
+		provider = pricing.ProviderAzure
+		service = c.mapResourceTypeToService(resourceType)
+	} else if len(resourceType) > 7 && resourceType[:7] == "google_" {
+		provider = pricing.ProviderGCP
+		service = c.mapResourceTypeToService(resourceType)
+	} else {
+		provider = pricing.ProviderAWS // Default
+		service = "unknown"
+	}
+
+	// Extract region from resource config.
+	region := c.extractRegion(resourceConfig)
+	if region == "" {
+		region = "us-east-1" // Default region
+	}
+
+	return provider, service, region
+}
+
+// mapResourceTypeToService maps resource type to service name for pricing lookup.
+func (c *Calculator) mapResourceTypeToService(resourceType string) string {
+	// Map common resource types to service names.
+	serviceMap := map[string]string{
+		"aws_s3_bucket":        "s3",
+		"aws_lambda_function":  "lambda",
+		"aws_dynamodb_table":   "dynamodb",
+		"aws_db_instance":      "rds",
+		"aws_instance":         "ec2",
+		"aws_ebs_volume":       "ebs",
+		"azurerm_storage_account": "storage",
+		"azurerm_virtual_machine": "vm",
+		"google_storage_bucket":   "storage",
+		"google_compute_instance": "compute",
+	}
+
+	if service, ok := serviceMap[resourceType]; ok {
+		return service
+	}
+
+	// Default: extract service from resource type (remove provider prefix).
+	if len(resourceType) > 4 {
+		parts := []rune(resourceType)
+		for i, r := range parts {
+			if r == '_' && i > 0 {
+				return string(parts[i+1:])
+			}
+		}
+	}
+
+	return "unknown"
+}
+
+// extractRegion extracts region from resource configuration.
+func (c *Calculator) extractRegion(resourceConfig map[string]interface{}) string {
+	// Try region attribute.
+	if region, ok := getStringValue(resourceConfig, "region"); ok && region != "" {
+		return region
+	}
+
+	// Try location attribute (Azure/GCP).
+	if location, ok := getStringValue(resourceConfig, "location"); ok && location != "" {
+		return location
+	}
+
+	// Try provider config.
+	if provider, ok := resourceConfig["provider"].(map[string]interface{}); ok {
+		if region, ok := getStringValue(provider, "region"); ok && region != "" {
+			return region
+		}
+		if location, ok := getStringValue(provider, "location"); ok && location != "" {
+			return location
+		}
+	}
+
+	return ""
+}
+
+// getStringValue extracts a string value from a map.
+func getStringValue(m map[string]interface{}, key string) (string, bool) {
+	if val, ok := m[key]; ok {
+		if str, ok := val.(string); ok {
+			return str, true
+		}
+	}
+	return "", false
 }
