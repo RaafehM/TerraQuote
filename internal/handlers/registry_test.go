@@ -329,3 +329,259 @@ func TestRegistry_Count(t *testing.T) {
 		}
 	}
 }
+
+func TestDefaultMetadata(t *testing.T) {
+	meta := DefaultMetadata()
+
+	if meta.Version == "" {
+		t.Error("DefaultMetadata() Version should not be empty")
+	}
+
+	if meta.Description == "" {
+		t.Error("DefaultMetadata() Description should not be empty")
+	}
+
+	if meta.CoverageInfo == "" {
+		t.Error("DefaultMetadata() CoverageInfo should not be empty")
+	}
+}
+
+func TestRegistry_RegisterWithMetadata(t *testing.T) {
+	registry := NewRegistry()
+
+	handler := &mockHandler{
+		BaseHandler: NewBaseHandler("aws_instance", []string{"instance_type", "region"}),
+	}
+
+	customMetadata := HandlerMetadata{
+		Version:      "2.0.0",
+		Description:  "Custom EC2 handler",
+		CoverageInfo: "Full EC2 instance cost estimation",
+	}
+
+	// Register handler with metadata.
+	err := registry.RegisterWithMetadata(handler, customMetadata)
+	if err != nil {
+		t.Fatalf("RegisterWithMetadata() error = %v", err)
+	}
+
+	// Verify handler is registered.
+	if registry.Count() != 1 {
+		t.Errorf("Count() = %v, want 1", registry.Count())
+	}
+
+	// Verify metadata is stored.
+	metadata, found := registry.GetMetadata("aws_instance")
+	if !found {
+		t.Error("GetMetadata() returned false for registered handler")
+	}
+
+	if metadata.Version != customMetadata.Version {
+		t.Errorf("GetMetadata() Version = %v, want %v", metadata.Version, customMetadata.Version)
+	}
+
+	if metadata.Description != customMetadata.Description {
+		t.Errorf("GetMetadata() Description = %v, want %v", metadata.Description, customMetadata.Description)
+	}
+
+	if metadata.CoverageInfo != customMetadata.CoverageInfo {
+		t.Errorf("GetMetadata() CoverageInfo = %v, want %v", metadata.CoverageInfo, customMetadata.CoverageInfo)
+	}
+}
+
+func TestRegistry_RegisterWithMetadata_ErrorCases(t *testing.T) {
+	registry := NewRegistry()
+
+	tests := []struct {
+		name     string
+		handler  ResourceHandler
+		metadata HandlerMetadata
+		wantErr  bool
+	}{
+		{
+			name:     "nil handler",
+			handler:  nil,
+			metadata: DefaultMetadata(),
+			wantErr:  true,
+		},
+		{
+			name: "empty resource type",
+			handler: &mockHandler{
+				BaseHandler: NewBaseHandler("", []string{}),
+			},
+			metadata: DefaultMetadata(),
+			wantErr:  true,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			err := registry.RegisterWithMetadata(tt.handler, tt.metadata)
+			if tt.wantErr {
+				if err == nil {
+					t.Error("expected error but got none")
+				}
+			} else {
+				if err != nil {
+					t.Errorf("unexpected error: %v", err)
+				}
+			}
+		})
+	}
+}
+
+func TestRegistry_Register_DefaultMetadata(t *testing.T) {
+	registry := NewRegistry()
+
+	handler := &mockHandler{
+		BaseHandler: NewBaseHandler("aws_instance", []string{"instance_type"}),
+	}
+
+	// Register handler without explicit metadata (should use default).
+	err := registry.Register(handler)
+	if err != nil {
+		t.Fatalf("Register() error = %v", err)
+	}
+
+	// Verify default metadata is stored.
+	metadata, found := registry.GetMetadata("aws_instance")
+	if !found {
+		t.Error("GetMetadata() returned false for registered handler")
+	}
+
+	// Should have default metadata values.
+	if metadata.Version == "" {
+		t.Error("GetMetadata() Version should not be empty")
+	}
+
+	if metadata.Description == "" {
+		t.Error("GetMetadata() Description should not be empty")
+	}
+}
+
+func TestRegistry_GetMetadata_NotFound(t *testing.T) {
+	registry := NewRegistry()
+
+	// Try to get metadata for non-existent handler.
+	metadata, found := registry.GetMetadata("nonexistent_resource")
+	if found {
+		t.Error("GetMetadata() should return false for non-existent handler")
+	}
+
+	// Should return default metadata.
+	if metadata.Version == "" {
+		t.Error("GetMetadata() should return default metadata with non-empty Version")
+	}
+}
+
+func TestRegistry_RegisterBatchWithMetadata(t *testing.T) {
+	registry := NewRegistry()
+
+	handlers := []ResourceHandler{
+		&mockHandler{BaseHandler: NewBaseHandler("aws_instance", nil)},
+		&mockHandler{BaseHandler: NewBaseHandler("aws_s3_bucket", nil)},
+		&mockHandler{BaseHandler: NewBaseHandler("azurerm_virtual_machine", nil)},
+	}
+
+	metadataMap := map[string]HandlerMetadata{
+		"aws_instance": {
+			Version:      "2.0.0",
+			Description:  "EC2 instance handler",
+			CoverageInfo: "Full EC2 cost estimation",
+		},
+		"aws_s3_bucket": {
+			Version:      "1.5.0",
+			Description:  "S3 bucket handler",
+			CoverageInfo: "Storage and request costs",
+		},
+		// azurerm_virtual_machine will use default metadata
+	}
+
+	// Register handlers with metadata.
+	err := registry.RegisterBatchWithMetadata(handlers, metadataMap)
+	if err != nil {
+		t.Fatalf("RegisterBatchWithMetadata() error = %v", err)
+	}
+
+	// Verify all handlers are registered.
+	if registry.Count() != 3 {
+		t.Errorf("Count() = %v, want 3", registry.Count())
+	}
+
+	// Verify metadata for aws_instance.
+	meta, found := registry.GetMetadata("aws_instance")
+	if !found {
+		t.Fatal("GetMetadata() returned false for aws_instance")
+	}
+	if meta.Version != "2.0.0" {
+		t.Errorf("GetMetadata() Version = %v, want 2.0.0", meta.Version)
+	}
+
+	// Verify metadata for aws_s3_bucket.
+	meta, found = registry.GetMetadata("aws_s3_bucket")
+	if !found {
+		t.Fatal("GetMetadata() returned false for aws_s3_bucket")
+	}
+	if meta.Version != "1.5.0" {
+		t.Errorf("GetMetadata() Version = %v, want 1.5.0", meta.Version)
+	}
+
+	// Verify default metadata for azurerm_virtual_machine.
+	meta, found = registry.GetMetadata("azurerm_virtual_machine")
+	if !found {
+		t.Fatal("GetMetadata() returned false for azurerm_virtual_machine")
+	}
+	// Should have default version (1.0.0).
+	if meta.Version != "1.0.0" {
+		t.Errorf("GetMetadata() Version = %v, want 1.0.0 (default)", meta.Version)
+	}
+}
+
+func TestRegistry_RegisterBatchWithMetadata_ErrorCases(t *testing.T) {
+	registry := NewRegistry()
+
+	tests := []struct {
+		name        string
+		handlers    []ResourceHandler
+		metadataMap map[string]HandlerMetadata
+		wantErr     bool
+	}{
+		{
+			name: "nil handler in batch",
+			handlers: []ResourceHandler{
+				&mockHandler{BaseHandler: NewBaseHandler("aws_instance", nil)},
+				nil,
+			},
+			metadataMap: map[string]HandlerMetadata{},
+			wantErr:     true,
+		},
+		{
+			name: "empty resource type in batch",
+			handlers: []ResourceHandler{
+				&mockHandler{BaseHandler: NewBaseHandler("aws_instance", nil)},
+				&mockHandler{BaseHandler: NewBaseHandler("", nil)},
+			},
+			metadataMap: map[string]HandlerMetadata{},
+			wantErr:     true,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			err := registry.RegisterBatchWithMetadata(tt.handlers, tt.metadataMap)
+			if tt.wantErr {
+				if err == nil {
+					t.Error("expected error but got none")
+				}
+				// Verify no handlers were registered on error.
+				if registry.Count() != 0 {
+					t.Errorf("Count() = %v, want 0 (no handlers should be registered on error)", registry.Count())
+				}
+			} else {
+				if err != nil {
+					t.Errorf("unexpected error: %v", err)
+				}
+			}
+		})
+	}
+}
