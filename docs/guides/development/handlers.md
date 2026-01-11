@@ -20,6 +20,7 @@ type ResourceHandler interface {
     ResourceType() string
     EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*Estimate, error)
     UsageKeys() []string
+    UsageCostKeys() []string
 }
 ```
 
@@ -39,6 +40,12 @@ Estimates the monthly cost for a resource change. This is the core method that:
 ### UsageKeys()
 
 Returns a list of pricing dimension keys used by this resource. These identify which attributes are relevant for pricing lookups (e.g., `["instance_type", "region"]` for EC2 instances).
+
+### UsageCostKeys()
+
+Returns a list of usage cost keys that this resource supports for usage-based cost modeling. These identify which usage-based cost components can be modeled (e.g., `["storage_gb", "put_requests", "get_requests"]` for S3 buckets). This is separate from `UsageKeys()` which are for pricing lookup dimensions.
+
+**Note:** If a handler doesn't support usage-based cost modeling, it should return an empty slice. The default `BaseHandler` implementation returns an empty slice.
 
 ### Estimate Struct
 
@@ -60,6 +67,19 @@ type MyHandler struct {
     *handlers.BaseHandler
 }
 
+func NewMyHandler() *MyHandler {
+    return &MyHandler{
+        BaseHandler: handlers.NewBaseHandlerWithUsageCostKeys(
+            "aws_my_resource",
+            []string{"instance_type", "region"}, // UsageKeys for pricing lookup
+            []string{"storage_gb", "requests"},  // UsageCostKeys for usage modeling
+        ),
+    }
+}
+```
+
+**Note:** If your handler doesn't support usage-based cost modeling, use `NewBaseHandler()` instead:
+```go
 func NewMyHandler() *MyHandler {
     return &MyHandler{
         BaseHandler: handlers.NewBaseHandler(
@@ -180,6 +200,37 @@ func (h *MyHandler) calculateMonthlyCost(amount float64, unit string) float64 {
 }
 ```
 
+### Usage-Based Cost Modeling
+
+If your resource supports usage-based cost modeling (e.g., S3 storage and requests, Lambda invocations), implement `UsageCostKeys()`:
+
+```go
+// For a resource with usage-based costs (e.g., S3)
+func NewS3Handler() *S3Handler {
+    return &S3Handler{
+        BaseHandler: handlers.NewBaseHandlerWithUsageCostKeys(
+            "aws_s3_bucket",
+            []string{"region"}, // UsageKeys for pricing lookup
+            []string{"storage_gb", "put_requests", "get_requests", "data_transfer_gb"}, // UsageCostKeys
+        ),
+    }
+}
+```
+
+**Usage Cost Keys:**
+- Declare which usage components your resource supports (e.g., `storage_gb`, `put_requests`)
+- These keys are used to look up usage values from usage profiles
+- The usage calculator will calculate costs for each component
+- If your resource doesn't support usage-based costs, return an empty slice (default)
+
+**Common Usage Cost Keys:**
+- S3: `storage_gb`, `put_requests`, `get_requests`, `data_transfer_gb`
+- Lambda: `invocations`, `duration_gb_seconds`
+- DynamoDB: `read_requests`, `write_requests`, `storage_gb`
+- RDS: `io_requests`, `backup_storage_gb`
+
+See [Usage-Based Cost Modeling](../../context/story-artifacts/epic-1-core-estimation/US-1.4-usage-based-cost-modeling.md) for more details.
+
 ### Error Handling
 
 Always return a valid `Estimate`, even on errors. Use appropriate confidence levels:
@@ -221,14 +272,26 @@ type MyResourceHandler struct {
 }
 
 // NewMyResourceHandler creates a new handler for aws_my_resource.
+// If the resource supports usage-based cost modeling, use NewBaseHandlerWithUsageCostKeys.
 func NewMyResourceHandler() *MyResourceHandler {
     return &MyResourceHandler{
         BaseHandler: handlers.NewBaseHandler(
             "aws_my_resource",
-            []string{"instance_type", "region"},
+            []string{"instance_type", "region"}, // UsageKeys for pricing lookup
         ),
     }
 }
+
+// Example: Handler with usage cost keys (e.g., S3 bucket)
+// func NewS3Handler() *S3Handler {
+//     return &S3Handler{
+//         BaseHandler: handlers.NewBaseHandlerWithUsageCostKeys(
+//             "aws_s3_bucket",
+//             []string{"region"}, // UsageKeys for pricing lookup
+//             []string{"storage_gb", "put_requests", "get_requests", "data_transfer_gb"}, // UsageCostKeys
+//         ),
+//     }
+// }
 
 // EstimateCost estimates the monthly cost for aws_my_resource.
 func (h *MyResourceHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
@@ -480,12 +543,14 @@ registry.RegisterWithMetadata(handler, metadata)
 
 - [ ] Create handler file in appropriate provider directory (`internal/handlers/aws/`, `internal/handlers/azure/`, `internal/handlers/gcp/`)
 - [ ] Implement `ResourceHandler` interface
-- [ ] Use `BaseHandler` for common functionality
+- [ ] Use `BaseHandler` or `NewBaseHandlerWithUsageCostKeys` for common functionality
+- [ ] If resource supports usage-based costs, implement `UsageCostKeys()` method
 - [ ] Extract required attributes from resource configuration
 - [ ] Implement pricing lookup using `lookupEngine`
 - [ ] Calculate monthly cost with proper unit conversion
 - [ ] Handle errors gracefully (return valid `Estimate`)
 - [ ] Write comprehensive tests (80%+ coverage)
+- [ ] Test `UsageCostKeys()` if applicable
 - [ ] Register handler in `estimate.go` and `check.go`
 - [ ] Add godoc comments for all exported functions/types
 - [ ] Run `make check-docs` to verify documentation
@@ -500,6 +565,7 @@ registry.RegisterWithMetadata(handler, metadata)
 - [ ] Handler handles missing attributes gracefully
 - [ ] Pricing lookup errors are handled properly
 - [ ] Unit conversion is correct (hourly to monthly, etc.)
+- [ ] `UsageCostKeys()` implemented if resource supports usage-based costs
 - [ ] Handler is registered in both `estimate.go` and `check.go`
 
 ### Documentation Requirements
