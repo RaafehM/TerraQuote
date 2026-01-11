@@ -1,0 +1,35 @@
+{
+  "format_version": "0.1",
+  "terraform_version": "1.5.0",
+  "planned_values": {
+    "root_module": {
+      "resources": [
+        {
+          "address": "google_compute_instance.example",
+          "type": "google_compute_instance",
+          "name": "example",
+          "values": {
+            "machine_type": "e2-micro",
+            "zone": "us-central1-a"
+          }
+        }
+      ]
+    }
+  },
+  "resource_changes": [
+    {
+      "address": "google_compute_instance.example",
+      "type": "google_compute_instance",
+      "name": "example",
+      "provider_name": "registry.terraform.io/hashicorp/google",
+      "change": {
+        "actions": ["create"],
+        "before": null,
+        "after": {
+          "machine_type": "e2-micro",
+          "zone": "us-central1-a"
+        }
+      }
+    }
+  ]
+}
