@@ -21,9 +21,9 @@
 
 ## Current Status
 
-**Current Epic:** Epic 1 - Core Cost Estimation  
-**Last Worked On:** US-1.4 - Usage-Based Cost Modeling (Complete, 2025-01-11)  
-**Next Story to Work On:** Epic 1 Complete - Move to Epic 2
+**Current Epic:** Epic 2 - CI/CD Integration  
+**Last Worked On:** US-2.1 - GitHub PR Comment (Complete, 2025-01-11)  
+**Next Story to Work On:** US-2.2 - Cost Threshold Enforcement
 
 ## Epic Status Overview
 
@@ -37,10 +37,10 @@
 - [x] US-1.4: Usage-Based Cost Modeling (Complete - 2025-01-11)
 
 ### Epic 2: CI/CD Integration
-**Status:** Not Started  
-**Progress:** 0/3 stories completed
+**Status:** In Progress  
+**Progress:** 1/3 stories completed
 
-- [ ] US-2.1: GitHub PR Comment (Draft)
+- [x] US-2.1: GitHub PR Comment (Complete - 2025-01-11)
 - [ ] US-2.2: Cost Threshold Enforcement (Draft)
 - [ ] US-2.3: Multi-Platform CI/CD Support (Draft)
 
