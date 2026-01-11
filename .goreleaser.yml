@@ -1,0 +1,72 @@
+project_name: terraquote
+
+before:
+  hooks:
+    - go mod tidy
+
+builds:
+  - id: terraquote
+    main: ./cmd/terraquote
+    binary: terraquote
+    env:
+      - CGO_ENABLED=0
+    ldflags:
+      - "-X github.com/raafeh/terraquote/internal/version.Version={{.Version}}"
+      - "-X github.com/raafeh/terraquote/internal/version.Commit={{.FullCommit}}"
+      - "-X github.com/raafeh/terraquote/internal/version.BuildDate={{.Date}}"
+    goos:
+      - linux
+      - darwin
+      - windows
+    goarch:
+      - amd64
+      - arm64
+
+  - id: terraquote-action
+    main: ./cmd/terraquote-action
+    binary: terraquote-action
+    env:
+      - CGO_ENABLED=0
+    ldflags:
+      - "-X github.com/raafeh/terraquote/internal/version.Version={{.Version}}"
+      - "-X github.com/raafeh/terraquote/internal/version.Commit={{.FullCommit}}"
+      - "-X github.com/raafeh/terraquote/internal/version.BuildDate={{.Date}}"
+    goos:
+      - linux
+    goarch:
+      - amd64
+
+archives:
+  - id: terraquote-archive
+    builds:
+      - terraquote
+    format: tar.gz
+    name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    files:
+      - LICENSE
+      - README.md
+  - id: action-archive
+    builds:
+      - terraquote-action
+    format: tar.gz
+    name_template: "{{ .ProjectName }}-action_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    files:
+      - .github/actions/terraquote-action/action.yml
+
+checksum:
+  name_template: "checksums.txt"
+
+changelog:
+  sort: asc
+  filters:
+    exclude:
+      - '^docs:'
+      - '^chore:'
+
+release:
+  github:
+    owner: raafeh
+    name: terraquote
+  draft: false
+  prerelease: 'false'
+  name_template: "{{.Version}}"

@@ -1,0 +1,29 @@
+pipeline {
+  agent any
+  stages {
+    stage('Build') {
+      steps {
+        sh 'go build -o bin/terraquote ./cmd/terraquote'
+      }
+    }
+    stage('Plan') {
+      steps {
+        sh '''
+          terraform init
+          terraform plan -out=plan.out
+          terraform show -json plan.out > plan.json
+        '''
+      }
+    }
+    stage('Estimate') {
+      steps {
+        sh './bin/terraquote estimate plan.json --format jenkins --threshold-monthly 500'
+      }
+    }
+  }
+  post {
+    always {
+      archiveArtifacts artifacts: 'plan.out,plan.json', fingerprint: true
+    }
+  }
+}

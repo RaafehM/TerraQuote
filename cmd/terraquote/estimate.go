@@ -35,23 +35,43 @@ and estimates the monthly cost impact of the planned infrastructure changes.
 
 The plan file should be a JSON file containing Terraform plan output in the standard format.`,
 		Args: cobra.ExactArgs(1),
+		Example: `  # Generate a Terraform plan JSON and estimate costs
+  terraform plan -out=plan.out
+  terraform show -json plan.out > plan.json
+  terraquote estimate plan.json
+
+  # Use usage-based cost modeling with presets or custom files
+  terraquote estimate plan.json --usage-profile high
+  terraquote estimate plan.json --usage-file usage.yaml --usage-profile production
+
+  # Compare scenarios across multiple usage profiles
+  terraquote estimate plan.json --compare-usage low,medium,high
+
+  # Platform-friendly output for CI systems
+  terraquote estimate plan.json --format github --output summary.md
+
+  # Apply cost thresholds with fail/warn behavior
+  terraquote estimate plan.json --threshold-monthly 500 --threshold-action warn
+  terraquote estimate plan.json --threshold-percentage 15 --threshold-baseline baseline.json
+
+  # Use custom pricing and offline mode
+  terraquote estimate plan.json --pricing-override discounts.yaml --offline`,
 		RunE: runEstimate,
 	}
 
-	estimateFormatFlag         string
-	estimateOutputFlag         string
-	estimateVerboseFlag        bool
-	estimateUsageProfile       string
-	estimateUsageFile          string
-	estimateCompareUsage       string
-	estimateThresholdMonthly   float64
+	estimateFormatFlag          string
+	estimateOutputFlag          string
+	estimateVerboseFlag         bool
+	estimateUsageProfile        string
+	estimateUsageFile           string
+	estimateCompareUsage        string
+	estimateThresholdMonthly    float64
 	estimateThresholdPercentage float64
-	estimateThresholdAction    string
-	estimateThresholdBaseline string
-	estimateConfigFile         string
-	estimateEnvironment        string
-	estimateOfflineFlag        bool
-	estimatePricingOverride    string
+	estimateThresholdAction     string
+	estimateThresholdBaseline   string
+	estimateEnvironment         string
+	estimateOfflineFlag         bool
+	estimatePricingOverride     string
 )
 
 func init() {
@@ -69,7 +89,6 @@ func init() {
 	estimateCmd.Flags().Float64Var(&estimateThresholdPercentage, "threshold-percentage", 0, "Percentage cost increase threshold (0-100)")
 	estimateCmd.Flags().StringVar(&estimateThresholdAction, "threshold-action", "", "Action when threshold exceeded: fail or warn (default: fail)")
 	estimateCmd.Flags().StringVar(&estimateThresholdBaseline, "threshold-baseline", "", "Path to baseline cost file for percentage calculations")
-	estimateCmd.Flags().StringVar(&estimateConfigFile, "config-file", "", "Path to configuration file (.terraquote.yml)")
 	estimateCmd.Flags().StringVar(&estimateEnvironment, "environment", "", "Environment name for environment-specific thresholds")
 	estimateCmd.Flags().BoolVar(&estimateOfflineFlag, "offline", false, "Force offline mode (skip API calls, use only cached/bundled pricing)")
 	estimateCmd.Flags().StringVar(&estimatePricingOverride, "pricing-override", "", "Path to custom pricing file (YAML or JSON) with negotiated rates and discounts")
@@ -81,6 +100,12 @@ func init() {
 // engine are developed.
 func runEstimate(cmd *cobra.Command, args []string) error {
 	planFile := args[0]
+
+	// Apply config defaults.
+	applyOutputDefaults(cmd, &estimateFormatFlag, &estimateOutputFlag)
+	applyUsageDefaults(cmd, &estimateUsageProfile, &estimateUsageFile)
+	applyPricingDefaults(cmd, &estimatePricingOverride)
+	applyThresholdDefaults(cmd, estimateEnvironment, planFile, &estimateThresholdMonthly, &estimateThresholdPercentage, &estimateThresholdAction, &estimateThresholdBaseline)
 
 	// Validate plan file exists.
 	if _, err := os.Stat(planFile); os.IsNotExist(err) {
@@ -125,7 +150,7 @@ func runEstimate(cmd *cobra.Command, args []string) error {
 
 	// Initialize database and lookup engine.
 	ctx := context.Background()
-	db, err := cache.NewDBWithBundledFallback(cache.Config{})
+	db, err := cache.NewDBWithBundledFallback(dbConfigFromAppConfig())
 	if err != nil {
 		return fmt.Errorf("failed to initialize pricing cache: %w", err)
 	}
@@ -234,7 +259,7 @@ func runEstimate(cmd *cobra.Command, args []string) error {
 		if err != nil {
 			return fmt.Errorf("failed to parse usage file: %w", err)
 		}
-		
+
 		// If profile name is specified, use it; otherwise use first profile.
 		if estimateUsageProfile != "" {
 			profile := usageProfileData.GetProfile(estimateUsageProfile)
@@ -531,7 +556,7 @@ func runUsageComparison(
 		fixedStr := formatCost(result.FixedCost)
 		usageStr := formatCost(result.UsageCost)
 		totalStr := formatCost(result.TotalCost)
-		
+
 		usagePercent := 0.0
 		if result.TotalCost != 0 {
 			usagePercent = (result.UsageCost / result.TotalCost) * 100
