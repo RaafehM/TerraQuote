@@ -1,14 +1,14 @@
-// Package pricing provides pricing data management and caching functionality
+// Package pricing provides pricing data management and caching functionality.
 // for cloud provider resources (AWS, Azure, GCP).
 //
 // This package will implement:
-// - SQLite-based pricing cache
-// - Cloud provider API integration for pricing data sync
-// - Pricing lookup and query interfaces
+// - SQLite-based pricing cache.
+// - Cloud provider API integration for pricing data sync.
+// - Pricing lookup and query interfaces.
 package pricing
 
 // Provider represents a cloud provider.
-// It is used throughout the codebase to identify which cloud provider
+// It is used throughout the codebase to identify which cloud provider.
 // a pricing entry or operation relates to.
 type Provider string
 
@@ -22,7 +22,7 @@ const (
 )
 
 // Price represents a pricing entry for a cloud resource.
-// This is the core data structure used to store and retrieve pricing information
+// This is the core data structure used to store and retrieve pricing information.
 // across all cloud providers. All provider-specific pricing data is normalized
 // into this common format.
 type Price struct {

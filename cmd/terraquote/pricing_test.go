@@ -5,7 +5,7 @@ import (
 )
 
 func TestPricingCommands(t *testing.T) {
-	// Test that commands are registered
+	// Test that commands are registered.
 	if pricingCmd == nil {
 		t.Fatal("pricingCmd is nil")
 	}

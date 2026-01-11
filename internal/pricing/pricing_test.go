@@ -61,6 +61,6 @@ func TestPriceStructure(t *testing.T) {
 
 // TestPackageStructure validates that the package structure is correct.
 func TestPackageStructure(t *testing.T) {
-	// If this test runs, the package structure is valid
-	// This ensures the directory structure and package organization is correct
+	// If this test runs, the package structure is valid.
+	// This ensures the directory structure and package organization is correct.
 }

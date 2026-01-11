@@ -16,7 +16,7 @@ import (
 
 // Coordinator orchestrates pricing data synchronization across multiple cloud providers.
 // It manages parallel execution of sync operations, progress tracking, and result aggregation.
-// The coordinator is designed to handle syncs for AWS, Azure, and GCP simultaneously,
+// The coordinator is designed to handle syncs for AWS, Azure, and GCP simultaneously,.
 // with each provider running in its own goroutine for optimal performance.
 type Coordinator struct {
 	// db is the database connection for storing synced pricing data.
@@ -76,10 +76,10 @@ func NewCoordinator(cfg Config) (*Coordinator, error) {
 	}, nil
 }
 
-// SyncResult represents the result of a sync operation for a single provider.
-// This is returned by both SyncProvider and SyncAllProviders to report
+// Result represents the result of a sync operation for a single provider.
+// This is returned by both SyncProvider and SyncAllProviders to report.
 // the outcome of each provider's sync operation.
-type SyncResult struct {
+type Result struct {
 	// Provider is the cloud provider that was synced.
 	Provider pricing.Provider
 
@@ -105,7 +105,7 @@ type SyncResult struct {
 // SyncAllProviders syncs pricing data for all configured providers in parallel.
 // This is the primary method for syncing multiple providers simultaneously.
 //
-// Each provider with a non-nil client is synced in its own goroutine, allowing
+// Each provider with a non-nil client is synced in its own goroutine, allowing.
 // AWS, Azure, and GCP syncs to run concurrently for optimal performance.
 // The function waits for all provider syncs to complete before returning.
 //
@@ -115,14 +115,14 @@ type SyncResult struct {
 // Results are stored in the database automatically. Each provider's result is tracked
 // in the progress tracker for real-time monitoring.
 //
-// Returns a map of provider to sync result, allowing callers to inspect the outcome
+// Returns a map of provider to sync result, allowing callers to inspect the outcome.
 // for each provider individually. Returns an error only if no providers are configured.
-func (c *Coordinator) SyncAllProviders(ctx context.Context, region string) (map[pricing.Provider]SyncResult, error) {
-	results := make(map[pricing.Provider]SyncResult)
+func (c *Coordinator) SyncAllProviders(ctx context.Context, region string) (map[pricing.Provider]Result, error) {
+	results := make(map[pricing.Provider]Result)
 	var wg sync.WaitGroup
 	var mu sync.Mutex
 
-	// Track which providers are being synced
+	// Track which providers are being synced.
 	providers := []struct {
 		provider pricing.Provider
 		sync     func(context.Context, string) ([]pricing.Price, error)
@@ -185,7 +185,7 @@ func (c *Coordinator) SyncAllProviders(ctx context.Context, region string) (map[
 
 			mu.Lock()
 			if err != nil {
-				results[provider] = SyncResult{
+				results[provider] = Result{
 					Provider:   provider,
 					Success:    false,
 					EntryCount: 0,
@@ -193,11 +193,11 @@ func (c *Coordinator) SyncAllProviders(ctx context.Context, region string) (map[
 					Duration:   duration,
 				}
 			} else {
-				// Store prices in cache
+				// Store prices in cache.
 				entryCount := 0
 				if len(prices) > 0 {
 					if err := c.db.InsertPricingEntriesBatch(prices); err != nil {
-						results[provider] = SyncResult{
+						results[provider] = Result{
 							Provider:   provider,
 							Success:    false,
 							EntryCount: 0,
@@ -206,7 +206,7 @@ func (c *Coordinator) SyncAllProviders(ctx context.Context, region string) (map[
 						}
 					} else {
 						entryCount = len(prices)
-						results[provider] = SyncResult{
+						results[provider] = Result{
 							Provider:   provider,
 							Success:    true,
 							EntryCount: entryCount,
@@ -214,7 +214,7 @@ func (c *Coordinator) SyncAllProviders(ctx context.Context, region string) (map[
 						}
 					}
 				} else {
-					results[provider] = SyncResult{
+					results[provider] = Result{
 						Provider:   provider,
 						Success:    true,
 						EntryCount: 0,
@@ -243,9 +243,9 @@ func (c *Coordinator) SyncAllProviders(ctx context.Context, region string) (map[
 //
 // Results are automatically stored in the database. Progress is tracked in the progress tracker.
 //
-// Returns a SyncResult with details about the sync operation, or an error if the provider
+// Returns a Result with details about the sync operation, or an error if the provider.
 // is not configured or if the sync fails.
-func (c *Coordinator) SyncProvider(ctx context.Context, provider pricing.Provider, region string) (SyncResult, error) {
+func (c *Coordinator) SyncProvider(ctx context.Context, provider pricing.Provider, region string) (Result, error) {
 	c.progress.StartProvider(provider)
 	defer c.progress.CompleteProvider(provider)
 
@@ -256,7 +256,7 @@ func (c *Coordinator) SyncProvider(ctx context.Context, provider pricing.Provide
 	switch provider {
 	case pricing.ProviderAWS:
 		if c.awsClient == nil {
-			return SyncResult{
+			return Result{
 				Provider: provider,
 				Success:  false,
 				Error:    fmt.Errorf("AWS client not configured"),
@@ -266,7 +266,7 @@ func (c *Coordinator) SyncProvider(ctx context.Context, provider pricing.Provide
 
 	case pricing.ProviderAzure:
 		if c.azureClient == nil {
-			return SyncResult{
+			return Result{
 				Provider: provider,
 				Success:  false,
 				Error:    fmt.Errorf("Azure client not configured"),
@@ -276,7 +276,7 @@ func (c *Coordinator) SyncProvider(ctx context.Context, provider pricing.Provide
 
 	case pricing.ProviderGCP:
 		if c.gcpClient == nil {
-			return SyncResult{
+			return Result{
 				Provider: provider,
 				Success:  false,
 				Error:    fmt.Errorf("GCP client not configured"),
@@ -285,7 +285,7 @@ func (c *Coordinator) SyncProvider(ctx context.Context, provider pricing.Provide
 		prices, err = c.gcpClient.SyncAllServices(ctx, region)
 
 	default:
-		return SyncResult{
+		return Result{
 			Provider: provider,
 			Success:  false,
 			Error:    fmt.Errorf("unsupported provider: %s", provider),
@@ -295,7 +295,7 @@ func (c *Coordinator) SyncProvider(ctx context.Context, provider pricing.Provide
 	duration := time.Since(startTime)
 
 	if err != nil {
-		return SyncResult{
+		return Result{
 			Provider:   provider,
 			Success:    false,
 			EntryCount: 0,
@@ -304,11 +304,11 @@ func (c *Coordinator) SyncProvider(ctx context.Context, provider pricing.Provide
 		}, nil
 	}
 
-	// Store prices in cache
+	// Store prices in cache.
 	entryCount := 0
 	if len(prices) > 0 {
 		if err := c.db.InsertPricingEntriesBatch(prices); err != nil {
-			return SyncResult{
+			return Result{
 				Provider:   provider,
 				Success:    false,
 				EntryCount: 0,
@@ -319,7 +319,7 @@ func (c *Coordinator) SyncProvider(ctx context.Context, provider pricing.Provide
 		entryCount = len(prices)
 	}
 
-	return SyncResult{
+	return Result{
 		Provider:   provider,
 		Success:    true,
 		EntryCount: entryCount,

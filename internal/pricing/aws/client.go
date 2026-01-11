@@ -49,18 +49,18 @@ type Config struct {
 // 3. AWS credentials file (~/.aws/credentials)
 // 4. AWS config file (~/.aws/config)
 func NewClient(ctx context.Context, cfg Config) (*Client, error) {
-	// Set default region if not specified
+	// Set default region if not specified.
 	region := cfg.Region
 	if region == "" {
 		region = "us-east-1" // AWS Pricing API default region
 	}
 
-	// Build AWS config options
+	// Build AWS config options.
 	opts := []func(*config.LoadOptions) error{
 		config.WithRegion(region),
 	}
 
-	// Use static credentials if provided
+	// Use static credentials if provided.
 	if cfg.AccessKeyID != "" && cfg.SecretAccessKey != "" {
 		opts = append(opts, config.WithCredentialsProvider(
 			aws.NewCredentialsCache(credentials.NewStaticCredentialsProvider(
@@ -70,20 +70,20 @@ func NewClient(ctx context.Context, cfg Config) (*Client, error) {
 			)),
 		))
 	} else if cfg.Profile != "" {
-		// Use specific profile
+		// Use specific profile.
 		opts = append(opts, config.WithSharedConfigProfile(cfg.Profile))
 	}
 
-	// Load AWS config
+	// Load AWS config.
 	awsCfg, err := config.LoadDefaultConfig(ctx, opts...)
 	if err != nil {
 		return nil, fmt.Errorf("failed to load AWS config: %w", err)
 	}
 
-	// Create Pricing API client
+	// Create Pricing API client.
 	pricingClient := pricing.NewFromConfig(awsCfg)
 
-	// Set up rate limiter
+	// Set up rate limiter.
 	var rateLimiter *RateLimiter
 	if cfg.RateLimitConfig != nil {
 		rateLimiter = NewRateLimiter(*cfg.RateLimitConfig)
@@ -99,7 +99,7 @@ func NewClient(ctx context.Context, cfg Config) (*Client, error) {
 }
 
 // GetPricingClient returns the underlying AWS Pricing API client.
-// This provides direct access to the AWS SDK client for advanced use cases
+// This provides direct access to the AWS SDK client for advanced use cases.
 // that require functionality not exposed by the Client wrapper.
 func (c *Client) GetPricingClient() *pricing.Client {
 	return c.pricingClient
@@ -113,7 +113,7 @@ func (c *Client) GetRegion() string {
 }
 
 // GetRateLimiter returns the rate limiter instance.
-// This provides access to the rate limiting configuration and methods
+// This provides access to the rate limiting configuration and methods.
 // for custom rate limiting logic if needed.
 func (c *Client) GetRateLimiter() *RateLimiter {
 	return c.rateLimiter

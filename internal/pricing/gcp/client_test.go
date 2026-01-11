@@ -18,7 +18,7 @@ func TestNewClient_RequiresProjectID(t *testing.T) {
 }
 
 func TestNewClient_WithProjectID(t *testing.T) {
-	// Skip if GCP credentials not available
+	// Skip if GCP credentials not available.
 	if os.Getenv("GOOGLE_APPLICATION_CREDENTIALS") == "" {
 		t.Skip("Skipping test: GOOGLE_APPLICATION_CREDENTIALS not set")
 	}
@@ -29,7 +29,7 @@ func TestNewClient_WithProjectID(t *testing.T) {
 	})
 
 	if err != nil {
-		// If credentials are invalid, that's OK - we're testing the client creation
+		// If credentials are invalid, that's OK - we're testing the client creation.
 		t.Logf("NewClient() with project ID returned error (expected if credentials invalid): %v", err)
 		return
 	}
@@ -44,7 +44,7 @@ func TestNewClient_WithProjectID(t *testing.T) {
 }
 
 func TestNewClient_WithBillingAccountID(t *testing.T) {
-	// Skip if GCP credentials not available
+	// Skip if GCP credentials not available.
 	if os.Getenv("GOOGLE_APPLICATION_CREDENTIALS") == "" {
 		t.Skip("Skipping test: GOOGLE_APPLICATION_CREDENTIALS not set")
 	}
@@ -70,7 +70,7 @@ func TestNewClient_WithBillingAccountID(t *testing.T) {
 }
 
 func TestNewClient_WithServiceAccountKeyPath(t *testing.T) {
-	// Skip if service account key not available
+	// Skip if service account key not available.
 	if os.Getenv("GOOGLE_APPLICATION_CREDENTIALS") == "" {
 		t.Skip("Skipping test: GOOGLE_APPLICATION_CREDENTIALS not set")
 	}
@@ -78,7 +78,7 @@ func TestNewClient_WithServiceAccountKeyPath(t *testing.T) {
 	ctx := context.Background()
 	keyPath := os.Getenv("GOOGLE_APPLICATION_CREDENTIALS")
 	client, err := NewClient(ctx, Config{
-		ProjectID:            "test-project",
+		ProjectID:             "test-project",
 		ServiceAccountKeyPath: keyPath,
 	})
 
@@ -93,7 +93,7 @@ func TestNewClient_WithServiceAccountKeyPath(t *testing.T) {
 }
 
 func TestClient_GetProjectID(t *testing.T) {
-	// Skip if GCP credentials not available
+	// Skip if GCP credentials not available.
 	if os.Getenv("GOOGLE_APPLICATION_CREDENTIALS") == "" {
 		t.Skip("Skipping test: GOOGLE_APPLICATION_CREDENTIALS not set")
 	}
@@ -115,7 +115,7 @@ func TestClient_GetProjectID(t *testing.T) {
 }
 
 func TestClient_GetBillingAccountID(t *testing.T) {
-	// Skip if GCP credentials not available
+	// Skip if GCP credentials not available.
 	if os.Getenv("GOOGLE_APPLICATION_CREDENTIALS") == "" {
 		t.Skip("Skipping test: GOOGLE_APPLICATION_CREDENTIALS not set")
 	}
@@ -138,7 +138,7 @@ func TestClient_GetBillingAccountID(t *testing.T) {
 }
 
 func TestClient_GetCloudCatalogClient(t *testing.T) {
-	// Skip if GCP credentials not available
+	// Skip if GCP credentials not available.
 	if os.Getenv("GOOGLE_APPLICATION_CREDENTIALS") == "" {
 		t.Skip("Skipping test: GOOGLE_APPLICATION_CREDENTIALS not set")
 	}

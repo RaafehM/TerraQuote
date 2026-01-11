@@ -29,7 +29,7 @@ func TestInsertPricingEntry(t *testing.T) {
 		t.Fatalf("Failed to insert pricing entry: %v", err)
 	}
 
-	// Verify entry was inserted
+	// Verify entry was inserted.
 	retrieved, err := db.GetPricingEntry("aws", "ec2", "t3.medium", "us-east-1")
 	if err != nil {
 		t.Fatalf("Failed to get pricing entry: %v", err)
@@ -72,7 +72,7 @@ func TestInsertPricingEntryUpdate(t *testing.T) {
 		t.Fatalf("Failed to insert pricing entry: %v", err)
 	}
 
-	// Insert same entry with different price
+	// Insert same entry with different price.
 	entry2 := pricing.Price{
 		Provider: "aws",
 		Service:  "ec2",
@@ -88,7 +88,7 @@ func TestInsertPricingEntryUpdate(t *testing.T) {
 		t.Fatalf("Failed to update pricing entry: %v", err)
 	}
 
-	// Verify entry was updated
+	// Verify entry was updated.
 	retrieved, err := db.GetPricingEntry("aws", "ec2", "t3.medium", "us-east-1")
 	if err != nil {
 		t.Fatalf("Failed to get pricing entry: %v", err)
@@ -139,14 +139,14 @@ func TestUpdatePricingEntry(t *testing.T) {
 		t.Fatalf("Failed to insert pricing entry: %v", err)
 	}
 
-	// Update the entry
+	// Update the entry.
 	entry.Amount = 0.0500
 	err = db.UpdatePricingEntry(entry)
 	if err != nil {
 		t.Fatalf("Failed to update pricing entry: %v", err)
 	}
 
-	// Verify update
+	// Verify update.
 	retrieved, err := db.GetPricingEntry("aws", "ec2", "t3.medium", "us-east-1")
 	if err != nil {
 		t.Fatalf("Failed to get pricing entry: %v", err)
@@ -202,13 +202,13 @@ func TestDeletePricingEntry(t *testing.T) {
 		t.Fatalf("Failed to insert pricing entry: %v", err)
 	}
 
-	// Delete the entry
+	// Delete the entry.
 	err = db.DeletePricingEntry("aws", "ec2", "t3.medium", "us-east-1")
 	if err != nil {
 		t.Fatalf("Failed to delete pricing entry: %v", err)
 	}
 
-	// Verify deletion
+	// Verify deletion.
 	retrieved, err := db.GetPricingEntry("aws", "ec2", "t3.medium", "us-east-1")
 	if err != nil {
 		t.Fatalf("Failed to get pricing entry: %v", err)
@@ -253,7 +253,7 @@ func TestInsertPricingEntriesBatch(t *testing.T) {
 		t.Fatalf("Failed to insert pricing entries batch: %v", err)
 	}
 
-	// Verify all entries were inserted
+	// Verify all entries were inserted.
 	count, err := db.CountPricingEntries("", "", "", "")
 	if err != nil {
 		t.Fatalf("Failed to count pricing entries: %v", err)
@@ -298,7 +298,7 @@ func TestListPricingEntries(t *testing.T) {
 		t.Fatalf("Failed to insert pricing entries batch: %v", err)
 	}
 
-	// Test listing all entries
+	// Test listing all entries.
 	all, err := db.ListPricingEntries("", "", "", "")
 	if err != nil {
 		t.Fatalf("Failed to list pricing entries: %v", err)
@@ -307,7 +307,7 @@ func TestListPricingEntries(t *testing.T) {
 		t.Errorf("Expected 4 entries, got %d", len(all))
 	}
 
-	// Test filtering by provider
+	// Test filtering by provider.
 	awsEntries, err := db.ListPricingEntries("aws", "", "", "")
 	if err != nil {
 		t.Fatalf("Failed to list pricing entries: %v", err)
@@ -316,7 +316,7 @@ func TestListPricingEntries(t *testing.T) {
 		t.Errorf("Expected 4 AWS entries, got %d", len(awsEntries))
 	}
 
-	// Test filtering by service
+	// Test filtering by service.
 	ec2Entries, err := db.ListPricingEntries("aws", "ec2", "", "")
 	if err != nil {
 		t.Fatalf("Failed to list pricing entries: %v", err)
@@ -325,7 +325,7 @@ func TestListPricingEntries(t *testing.T) {
 		t.Errorf("Expected 3 EC2 entries, got %d", len(ec2Entries))
 	}
 
-	// Test filtering by region
+	// Test filtering by region.
 	usEast1Entries, err := db.ListPricingEntries("", "", "", "us-east-1")
 	if err != nil {
 		t.Fatalf("Failed to list pricing entries: %v", err)
@@ -354,7 +354,7 @@ func TestCountPricingEntries(t *testing.T) {
 		t.Fatalf("Failed to insert pricing entries batch: %v", err)
 	}
 
-	// Test counting all entries
+	// Test counting all entries.
 	count, err := db.CountPricingEntries("", "", "", "")
 	if err != nil {
 		t.Fatalf("Failed to count pricing entries: %v", err)
@@ -363,7 +363,7 @@ func TestCountPricingEntries(t *testing.T) {
 		t.Errorf("Expected 3 entries, got %d", count)
 	}
 
-	// Test counting by service
+	// Test counting by service.
 	ec2Count, err := db.CountPricingEntries("aws", "ec2", "", "")
 	if err != nil {
 		t.Fatalf("Failed to count pricing entries: %v", err)

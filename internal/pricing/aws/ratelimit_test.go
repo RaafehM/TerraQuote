@@ -139,7 +139,7 @@ func TestWaitWithBackoff(t *testing.T) {
 		t.Fatalf("WaitWithBackoff failed: %v", err)
 	}
 
-	// Should wait approximately InitialDelay (with some jitter)
+	// Should wait approximately InitialDelay (with some jitter).
 	if duration < 5*time.Millisecond || duration > 50*time.Millisecond {
 		t.Errorf("Expected delay ~10ms, got %v", duration)
 	}
@@ -157,7 +157,7 @@ func TestWaitWithBackoffExponential(t *testing.T) {
 	limiter := NewRateLimiter(config)
 	ctx := context.Background()
 
-	// Test multiple attempts
+	// Test multiple attempts.
 	var durations []time.Duration
 	for attempt := 0; attempt < 3; attempt++ {
 		start := time.Now()
@@ -165,12 +165,12 @@ func TestWaitWithBackoffExponential(t *testing.T) {
 		durations = append(durations, time.Since(start))
 	}
 
-	// Each duration should be roughly double the previous (with jitter)
+	// Each duration should be roughly double the previous (with jitter).
 	if len(durations) < 3 {
 		t.Fatal("Expected 3 durations")
 	}
 
-	// Allow for jitter - second should be roughly 2x first, third roughly 2x second
+	// Allow for jitter - second should be roughly 2x first, third roughly 2x second.
 	if durations[1] < durations[0] {
 		t.Error("Expected exponential increase in delays")
 	}
@@ -209,12 +209,12 @@ func TestWaitWithBackoffContextCancellation(t *testing.T) {
 	limiter := NewRateLimiter(config)
 	ctx, cancel := context.WithCancel(context.Background())
 
-	// Cancel context immediately
+	// Cancel context immediately.
 	cancel()
 
 	err := limiter.WaitWithBackoff(ctx, 0)
 	if err == nil {
-		t.Error("Expected error for cancelled context")
+		t.Error("Expected error for canceled context")
 	}
 	if err != context.Canceled {
 		t.Errorf("Expected context.Canceled, got %v", err)
@@ -302,7 +302,7 @@ func TestRetryWithBackoffMaxRetriesExceeded(t *testing.T) {
 		t.Error("Expected error after max retries")
 	}
 
-	// Should have attempted MaxRetries + 1 times (initial + retries)
+	// Should have attempted MaxRetries + 1 times (initial + retries).
 	expectedAttempts := config.MaxRetries + 1
 	if attempts != expectedAttempts {
 		t.Errorf("Expected %d attempts, got %d", expectedAttempts, attempts)
@@ -326,7 +326,7 @@ func TestThrottle(t *testing.T) {
 		t.Fatalf("Throttle failed: %v", err)
 	}
 
-	// Should wait approximately InitialDelay
+	// Should wait approximately InitialDelay.
 	if duration < 40*time.Millisecond || duration > 100*time.Millisecond {
 		t.Errorf("Expected delay ~50ms, got %v", duration)
 	}
@@ -341,12 +341,12 @@ func TestThrottleContextCancellation(t *testing.T) {
 	limiter := NewRateLimiter(config)
 	ctx, cancel := context.WithCancel(context.Background())
 
-	// Cancel context immediately
+	// Cancel context immediately.
 	cancel()
 
 	err := limiter.Throttle(ctx)
 	if err == nil {
-		t.Error("Expected error for cancelled context")
+		t.Error("Expected error for canceled context")
 	}
 	if err != context.Canceled {
 		t.Errorf("Expected context.Canceled, got %v", err)

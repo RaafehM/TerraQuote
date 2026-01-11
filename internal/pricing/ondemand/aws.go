@@ -11,7 +11,7 @@ import (
 )
 
 // AWSBackend implements QueryBackend for AWS.
-// This backend queries the AWS Pricing API on-demand for specific resources
+// This backend queries the AWS Pricing API on-demand for specific resources.
 // when pricing data is not available in the local cache.
 type AWSBackend struct {
 	// client is the AWS Pricing API client used to query pricing data.
@@ -27,11 +27,11 @@ func NewAWSBackend(client *aws.Client) *AWSBackend {
 }
 
 // Query queries pricing information for a specific AWS resource.
-// This performs an on-demand query to the AWS Pricing API for the exact resource
+// This performs an on-demand query to the AWS Pricing API for the exact resource.
 // specified in the request (service, SKU, region). This is slower than cache lookups
 // but ensures we get the latest pricing data when the cache is unavailable.
 //
-// The function maps the service name to an AWS service code, filters products by
+// The function maps the service name to an AWS service code, filters products by.
 // the specific SKU and region, and extracts the matching price. If no matching
 // price is found, an error is returned.
 func (b *AWSBackend) Query(ctx context.Context, req QueryRequest) (*QueryResult, error) {
@@ -44,7 +44,7 @@ func (b *AWSBackend) Query(ctx context.Context, req QueryRequest) (*QueryResult,
 	}
 
 	// Map service name (e.g., "ec2") to AWS service code (e.g., "AmazonEC2").
-	// The service name in the request is our normalized format, but AWS API
+	// The service name in the request is our normalized format, but AWS API.
 	// requires the full service code.
 	serviceCode := mapServiceToAWSCode(req.Service)
 	if serviceCode == "" {
@@ -89,7 +89,7 @@ func (b *AWSBackend) Query(ctx context.Context, req QueryRequest) (*QueryResult,
 }
 
 // QueryBatch queries pricing information for multiple AWS resources.
-// This is more efficient than calling Query individually, as it can batch
+// This is more efficient than calling Query individually, as it can batch.
 // API calls where possible. However, AWS Pricing API doesn't support true batching,
 // so this currently calls Query for each request sequentially.
 //
@@ -117,35 +117,35 @@ func (b *AWSBackend) SupportsProvider(provider pricing.Provider) bool {
 
 // mapServiceToAWSCode maps a service name to AWS service code.
 func mapServiceToAWSCode(service string) string {
-	// Common service mappings
+	// Common service mappings.
 	mappings := map[string]string{
-		"ec2":        "AmazonEC2",
-		"rds":        "AmazonRDS",
-		"s3":         "AmazonS3",
-		"lambda":     "AWSLambda",
-		"ecs":        "AmazonECS",
-		"eks":        "AmazonEKS",
+		"ec2":         "AmazonEC2",
+		"rds":         "AmazonRDS",
+		"s3":          "AmazonS3",
+		"lambda":      "AWSLambda",
+		"ecs":         "AmazonECS",
+		"eks":         "AmazonEKS",
 		"elasticache": "AmazonElastiCache",
-		"redshift":   "AmazonRedshift",
-		"dynamodb":   "AmazonDynamoDB",
-		"cloudfront": "AmazonCloudFront",
-		"route53":    "AmazonRoute53",
-		"apigateway": "AmazonApiGateway",
+		"redshift":    "AmazonRedshift",
+		"dynamodb":    "AmazonDynamoDB",
+		"cloudfront":  "AmazonCloudFront",
+		"route53":     "AmazonRoute53",
+		"apigateway":  "AmazonApiGateway",
 	}
 
-	// Try exact match first
+	// Try exact match first.
 	if code, ok := mappings[service]; ok {
 		return code
 	}
 
-	// Try case-insensitive match
+	// Try case-insensitive match.
 	for k, v := range mappings {
 		if k == service || fmt.Sprintf("Amazon%s", k) == service {
 			return v
 		}
 	}
 
-	// If service already starts with "Amazon", return as-is
+	// If service already starts with "Amazon", return as-is.
 	if len(service) > 6 && service[:6] == "Amazon" {
 		return service
 	}

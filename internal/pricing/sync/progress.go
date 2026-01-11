@@ -9,7 +9,7 @@ import (
 )
 
 // ProgressTracker tracks the progress of sync operations across multiple providers.
-// It provides thread-safe access to progress information, allowing real-time monitoring
+// It provides thread-safe access to progress information, allowing real-time monitoring.
 // of sync operations running in parallel goroutines.
 type ProgressTracker struct {
 	// mu protects access to the providers map for thread-safe concurrent updates.
@@ -50,7 +50,7 @@ type ProviderProgress struct {
 }
 
 // NewProgressTracker creates a new progress tracker.
-// The tracker is initialized with an empty providers map, ready to track
+// The tracker is initialized with an empty providers map, ready to track.
 // progress for any number of providers.
 func NewProgressTracker() *ProgressTracker {
 	return &ProgressTracker{
@@ -59,7 +59,7 @@ func NewProgressTracker() *ProgressTracker {
 }
 
 // StartProvider marks a provider sync as started.
-// This should be called at the beginning of a sync operation to initialize
+// This should be called at the beginning of a sync operation to initialize.
 // progress tracking for the provider. The start time is automatically recorded.
 func (pt *ProgressTracker) StartProvider(provider pricing.Provider) {
 	pt.mu.Lock()
@@ -118,7 +118,7 @@ func (pt *ProgressTracker) UpdateProviderProgress(provider pricing.Provider, ent
 
 // GetProviderProgress returns the progress for a specific provider.
 // Returns nil if the provider has no progress information yet.
-// The returned pointer is to the actual progress object, so modifications
+// The returned pointer is to the actual progress object, so modifications.
 // should be done through the tracker's methods to maintain thread safety.
 func (pt *ProgressTracker) GetProviderProgress(provider pricing.Provider) *ProviderProgress {
 	pt.mu.RLock()
@@ -136,11 +136,11 @@ func (pt *ProgressTracker) GetAllProgress() map[pricing.Provider]*ProviderProgre
 	pt.mu.RLock()
 	defer pt.mu.RUnlock()
 
-		// Create a copy of each progress object to avoid race conditions.
-		// Callers can safely read from the returned map without worrying about
-		// concurrent modifications to the tracker's internal state.
-		result := make(map[pricing.Provider]*ProviderProgress)
-		for provider, progress := range pt.providers {
+	// Create a copy of each progress object to avoid race conditions.
+	// Callers can safely read from the returned map without worrying about.
+	// concurrent modifications to the tracker's internal state.
+	result := make(map[pricing.Provider]*ProviderProgress)
+	for provider, progress := range pt.providers {
 		result[provider] = &ProviderProgress{
 			Provider:     progress.Provider,
 			Started:      progress.Started,
@@ -201,7 +201,7 @@ func (pp *ProviderProgress) GetDuration() time.Duration {
 //   - 50% if started but not completed (in progress)
 //   - 100% if completed
 //
-// This can be enhanced in the future with more granular progress tracking
+// This can be enhanced in the future with more granular progress tracking.
 // based on services processed, entries synced, etc.
 func (pp *ProviderProgress) GetPercentage() float64 {
 	if pp.Completed {

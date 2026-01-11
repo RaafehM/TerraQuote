@@ -151,7 +151,7 @@ func TestQueryEngine_Query_FromCache(t *testing.T) {
 		Region:   "us-east-1",
 	}
 
-	// Pre-populate cache
+	// Pre-populate cache.
 	cachedPrice := pricing.Price{
 		Provider: "aws",
 		Service:  "ec2",
@@ -221,7 +221,7 @@ func TestQueryEngine_Query_UnsupportedProvider(t *testing.T) {
 
 	var unsupportedErr ErrUnsupportedProvider
 	if err != nil && err.Error() != unsupportedErr.Error() {
-		// Check if it's the right error type
+		// Check if it's the right error type.
 		_ = unsupportedErr
 	}
 }

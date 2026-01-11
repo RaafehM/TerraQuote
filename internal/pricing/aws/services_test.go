@@ -17,7 +17,7 @@ func TestSyncService(t *testing.T) {
 		t.Fatalf("Failed to create client: %v", err)
 	}
 
-	// Test syncing EC2 service
+	// Test syncing EC2 service.
 	config := ServiceSyncConfig{
 		ServiceCode:   "AmazonEC2",
 		Region:        "us-east-1",
@@ -32,7 +32,7 @@ func TestSyncService(t *testing.T) {
 		t.Skipf("AWS API call failed (may be rate limiting or other issue): %v", err)
 	}
 
-	// If we got here, we have prices
+	// If we got here, we have prices.
 	_ = prices
 }
 
@@ -231,8 +231,8 @@ func TestSyncAllServices(t *testing.T) {
 		t.Fatalf("Failed to create client: %v", err)
 	}
 
-	// This will take a while and make many API calls
-	// Skip in normal test runs unless explicitly testing
+	// This will take a while and make many API calls.
+	// Skip in normal test runs unless explicitly testing.
 	t.Skip("Skipping SyncAllServices test (makes many API calls)")
 
 	prices, err := client.SyncAllServices(ctx, "us-east-1")

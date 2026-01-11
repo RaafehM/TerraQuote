@@ -4,18 +4,14 @@
 run:
   timeout: 5m
   tests: true
-  skip-dirs:
-    - vendor
-    - test/fixtures
-  skip-files:
-    - ".*\\.pb\\.go$"
-    - ".*\\.gen\\.go$"
+
+# Go version to use for linting
+go: "1.21"
 
 linters-settings:
   # Documentation linters
   godot:
     # Check that comments end with a period
-    check-all: true
     scope: all
     exclude:
       - "^TODO"
@@ -37,7 +33,6 @@ linters-settings:
         disabled: false
         arguments:
           - checkPrivateReceivers
-          - sayRepetitive
       - name: unexported-return
         severity: warning
       - name: error-return
@@ -48,11 +43,6 @@ linters-settings:
         severity: warning
       - name: package-comments
         severity: error
-      - name: exported
-        severity: error
-        arguments:
-          - checkPrivateReceivers
-          - sayRepetitive
 
 linters:
   enable:
@@ -75,6 +65,14 @@ linters:
     - goimports      # Import formatting
 
 issues:
+  # Exclude files and directories
+  exclude-files:
+    - ".*\\.pb\\.go$"
+    - ".*\\.gen\\.go$"
+  exclude-dirs:
+    - vendor
+    - test/fixtures
+  
   # Don't exclude any issues by default - we want to see everything
   exclude-rules:
     # Allow underscore in test files

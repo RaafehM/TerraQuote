@@ -104,7 +104,7 @@ func TestCoordinator_GetProgress(t *testing.T) {
 		t.Error("GetProgress() returned nil")
 	}
 
-	// Test progress tracking
+	// Test progress tracking.
 	progress.StartProvider(pricing.ProviderAWS)
 	providerProgress := progress.GetProviderProgress(pricing.ProviderAWS)
 	if providerProgress == nil {

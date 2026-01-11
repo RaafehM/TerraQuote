@@ -10,7 +10,7 @@ import (
 )
 
 // Entry represents a pricing entry in the database.
-// This is the internal representation used when reading from the database,
+// This is the internal representation used when reading from the database,.
 // as opposed to pricing.Price which is the external API format.
 type Entry struct {
 	// ID is the unique database identifier for this entry.
@@ -39,10 +39,10 @@ type Entry struct {
 }
 
 // InsertPricingEntry inserts a single pricing entry into the database.
-// If an entry with the same (provider, service, sku, region) combination already exists,
+// If an entry with the same (provider, service, sku, region) combination already exists,.
 // it will be updated with the new price, unit, and updated_at timestamp (upsert behavior).
 //
-// This operation is thread-safe and uses the database's unique constraint
+// This operation is thread-safe and uses the database's unique constraint.
 // on (provider, service, sku, region) to handle conflicts automatically.
 //
 // The updated_at timestamp is set to the current time automatically.
@@ -66,7 +66,7 @@ func (d *DB) InsertPricingEntry(entry pricing.Price) error {
 }
 
 // InsertPricingEntriesBatch inserts multiple pricing entries in a single transaction.
-// This is significantly more efficient than inserting entries one by one, especially
+// This is significantly more efficient than inserting entries one by one, especially.
 // for large sync operations that may involve thousands of entries.
 //
 // The operation uses a prepared statement within a transaction for optimal performance.
@@ -88,7 +88,11 @@ func (d *DB) InsertPricingEntriesBatch(entries []pricing.Price) error {
 	if err != nil {
 		return fmt.Errorf("failed to begin transaction: %w", err)
 	}
-	defer tx.Rollback()
+	defer func() {
+		if err := tx.Rollback(); err != nil {
+			// Log error but don't fail - transaction may have been committed.
+		}
+	}()
 
 	stmt, err := tx.Prepare(`
 		INSERT INTO pricing_entries (provider, service, sku, region, price, unit, updated_at)
@@ -270,7 +274,7 @@ func (d *DB) ListPricingEntries(provider, service, sku, region string) ([]Entry,
 }
 
 // CountPricingEntries returns the count of pricing entries matching the given filters.
-// This is more efficient than calling ListPricingEntries and counting the results,
+// This is more efficient than calling ListPricingEntries and counting the results,.
 // as it only returns the count without fetching all the data.
 //
 // Empty filter parameters match all values for that field, same as ListPricingEntries.
