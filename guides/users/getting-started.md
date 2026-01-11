@@ -36,6 +36,8 @@ What you get:
 
 ## Prepare Pricing Cache (Recommended)
 
+> **Note**: Before syncing pricing data, you'll need to configure cloud provider credentials. See the [Cloud Provider Credentials](credentials.md) guide for setup instructions.
+
 ```bash
 ./bin/terraquote pricing sync --providers aws,azure,gcp --verbose
 ./bin/terraquote pricing status

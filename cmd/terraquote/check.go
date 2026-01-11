@@ -67,6 +67,8 @@ func init() {
 
 // runCheck executes the check command.
 func runCheck(cmd *cobra.Command, args []string) error {
+	applyOutputDefaults(cmd, &checkFormatFlag, &checkOutputFlag)
+
 	// Determine path (default to current directory).
 	path := "."
 	if len(args) > 0 {
@@ -157,7 +159,7 @@ func runCheck(cmd *cobra.Command, args []string) error {
 
 	// Initialize database and lookup engine.
 	ctx := context.Background()
-	db, err := cache.NewDB(cache.Config{})
+	db, err := cache.NewDB(dbConfigFromAppConfig())
 	if err != nil {
 		return fmt.Errorf("failed to initialize pricing cache: %w", err)
 	}

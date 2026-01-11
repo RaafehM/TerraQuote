@@ -5,6 +5,7 @@ Practical, scenario-driven guides for running terraquote. Each section includes 
 ## Navigation
 
 - [Getting Started](getting-started.md) — Standalone usage and first estimate.
+- [Cloud Provider Credentials](credentials.md) — How to generate and configure AWS, Azure, and GCP credentials.
 - Standalone scenarios: [standalone/README.md](standalone/README.md)
 - Air-gapped environments: [air-gapped/README.md](air-gapped/README.md)
 - CI/CD integrations: [ci-cd/README.md](ci-cd/README.md)
@@ -16,5 +17,6 @@ Practical, scenario-driven guides for running terraquote. Each section includes 
 
 - Go 1.21+ installed if building from source.
 - Access to Terraform plans or `.tf` files.
+- Cloud provider credentials configured (see [Credentials Guide](credentials.md)) for pricing data sync.
 - Pricing cache available (synced or downloaded) for best accuracy.
 

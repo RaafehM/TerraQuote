@@ -69,7 +69,6 @@ The plan file should be a JSON file containing Terraform plan output in the stan
 	estimateThresholdPercentage float64
 	estimateThresholdAction     string
 	estimateThresholdBaseline   string
-	estimateConfigFile          string
 	estimateEnvironment         string
 	estimateOfflineFlag         bool
 	estimatePricingOverride     string
@@ -90,7 +89,6 @@ func init() {
 	estimateCmd.Flags().Float64Var(&estimateThresholdPercentage, "threshold-percentage", 0, "Percentage cost increase threshold (0-100)")
 	estimateCmd.Flags().StringVar(&estimateThresholdAction, "threshold-action", "", "Action when threshold exceeded: fail or warn (default: fail)")
 	estimateCmd.Flags().StringVar(&estimateThresholdBaseline, "threshold-baseline", "", "Path to baseline cost file for percentage calculations")
-	estimateCmd.Flags().StringVar(&estimateConfigFile, "config-file", "", "Path to configuration file (.terraquote.yml)")
 	estimateCmd.Flags().StringVar(&estimateEnvironment, "environment", "", "Environment name for environment-specific thresholds")
 	estimateCmd.Flags().BoolVar(&estimateOfflineFlag, "offline", false, "Force offline mode (skip API calls, use only cached/bundled pricing)")
 	estimateCmd.Flags().StringVar(&estimatePricingOverride, "pricing-override", "", "Path to custom pricing file (YAML or JSON) with negotiated rates and discounts")
@@ -102,6 +100,12 @@ func init() {
 // engine are developed.
 func runEstimate(cmd *cobra.Command, args []string) error {
 	planFile := args[0]
+
+	// Apply config defaults.
+	applyOutputDefaults(cmd, &estimateFormatFlag, &estimateOutputFlag)
+	applyUsageDefaults(cmd, &estimateUsageProfile, &estimateUsageFile)
+	applyPricingDefaults(cmd, &estimatePricingOverride)
+	applyThresholdDefaults(cmd, estimateEnvironment, planFile, &estimateThresholdMonthly, &estimateThresholdPercentage, &estimateThresholdAction, &estimateThresholdBaseline)
 
 	// Validate plan file exists.
 	if _, err := os.Stat(planFile); os.IsNotExist(err) {
@@ -146,7 +150,7 @@ func runEstimate(cmd *cobra.Command, args []string) error {
 
 	// Initialize database and lookup engine.
 	ctx := context.Background()
-	db, err := cache.NewDBWithBundledFallback(cache.Config{})
+	db, err := cache.NewDBWithBundledFallback(dbConfigFromAppConfig())
 	if err != nil {
 		return fmt.Errorf("failed to initialize pricing cache: %w", err)
 	}

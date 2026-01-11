@@ -257,9 +257,11 @@ func init() {
 func runSync(cmd *cobra.Command, args []string) error {
 	ctx := context.Background()
 
+	providersFlag = resolveProviders(providersFlag)
+
 	// Initialize database connection to the local SQLite cache.
 	// The cache stores all synced pricing data for fast lookups during cost estimation.
-	db, err := cache.NewDB(cache.Config{})
+	db, err := cache.NewDB(dbConfigFromAppConfig())
 	if err != nil {
 		return fmt.Errorf("failed to initialize database: %w", err)
 	}
@@ -425,7 +427,7 @@ func runSync(cmd *cobra.Command, args []string) error {
 // is available locally before running cost estimation.
 func runStatus(cmd *cobra.Command, args []string) error {
 	// Initialize database connection to read cache status.
-	db, err := cache.NewDBWithBundledFallback(cache.Config{})
+	db, err := cache.NewDBWithBundledFallback(dbConfigFromAppConfig())
 	if err != nil {
 		return fmt.Errorf("failed to initialize database: %w", err)
 	}
@@ -567,7 +569,7 @@ func runUpload(cmd *cobra.Command, args []string) error {
 	ctx := context.Background()
 
 	// Initialize database to access the cache file for upload.
-	db, err := cache.NewDB(cache.Config{})
+	db, err := cache.NewDB(dbConfigFromAppConfig())
 	if err != nil {
 		return fmt.Errorf("failed to initialize database: %w", err)
 	}
@@ -791,7 +793,7 @@ func runExport(cmd *cobra.Command, args []string) error {
 	}
 
 	// Initialize database.
-	db, err := cache.NewDBWithBundledFallback(cache.Config{})
+	db, err := cache.NewDBWithBundledFallback(dbConfigFromAppConfig())
 	if err != nil {
 		return fmt.Errorf("failed to initialize database: %w", err)
 	}
@@ -827,14 +829,14 @@ func runImport(cmd *cobra.Command, args []string) error {
 	}
 
 	// Initialize database.
-	db, err := cache.NewDBWithBundledFallback(cache.Config{})
+	db, err := cache.NewDBWithBundledFallback(dbConfigFromAppConfig())
 	if err != nil {
 		return fmt.Errorf("failed to initialize database: %w", err)
 	}
 	defer db.Close()
 
 	// Get cache path for importer.
-	cachePath, err := cache.GetDefaultCachePath()
+	cachePath, err := effectiveCachePath()
 	if err != nil {
 		return fmt.Errorf("failed to get cache path: %w", err)
 	}
@@ -895,7 +897,7 @@ func runInfo(cmd *cobra.Command, args []string) error {
 	}
 
 	// Check for local cache.
-	cachePath, err := cache.GetDefaultCachePath()
+	cachePath, err := effectiveCachePath()
 	if err == nil {
 		if _, err := os.Stat(cachePath); err == nil {
 			// Local cache exists.
