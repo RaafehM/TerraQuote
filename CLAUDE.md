@@ -54,7 +54,7 @@ docs/
 - **Language:** Go 1.21+
 - **HCL Parsing:** hashicorp/hcl/v2 (official HashiCorp library)
 - **Pricing Cache:** SQLite3
-- **CLI Framework:** To be determined (likely cobra)
+- **CLI Framework:** cobra (github.com/spf13/cobra)
 - **Cloud SDKs:** AWS SDK, Azure SDK, GCP SDK for pricing APIs
 
 ## Development Commands
@@ -122,22 +122,40 @@ Current structure (core features implemented):
 
 ```
 terraquote/
-├── cmd/terraquote/          - CLI entry point
+├── cmd/
+│   ├── terraquote/          - Main CLI application
+│   └── terraquote-action/   - GitHub Actions binary for PR comments
 ├── internal/
 │   ├── parser/              - Terraform plan JSON and HCL parsing
 │   ├── handlers/            - Resource-specific cost estimators
-│   │   ├── aws/            - AWS resource handlers
-│   │   ├── azure/          - Azure resource handlers
-│   │   ├── gcp/            - GCP resource handlers
+│   │   ├── aws/            - AWS resource handlers (EC2, S3, RDS, EBS, Lambda, DynamoDB, ELB, CloudFront, EKS)
+│   │   ├── azure/          - Azure resource handlers (VM, Storage, AKS, App Service, SQL, Cosmos DB)
+│   │   ├── gcp/            - GCP resource handlers (Compute, Storage, GKE, Cloud Run, Cloud SQL, BigQuery)
 │   │   └── registry.go     - Handler registration
 │   ├── pricing/             - Pricing data management and caching
+│   │   ├── aws/            - AWS Pricing API integration
+│   │   ├── azure/           - Azure Retail Prices API integration
+│   │   ├── gcp/             - GCP Cloud Billing API integration
+│   │   ├── bundled/         - Bundled pricing data (embedded in binary)
+│   │   ├── cache/           - SQLite cache implementation
+│   │   ├── lookup/          - Pricing lookup engine
+│   │   ├── offline/        - Offline operation support
+│   │   ├── sync/            - Sync orchestration
+│   │   ├── storage/         - Artifact storage backends
+│   │   └── ondemand/        - On-demand API queries
 │   ├── estimate/            - Cost calculation engine
-│   ├── output/              - Output formatters
+│   ├── output/              - Output formatters (table, JSON, detailed, GitHub, GitLab, Azure DevOps, Bitbucket, Jenkins)
+│   ├── github/              - GitHub API integration
+│   ├── gitlab/              - GitLab API integration
+│   ├── azuredevops/         - Azure DevOps API integration
+│   ├── bitbucket/           - Bitbucket API integration
+│   ├── jenkins/             - Jenkins integration
+│   ├── threshold/           - Cost threshold enforcement
+│   ├── usage/               - Usage-based cost modeling
 │   └── config/              - Configuration management
-├── pkg/terraquote/          - Public API for library usage
-├── data/pricing/            - Bundled pricing snapshots
+├── scripts/                 - Build and utility scripts
 ├── test/
-│   ├── fixtures/           - Sample Terraform plans
+│   ├── fixtures/           - Sample Terraform plans and HCL files
 │   └── integration/        - Integration tests
 └── docs/                    - All documentation (see above)
 ```

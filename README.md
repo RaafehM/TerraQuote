@@ -66,19 +66,50 @@ terraquote is a CLI tool that parses Terraform plans and estimates cloud infrast
 - Scenario comparison functionality
 
 ✅ **GitHub PR Comment (US-2.1)** - Complete
-- GitHub Actions composite action for automated PR comments
+- GitHub Actions binary (`cmd/terraquote-action`) for automated PR comments
 - GitHub API client with OAuth2 authentication
 - Comment creation, update, and duplicate prevention
 - GitHub-flavored markdown formatting with collapsible sections
 - Significant change detection (> $50/month or > 10%)
 - Error handling with exponential backoff retry
 - Rate limiting with automatic retry
-- CLI command: `terraquote-action` for GitHub Actions integration
+- Separate binary: `terraquote-action` for GitHub Actions integration
 
-### In Progress
+✅ **Offline Operation (US-5.3)** - Complete
+- Bundled pricing data in binary with automatic extraction
+- Offline mode detection (automatic and explicit)
+- Export/import pricing data for air-gapped environments
+- Freshness tracking and warnings
+- Graceful degradation with clear error messages
+- CLI commands: `pricing export`, `pricing import`, `pricing info`, `--offline` flag
 
-- Cost threshold enforcement (US-2.2)
-- Multi-platform CI/CD support (US-2.3)
+✅ **Custom Pricing (US-5.2)** - Complete
+- Custom pricing file format (YAML/JSON) with overrides and discounts
+- Enterprise discount support (service-level and provider-level)
+- Partner/reseller pricing support
+- Time-based pricing schedules
+- AWS CUR importer for extracting pricing from Cost and Usage Reports
+- Azure billing export importer (CSV and JSON formats)
+- GCP billing export importer (CSV format)
+- Integration with pricing lookup engine (automatic precedence)
+- CLI commands: `pricing import-cur`, `pricing import-azure`, `pricing import-gcp`, `--pricing-override` flag on estimate
+
+✅ **Cost Threshold Enforcement (US-2.2)** - Complete
+- Configurable monthly and percentage cost increase thresholds
+- Environment and path-based threshold rules
+- Baseline cost comparison for percentage calculations
+- Override mechanism with approval commands
+- Integration with GitHub PR comments
+- CLI flags: `--threshold-monthly`, `--threshold-percentage`, `--threshold-action`, `--threshold-baseline`
+
+✅ **Multi-Platform CI/CD Support (US-2.3)** - Complete
+- GitHub Actions integration (US-2.1)
+- GitLab CI integration with MR comments
+- Azure DevOps integration with PR comments
+- Bitbucket Pipelines integration with PR comments
+- Jenkins integration with console output
+- Platform-specific output formatters
+- Unified output format across platforms
 
 ## Quick Start
 
@@ -128,7 +159,8 @@ terraquote check . --format json
 terraquote check . --format detailed --output costs.txt
 
 # GitHub Actions integration (automatically posts PR comments)
-# See .github/actions/terraquote-action/README.md for usage
+# Build the action binary: go build -o bin/terraquote-action ./cmd/terraquote-action
+# Use in GitHub Actions workflow (see docs/guides/user/github-actions.md)
 ```
 
 ## Project Structure
@@ -136,18 +168,19 @@ terraquote check . --format detailed --output costs.txt
 ```
 terraquote/
 ├── .github/
-│   └── actions/
-│       └── terraquote-action/ # GitHub Action for PR comments
+│   └── workflows/            # CI/CD workflows
 ├── cmd/
-│   ├── terraquote/          # CLI application
-│   └── terraquote-action/   # GitHub Action entry point
+│   ├── terraquote/          # Main CLI application
+│   └── terraquote-action/   # GitHub Actions binary for PR comments
 ├── internal/
 │   ├── pricing/             # Pricing data management
 │   │   ├── aws/             # AWS Pricing API integration
 │   │   ├── azure/           # Azure Retail Prices API integration
 │   │   ├── gcp/             # GCP Cloud Billing API integration
+│   │   ├── bundled/         # Bundled pricing data (embedded in binary)
 │   │   ├── cache/           # SQLite cache implementation
 │   │   ├── lookup/          # Pricing lookup engine
+│   │   ├── offline/         # Offline operation support
 │   │   ├── sync/            # Sync orchestration
 │   │   ├── storage/         # Artifact storage backends
 │   │   └── ondemand/        # On-demand API queries
@@ -158,12 +191,18 @@ terraquote/
 │   │   ├── gcp/             # GCP resource handlers (Compute, Storage, GKE, Cloud Run, Cloud SQL, BigQuery)
 │   │   └── unknown.go       # Unknown resource handler
 │   ├── estimate/            # Cost calculation and aggregation
-│   ├── output/              # Output formatters (table, JSON, detailed, GitHub)
+│   ├── output/              # Output formatters (table, JSON, detailed, GitHub, GitLab, Azure DevOps, Bitbucket, Jenkins)
 │   ├── github/              # GitHub API integration for PR comments
-│   └── usage/               # Usage-based cost modeling
-├── pkg/                      # Public API (planned)
-├── test/                     # Test fixtures and integration tests
-└── docs/                     # Documentation
+│   ├── gitlab/              # GitLab API integration for MR comments
+│   ├── azuredevops/         # Azure DevOps API integration
+│   ├── bitbucket/           # Bitbucket API integration
+│   ├── jenkins/             # Jenkins integration
+│   ├── threshold/           # Cost threshold enforcement
+│   ├── usage/               # Usage-based cost modeling
+│   └── config/              # Configuration management
+├── scripts/                 # Build and utility scripts
+├── test/                    # Test fixtures and integration tests
+└── docs/                    # Documentation
 ```
 
 ## Development

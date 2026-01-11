@@ -16,7 +16,9 @@ import (
 	"github.com/raafeh/terraquote/internal/output"
 	"github.com/raafeh/terraquote/internal/parser"
 	"github.com/raafeh/terraquote/internal/pricing/cache"
+	"github.com/raafeh/terraquote/internal/pricing/custom"
 	"github.com/raafeh/terraquote/internal/pricing/lookup"
+	"github.com/raafeh/terraquote/internal/pricing/offline"
 	"github.com/raafeh/terraquote/internal/threshold"
 	"github.com/raafeh/terraquote/internal/usage"
 	"github.com/spf13/cobra"
@@ -48,6 +50,8 @@ The plan file should be a JSON file containing Terraform plan output in the stan
 	estimateThresholdBaseline string
 	estimateConfigFile         string
 	estimateEnvironment        string
+	estimateOfflineFlag        bool
+	estimatePricingOverride    string
 )
 
 func init() {
@@ -67,6 +71,8 @@ func init() {
 	estimateCmd.Flags().StringVar(&estimateThresholdBaseline, "threshold-baseline", "", "Path to baseline cost file for percentage calculations")
 	estimateCmd.Flags().StringVar(&estimateConfigFile, "config-file", "", "Path to configuration file (.terraquote.yml)")
 	estimateCmd.Flags().StringVar(&estimateEnvironment, "environment", "", "Environment name for environment-specific thresholds")
+	estimateCmd.Flags().BoolVar(&estimateOfflineFlag, "offline", false, "Force offline mode (skip API calls, use only cached/bundled pricing)")
+	estimateCmd.Flags().StringVar(&estimatePricingOverride, "pricing-override", "", "Path to custom pricing file (YAML or JSON) with negotiated rates and discounts")
 }
 
 // runEstimate executes the estimate command.
@@ -119,7 +125,7 @@ func runEstimate(cmd *cobra.Command, args []string) error {
 
 	// Initialize database and lookup engine.
 	ctx := context.Background()
-	db, err := cache.NewDB(cache.Config{})
+	db, err := cache.NewDBWithBundledFallback(cache.Config{})
 	if err != nil {
 		return fmt.Errorf("failed to initialize pricing cache: %w", err)
 	}
@@ -128,6 +134,57 @@ func runEstimate(cmd *cobra.Command, args []string) error {
 	lookupEngine, err := lookup.NewEngine(lookup.Config{DB: db})
 	if err != nil {
 		return fmt.Errorf("failed to create lookup engine: %w", err)
+	}
+
+	// Handle offline mode.
+	if estimateOfflineFlag {
+		lookupEngine.SetOffline(true)
+		if estimateVerboseFlag {
+			fmt.Fprintf(os.Stderr, "Offline mode: enabled (explicit)\n")
+		}
+	} else {
+		// Auto-detect offline mode if not explicitly set.
+		detector := offline.NewDetector(offline.Config{})
+		isOffline, err := detector.IsOffline(ctx, false)
+		if err == nil && isOffline {
+			lookupEngine.SetOffline(true)
+			if estimateVerboseFlag {
+				fmt.Fprintf(os.Stderr, "Offline mode: enabled (auto-detected)\n")
+			}
+		}
+	}
+
+	// Load custom pricing if provided.
+	var customPricingFile *custom.PricingFile
+	if estimatePricingOverride != "" {
+		if _, err := os.Stat(estimatePricingOverride); os.IsNotExist(err) {
+			return fmt.Errorf("custom pricing file not found: %s", estimatePricingOverride)
+		}
+
+		parser := custom.NewParser()
+		customPricingFile, err = parser.ParseFile(estimatePricingOverride)
+		if err != nil {
+			return fmt.Errorf("failed to parse custom pricing file: %w", err)
+		}
+
+		if estimateVerboseFlag {
+			fmt.Fprintf(os.Stderr, "Custom pricing file loaded: %s\n", estimatePricingOverride)
+		}
+
+		// Recreate lookup engine with custom pricing.
+		lookupEngine, err = lookup.NewEngine(lookup.Config{
+			DB:                db,
+			QueryEngine:       nil, // Will be set if needed
+			CustomPricingFile: customPricingFile,
+		})
+		if err != nil {
+			return fmt.Errorf("failed to create lookup engine with custom pricing: %w", err)
+		}
+
+		// Re-apply offline mode if needed.
+		if estimateOfflineFlag {
+			lookupEngine.SetOffline(true)
+		}
 	}
 
 	// Register handlers.

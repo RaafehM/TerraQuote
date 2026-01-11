@@ -71,14 +71,13 @@ func (h *S3Handler) EstimateCost(ctx context.Context, resourceConfig map[string]
 			Cost:       0,
 			Confidence: handlers.ConfidenceUnknown,
 			Source:     lookup.SourceUnknown,
-			Details:    fmt.Sprintf("S3 storage pricing requires usage-based modeling (not yet implemented). Storage class: %s, Region: %s", storageClass, region),
+			Details:    fmt.Sprintf("S3 storage pricing requires usage-based modeling. Storage class: %s, Region: %s. Provide a usage profile with --usage-profile or --usage-file", storageClass, region),
 		}, nil
 	}
 
-	// For MVP, return a placeholder estimate.
-	// Actual cost calculation requires storage size and request volume.
-	// This will be implemented in Phase 1.4 (Usage-Based Cost Modeling)
-	details := fmt.Sprintf("S3 bucket - Storage class: %s, Region: %s. Note: Actual costs depend on storage size and requests (usage-based modeling required)", storageClass, region)
+	// Return a placeholder estimate.
+	// Actual cost calculation requires storage size and request volume via usage profile.
+	details := fmt.Sprintf("S3 bucket - Storage class: %s, Region: %s. Note: Actual costs depend on storage size and requests. Provide a usage profile with --usage-profile or --usage-file to estimate usage costs", storageClass, region)
 
 	return &handlers.Estimate{
 		Cost:       0, // Placeholder - requires usage data

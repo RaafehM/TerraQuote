@@ -71,9 +71,9 @@ func (h *CosmosDBHandler) EstimateCost(ctx context.Context, resourceConfig map[s
 
 	if !result.Found {
 		// Return placeholder estimate noting usage-based costs.
-		details := fmt.Sprintf("Cosmos DB Account - API: %s, Consistency: %s, Location: %s. Note: Most Cosmos DB costs are usage-based (RU/s, storage, requests) and require usage-based modeling (not yet implemented).", apiType, consistencyLevel, location)
+		details := fmt.Sprintf("Cosmos DB Account - API: %s, Consistency: %s, Location: %s. Note: Most Cosmos DB costs are usage-based (RU/s, storage, requests). Provide a usage profile with --usage-profile or --usage-file to estimate usage costs", apiType, consistencyLevel, location)
 		if apiType == "" {
-			details = fmt.Sprintf("Cosmos DB Account - Location: %s. Note: Most Cosmos DB costs are usage-based (RU/s, storage, requests) and require usage-based modeling (not yet implemented).", location)
+			details = fmt.Sprintf("Cosmos DB Account - Location: %s. Note: Most Cosmos DB costs are usage-based (RU/s, storage, requests). Provide a usage profile with --usage-profile or --usage-file to estimate usage costs", location)
 		}
 
 		return &handlers.Estimate{
@@ -93,7 +93,7 @@ func (h *CosmosDBHandler) EstimateCost(ctx context.Context, resourceConfig map[s
 		confidence = handlers.ConfidenceUnknown
 	}
 
-	details := fmt.Sprintf("Cosmos DB Account - API: %s, Consistency: %s, Location: %s. Base cost only - usage costs (RU/s, storage, requests) require usage-based modeling.", apiType, consistencyLevel, location)
+	details := fmt.Sprintf("Cosmos DB Account - API: %s, Consistency: %s, Location: %s. Base cost only - usage costs (RU/s, storage, requests) require a usage profile. Use --usage-profile or --usage-file to estimate usage costs", apiType, consistencyLevel, location)
 
 	return &handlers.Estimate{
 		Cost:       monthlyCost,
