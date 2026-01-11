@@ -233,30 +233,6 @@ func formatCostForGitHub(cost float64) string {
 	return fmt.Sprintf("+$%.2f", cost)
 }
 
-// getCostEmoji returns an emoji based on cost change.
-func getCostEmoji(cost float64) string {
-	if cost < 0 {
-		return "✅" // Savings
-	}
-	if cost > 50 {
-		return "⚠️" // High cost increase
-	}
-	return ""
-}
-
-// getActionEmoji returns an emoji for an action.
-func getActionEmoji(action string) string {
-	switch action {
-	case "create":
-		return "➕"
-	case "delete":
-		return "➖"
-	case "update", "replace":
-		return "🔄"
-	default:
-		return "⚠️"
-	}
-}
 
 // getActionSymbolForGitHub returns a symbol for the action.
 func getActionSymbolForGitHub(actions []string) string {
@@ -310,19 +286,6 @@ func formatConfidenceForGitHub(confidence handlers.Confidence) string {
 	}
 }
 
-// formatConfidenceShort returns a short confidence string.
-func formatConfidenceShort(confidence handlers.Confidence) string {
-	switch confidence {
-	case handlers.ConfidenceExact:
-		return "High"
-	case handlers.ConfidenceEstimate:
-		return "Est"
-	case handlers.ConfidenceUnknown:
-		return "Low"
-	default:
-		return "?"
-	}
-}
 
 // formatThresholdStatus formats the threshold status section.
 func (f *GitHubFormatter) formatThresholdStatus(w io.Writer) {
@@ -407,14 +370,3 @@ func (f *GitHubFormatter) formatThresholdStatus(w io.Writer) {
 	}
 }
 
-// getResourceCost returns the total cost for a resource (fixed + usage).
-func getResourceCost(resEst estimate.ResourceEstimate) float64 {
-	cost := 0.0
-	if resEst.Estimate != nil {
-		cost = resEst.Estimate.Cost
-	}
-	if resEst.UsageCost != nil {
-		cost += resEst.UsageCost.TotalCost
-	}
-	return cost
-}

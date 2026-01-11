@@ -1,0 +1,48 @@
+# Azure DevOps pipeline template for terraquote cost estimation
+
+trigger:
+  branches:
+    include:
+      - main
+      - develop
+
+pr:
+  branches:
+    include:
+      - main
+      - develop
+
+stages:
+- stage: CostEstimate
+  displayName: 'Cost Estimation'
+  condition: eq(variables['Build.SourceBranch'], 'refs/heads/main')
+  jobs:
+  - job: Estimate
+    displayName: 'Estimate Infrastructure Costs'
+    pool:
+      vmImage: 'ubuntu-latest'
+    steps:
+    - task: TerraformInstaller@0
+      displayName: 'Install Terraform'
+      inputs:
+        terraformVersion: 'latest'
+    
+    - script: |
+        terraform init
+        terraform plan -out=plan.out
+        terraform show -json plan.out > plan.json
+      displayName: 'Terraform Plan'
+      workingDirectory: '$(System.DefaultWorkingDirectory)'
+    
+    - script: |
+        terraquote estimate plan.json \
+          --format azure-devops \
+          --azure-token $(System.AccessToken) \
+          --azure-organization $(System.TeamFoundationCollectionUri) \
+          --azure-project $(System.TeamProject) \
+          --azure-repository-id $(Build.Repository.ID) \
+          --azure-pull-request-id $(System.PullRequest.PullRequestId)
+      displayName: 'Cost Estimate'
+      workingDirectory: '$(System.DefaultWorkingDirectory)'
+      env:
+        SYSTEM_ACCESSTOKEN: $(System.AccessToken)

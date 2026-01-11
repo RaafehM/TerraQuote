@@ -1,0 +1,67 @@
+// Jenkinsfile example for terraquote cost estimation
+// Supports both declarative and scripted pipeline syntax
+
+// Declarative Pipeline Example
+pipeline {
+    agent any
+    
+    environment {
+        TERRAFORM_VERSION = 'latest'
+        TERRAQUOTE_VERSION = 'latest'
+    }
+    
+    stages {
+        stage('Terraform Plan') {
+            steps {
+                sh '''
+                    docker run --rm -v $(pwd):/workspace \
+                        hashicorp/terraform:${TERRAFORM_VERSION} \
+                        sh -c "cd /workspace && terraform init && terraform plan -out=plan.out && terraform show -json plan.out > plan.json"
+                '''
+            }
+        }
+        
+        stage('Cost Estimate') {
+            steps {
+                sh '''
+                    docker run --rm -v $(pwd):/workspace \
+                        terraquote:${TERRAQUOTE_VERSION} \
+                        terraquote estimate plan.json --format jenkins
+                '''
+            }
+        }
+    }
+    
+    post {
+        always {
+            archiveArtifacts artifacts: 'plan.json', fingerprint: true
+        }
+        success {
+            echo 'Cost estimation completed successfully'
+        }
+        failure {
+            echo 'Cost estimation failed'
+        }
+    }
+}
+
+// Scripted Pipeline Example (alternative)
+/*
+node {
+    stage('Terraform Plan') {
+        sh '''
+            docker run --rm -v $(pwd):/workspace \
+                hashicorp/terraform:latest \
+                sh -c "cd /workspace && terraform init && terraform plan -out=plan.out && terraform show -json plan.out > plan.json"
+        '''
+    }
+    
+    stage('Cost Estimate') {
+        sh '''
+            docker run --rm -v $(pwd):/workspace \
+                terraquote:latest \
+                terraquote estimate plan.json --format jenkins
+        '''
+    }
+}
+*/
