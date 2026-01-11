@@ -1,0 +1,256 @@
+package output
+
+import (
+	"bytes"
+	"strings"
+	"testing"
+
+	"github.com/raafeh/terraquote/internal/estimate"
+	"github.com/raafeh/terraquote/internal/handlers"
+)
+
+func TestNewGitHubFormatter(t *testing.T) {
+	formatter := NewGitHubFormatter()
+	if formatter == nil {
+		t.Error("NewGitHubFormatter() returned nil")
+	}
+	if formatter.significantChanges == nil {
+		t.Error("NewGitHubFormatter() significantChanges is nil")
+	}
+}
+
+func TestGitHubFormatter_Format_NoChanges(t *testing.T) {
+	formatter := NewGitHubFormatter()
+	result := &estimate.Result{
+		ResourceEstimates: []estimate.ResourceEstimate{},
+	}
+
+	var buf bytes.Buffer
+	err := formatter.Format(&buf, result)
+	if err != nil {
+		t.Fatalf("Format() error = %v", err)
+	}
+
+	output := buf.String()
+	if !strings.Contains(output, "No infrastructure changes") {
+		t.Error("Format() should include 'No infrastructure changes' message")
+	}
+	if !strings.Contains(output, "💰") {
+		t.Error("Format() should include cost emoji")
+	}
+}
+
+func TestGitHubFormatter_Format_WithChanges(t *testing.T) {
+	formatter := NewGitHubFormatter()
+	result := &estimate.Result{
+		ResourceEstimates: []estimate.ResourceEstimate{
+			{
+				Address: "aws_instance.test",
+				Type:    "aws_instance",
+				Actions: []string{"create"},
+				Estimate: &handlers.Estimate{
+					Cost:       100.0,
+					Confidence: handlers.ConfidenceExact,
+				},
+			},
+		},
+		TotalCost:     100.0,
+		FixedCost:     100.0,
+		ProviderCosts: map[string]float64{"aws": 100.0},
+		Confidence:   handlers.ConfidenceExact,
+	}
+
+	var buf bytes.Buffer
+	err := formatter.Format(&buf, result)
+	if err != nil {
+		t.Fatalf("Format() error = %v", err)
+	}
+
+	output := buf.String()
+	if !strings.Contains(output, "💰 Cost Estimate") {
+		t.Error("Format() should include header")
+	}
+	if !strings.Contains(output, "Monthly Cost Change") {
+		t.Error("Format() should include cost change")
+	}
+	if !strings.Contains(output, "Summary") {
+		t.Error("Format() should include summary section")
+	}
+	if !strings.Contains(output, "Cost Breakdown by Provider") {
+		t.Error("Format() should include provider breakdown")
+	}
+	if !strings.Contains(output, "View Detailed Breakdown") {
+		t.Error("Format() should include detailed breakdown")
+	}
+}
+
+func TestGitHubFormatter_SetSignificantChanges(t *testing.T) {
+	formatter := NewGitHubFormatter()
+	changes := []SignificantChange{
+		{Address: "aws_instance.test", Cost: 150.0, Action: "create"},
+		{Address: "aws_rds.database", Cost: 200.0, Action: "create"},
+	}
+
+	formatter.SetSignificantChanges(changes)
+	if len(formatter.significantChanges) != 2 {
+		t.Errorf("SetSignificantChanges() set %d changes, want 2", len(formatter.significantChanges))
+	}
+}
+
+func TestFormatCostForGitHub(t *testing.T) {
+	tests := []struct {
+		name     string
+		cost     float64
+		want     string
+		contains string
+	}{
+		{
+			name: "zero cost",
+			cost: 0.0,
+			want: "$0.00",
+		},
+		{
+			name: "positive cost",
+			cost: 100.50,
+			want: "+$100.50",
+		},
+		{
+			name: "negative cost",
+			cost: -50.25,
+			want: "-$50.25",
+		},
+		{
+			name: "small positive cost",
+			cost: 0.01,
+			want: "+$0.01",
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := formatCostForGitHub(tt.cost)
+			if got != tt.want {
+				t.Errorf("formatCostForGitHub() = %v, want %v", got, tt.want)
+			}
+		})
+	}
+}
+
+func TestGetCostEmoji(t *testing.T) {
+	tests := []struct {
+		name string
+		cost float64
+		want string
+	}{
+		{
+			name: "negative cost",
+			cost: -10.0,
+			want: "✅",
+		},
+		{
+			name: "high positive cost",
+			cost: 100.0,
+			want: "⚠️",
+		},
+		{
+			name: "low positive cost",
+			cost: 10.0,
+			want: "",
+		},
+		{
+			name: "zero cost",
+			cost: 0.0,
+			want: "",
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := getCostEmoji(tt.cost)
+			if got != tt.want {
+				t.Errorf("getCostEmoji() = %v, want %v", got, tt.want)
+			}
+		})
+	}
+}
+
+func TestGetActionSymbolForGitHub(t *testing.T) {
+	tests := []struct {
+		name    string
+		actions []string
+		want    string
+	}{
+		{
+			name:    "create action",
+			actions: []string{"create"},
+			want:    "+",
+		},
+		{
+			name:    "delete action",
+			actions: []string{"delete"},
+			want:    "-",
+		},
+		{
+			name:    "update action",
+			actions: []string{"update"},
+			want:    "~",
+		},
+		{
+			name:    "replace action",
+			actions: []string{"create", "delete"},
+			want:    "~",
+		},
+		{
+			name:    "no-op action",
+			actions: []string{"no-op"},
+			want:    "=",
+		},
+		{
+			name:    "empty actions",
+			actions: []string{},
+			want:    "?",
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := getActionSymbolForGitHub(tt.actions)
+			if got != tt.want {
+				t.Errorf("getActionSymbolForGitHub() = %v, want %v", got, tt.want)
+			}
+		})
+	}
+}
+
+func TestFormatConfidenceForGitHub(t *testing.T) {
+	tests := []struct {
+		name       string
+		confidence handlers.Confidence
+		want       string
+	}{
+		{
+			name:       "exact confidence",
+			confidence: handlers.ConfidenceExact,
+			want:       "High",
+		},
+		{
+			name:       "estimate confidence",
+			confidence: handlers.ConfidenceEstimate,
+			want:       "Partial",
+		},
+		{
+			name:       "unknown confidence",
+			confidence: handlers.ConfidenceUnknown,
+			want:       "Low",
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := formatConfidenceForGitHub(tt.confidence)
+			if got != tt.want {
+				t.Errorf("formatConfidenceForGitHub() = %v, want %v", got, tt.want)
+			}
+		})
+	}
+}

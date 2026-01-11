@@ -37,16 +37,16 @@ This epic provides the core functionality for estimating infrastructure costs fr
 
 ### Epic 2: CI/CD Integration
 
-**Status:** Not Started  
-**Progress:** 0/3 stories  
+**Status:** In Progress  
+**Progress:** 1/3 stories  
 **Priority:** Medium
 
 This epic enables automated cost visibility in CI/CD pipelines. It includes GitHub Actions integration, cost threshold enforcement, and support for multiple CI/CD platforms.
 
 **Stories:**
-- [US-2.1: GitHub PR Comment](epic-2-ci-cd-integration/US-2.1-github-pr-comment.md) - Post cost estimates as GitHub PR comments
-- [US-2.2: Cost Threshold Enforcement](epic-2-ci-cd-integration/US-2.2-cost-threshold-enforcement.md) - Block PRs that exceed cost thresholds
-- [US-2.3: Multi-Platform CI/CD Support](epic-2-ci-cd-integration/US-2.3-multi-platform-ci-cd-support.md) - Support for GitLab, Azure DevOps, Bitbucket, Jenkins
+- [x] [US-2.1: GitHub PR Comment](epic-2-ci-cd-integration/US-2.1-github-pr-comment.md) - Post cost estimates as GitHub PR comments - **Complete (2025-01-11)**
+- [ ] [US-2.2: Cost Threshold Enforcement](epic-2-ci-cd-integration/US-2.2-cost-threshold-enforcement.md) - Block PRs that exceed cost thresholds
+- [ ] [US-2.3: Multi-Platform CI/CD Support](epic-2-ci-cd-integration/US-2.3-multi-platform-ci-cd-support.md) - Support for GitLab, Azure DevOps, Bitbucket, Jenkins
 
 **Dependencies:**
 - Requires Epic 1 (Core Cost Estimation) for cost calculation
@@ -89,7 +89,7 @@ graph TD
     
     style US51 fill:#e1f5e1
     style US11 fill:#e1f5e1
-    style US21 fill:#fff4e1
+    style US21 fill:#e1f5e1
     style US12 fill:#fff4e1
     style US13 fill:#fff4e1
     style US14 fill:#ffe1e1
@@ -119,7 +119,7 @@ graph TD
 
 | Story ID | Title | Priority | Status | Links |
 |----------|-------|----------|--------|-------|
-| US-2.1 | GitHub PR Comment | Medium | Draft | [View Story](epic-2-ci-cd-integration/US-2.1-github-pr-comment.md) |
+| US-2.1 | GitHub PR Comment | Medium | Complete | [View Story](epic-2-ci-cd-integration/US-2.1-github-pr-comment.md) |
 | US-2.2 | Cost Threshold Enforcement | Low | Draft | [View Story](epic-2-ci-cd-integration/US-2.2-cost-threshold-enforcement.md) |
 | US-2.3 | Multi-Platform CI/CD Support | Low | Draft | [View Story](epic-2-ci-cd-integration/US-2.3-multi-platform-ci-cd-support.md) |
 
@@ -142,7 +142,7 @@ graph TD
 4. **US-1.3**: Resource Type Coverage - Can be developed incrementally after US-1.1
 
 ### Phase 3: CI/CD Integration (After Phase 2)
-5. **US-2.1**: GitHub PR Comment - Requires US-1.1
+5. **US-2.1**: GitHub PR Comment - Requires US-1.1 - **Complete (2025-01-11)**
 6. **US-2.2**: Cost Threshold Enforcement - Can be parallel with US-2.1
 7. **US-2.3**: Multi-Platform CI/CD Support - Can be parallel with US-2.1
 
