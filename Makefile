@@ -3,6 +3,14 @@
 
 .PHONY: help build test lint lint-docs check-docs format clean install-tools
 
+# Build metadata
+VERSION ?= dev
+COMMIT ?= $(shell git rev-parse --short HEAD 2>/dev/null || echo unknown)
+BUILD_DATE ?= $(shell date +%Y-%m-%dT%H:%M:%S)
+LDFLAGS := -X github.com/raafeh/terraquote/internal/version.Version=$(VERSION) \
+	-X github.com/raafeh/terraquote/internal/version.Commit=$(COMMIT) \
+	-X github.com/raafeh/terraquote/internal/version.BuildDate=$(BUILD_DATE)
+
 # Default target
 help:
 	@echo "Available targets:"
@@ -20,8 +28,14 @@ help:
 build:
 	@echo "Building terraquote..."
 	@mkdir -p bin
-	@go build -o bin/terraquote ./cmd/terraquote
+	@go build -ldflags "$(LDFLAGS)" -o bin/terraquote ./cmd/terraquote
 	@echo "Build complete: bin/terraquote"
+
+# Display current build metadata
+version:
+	@echo "Version: $(VERSION)"
+	@echo "Commit: $(COMMIT)"
+	@echo "Build Date: $(BUILD_DATE)"
 
 # Run all tests
 test:

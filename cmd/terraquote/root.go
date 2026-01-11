@@ -39,7 +39,7 @@ Common workflows:
 
   # Use GitHub-friendly output and apply a cost threshold
   terraquote estimate plan.json --format github --threshold-monthly 500`,
-	Version: "0.1.0",
+	PersistentPreRunE: ensureAppConfig,
 }
 
 // Execute runs the CLI application.
@@ -51,4 +51,8 @@ func Execute() {
 		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
 		os.Exit(1)
 	}
+}
+
+func init() {
+	rootCmd.PersistentFlags().StringVar(&configFilePath, "config", "", "Path to configuration file (.terraquote.yml/.terraquote.yaml)")
 }
