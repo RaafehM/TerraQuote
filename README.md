@@ -36,11 +36,20 @@ terraquote is a CLI tool that parses Terraform plans and estimates cloud infrast
 - Comprehensive error handling with structured error types
 - CLI command: `estimate [plan-file]` with `--format`, `--output`, `--verbose` flags
 
+✅ **Pre-Commit Cost Check (US-1.2)** - Complete
+- HCL v2 parser integration for direct Terraform file parsing
+- Variable resolution engine with precedence (overrides > .tfvars > defaults)
+- Expression evaluation (variables, arithmetic, conditionals, count, for_each)
+- Local module parsing with cycle detection
+- HCL to ResourceChange conversion integrated with estimation engine
+- Confidence level calculation based on variable resolution
+- CLI command: `check [path]` with `--var-file`, `--var`, `--include-modules`, `--format`, `--output` flags
+
 ### In Progress
 
-- CI/CD integration (Epic 2)
 - Resource type coverage expansion (US-1.3)
 - Usage-based cost modeling (US-1.4)
+- CI/CD integration (Epic 2)
 
 ## Quick Start
 
@@ -75,6 +84,19 @@ terraquote estimate plan.json
 terraquote estimate plan.json --format json
 terraquote estimate plan.json --format detailed
 terraquote estimate plan.json --output costs.txt
+
+# Estimate costs directly from Terraform HCL files (no terraform plan needed)
+terraquote check .
+
+# Check with variable files
+terraquote check . --var-file=production.tfvars
+
+# Check with variable overrides
+terraquote check . --var="instance_type=t3.large" --var="region=us-west-2"
+
+# Check with different output formats
+terraquote check . --format json
+terraquote check . --format detailed --output costs.txt
 ```
 
 ## Project Structure
@@ -92,7 +114,7 @@ terraquote/
 │   │   ├── sync/            # Sync orchestration
 │   │   ├── storage/         # Artifact storage backends
 │   │   └── ondemand/        # On-demand API queries
-│   ├── parser/              # Terraform plan parsing
+│   ├── parser/              # Terraform plan and HCL file parsing
 │   ├── handlers/            # Resource cost estimation handlers
 │   │   ├── aws/             # AWS resource handlers (EC2, S3, RDS)
 │   │   ├── azure/           # Azure resource handlers (VM, Storage)
