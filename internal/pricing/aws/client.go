@@ -106,7 +106,7 @@ func (c *Client) GetPricingClient() *pricing.Client {
 }
 
 // GetRegion returns the AWS region being used for Pricing API calls.
-// The AWS Pricing API is only available in us-east-1 and ap-south-1,.
+// The AWS Pricing API is only available in us-east-1 and ap-south-1,
 // so this typically returns "us-east-1" (the default).
 func (c *Client) GetRegion() string {
 	return c.region

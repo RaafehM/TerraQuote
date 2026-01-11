@@ -5,15 +5,15 @@ import (
 	"testing"
 )
 
-func TestPricingError_Error(t *testing.T) {
+func TestError_Error(t *testing.T) {
 	tests := []struct {
 		name    string
-		err     *PricingError
+		err     *Error
 		wantMsg string
 	}{
 		{
 			name: "error with message",
-			err: &PricingError{
+			err: &Error{
 				Type:    ErrorTypeCache,
 				Message: "cache unavailable",
 			},
@@ -21,7 +21,7 @@ func TestPricingError_Error(t *testing.T) {
 		},
 		{
 			name: "error without message but with components",
-			err: &PricingError{
+			err: &Error{
 				Type:     ErrorTypeNotFound,
 				Provider: "aws",
 				Service:  "ec2",
@@ -32,7 +32,7 @@ func TestPricingError_Error(t *testing.T) {
 		},
 		{
 			name: "error with underlying error",
-			err: &PricingError{
+			err: &Error{
 				Type:    ErrorTypeAPI,
 				Message: "API error",
 				Err:     errors.New("connection timeout"),
@@ -55,9 +55,9 @@ func TestPricingError_Error(t *testing.T) {
 	}
 }
 
-func TestPricingError_Unwrap(t *testing.T) {
+func TestError_Unwrap(t *testing.T) {
 	underlying := errors.New("underlying error")
-	err := &PricingError{
+	err := &Error{
 		Type:    ErrorTypeCache,
 		Message: "cache error",
 		Err:     underlying,
@@ -69,7 +69,7 @@ func TestPricingError_Unwrap(t *testing.T) {
 	}
 
 	// Test with no underlying error.
-	err2 := &PricingError{
+	err2 := &Error{
 		Type:    ErrorTypeNotFound,
 		Message: "not found",
 	}
