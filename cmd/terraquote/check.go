@@ -1,0 +1,234 @@
+package main
+
+import (
+	"context"
+	"fmt"
+	"io"
+	"os"
+	"strings"
+
+	"github.com/hashicorp/hcl/v2"
+	"github.com/raafeh/terraquote/internal/estimate"
+	"github.com/raafeh/terraquote/internal/handlers"
+	"github.com/raafeh/terraquote/internal/handlers/aws"
+	"github.com/raafeh/terraquote/internal/handlers/azure"
+	"github.com/raafeh/terraquote/internal/handlers/gcp"
+	"github.com/raafeh/terraquote/internal/output"
+	"github.com/raafeh/terraquote/internal/parser"
+	"github.com/raafeh/terraquote/internal/pricing/cache"
+	"github.com/raafeh/terraquote/internal/pricing/lookup"
+	"github.com/spf13/cobra"
+)
+
+var (
+	checkCmd = &cobra.Command{
+		Use:   "check [path]",
+		Short: "Estimate costs from Terraform HCL files",
+		Long: `Estimate infrastructure costs directly from Terraform HCL files without requiring terraform plan.
+
+This command parses .tf files, resolves variables, and estimates costs for resources defined in the configuration.
+The path can be a directory or a single .tf file.`,
+		Args: cobra.MaximumNArgs(1),
+		RunE: runCheck,
+	}
+
+	checkVarFilesFlag  []string
+	checkVarsFlag      []string
+	checkIncludeModulesFlag bool
+	checkFormatFlag    string
+	checkOutputFlag    string
+)
+
+func init() {
+	// Add check command to root.
+	rootCmd.AddCommand(checkCmd)
+
+	// Check command flags.
+	checkCmd.Flags().StringArrayVar(&checkVarFilesFlag, "var-file", []string{}, "Path to a variable file (.tfvars)")
+	checkCmd.Flags().StringArrayVar(&checkVarsFlag, "var", []string{}, "Set a variable value (format: key=value)")
+	checkCmd.Flags().BoolVar(&checkIncludeModulesFlag, "include-modules", true, "Include local modules in cost estimation")
+	checkCmd.Flags().StringVar(&checkFormatFlag, "format", "table", "Output format (table, json, detailed)")
+	checkCmd.Flags().StringVar(&checkOutputFlag, "output", "", "Output file path (default: stdout)")
+}
+
+// runCheck executes the check command.
+func runCheck(cmd *cobra.Command, args []string) error {
+	// Determine path (default to current directory).
+	path := "."
+	if len(args) > 0 {
+		path = args[0]
+	}
+
+	// Validate path.
+	info, err := os.Stat(path)
+	if os.IsNotExist(err) {
+		return fmt.Errorf("path not found: %s", path)
+	}
+
+	// Determine if path is file or directory.
+	var hclFiles []*hcl.File
+	var diags hcl.Diagnostics
+	if info.IsDir() {
+		hclFiles, diags = parser.ParseHCLDirectory(path)
+	} else {
+		file, fileDiags := parser.ParseHCLFile(path)
+		if file != nil {
+			hclFiles = []*hcl.File{file}
+		}
+		diags = fileDiags
+	}
+
+	if diags != nil && diags.HasErrors() {
+		// Show warnings but continue.
+		for _, diag := range diags {
+			if diag.Severity == hcl.DiagError {
+				fmt.Fprintf(os.Stderr, "Warning: %s\n", diag.Summary)
+			}
+		}
+	}
+
+	if len(hclFiles) == 0 {
+		return fmt.Errorf("no HCL files found at path: %s", path)
+	}
+
+	// Parse variable declarations.
+	decls, err := parser.ParseVariableDeclarations(hclFiles)
+	if err != nil {
+		return fmt.Errorf("failed to parse variable declarations: %w", err)
+	}
+
+	// Parse variable files.
+	varFiles, err := parser.ReadVariableFiles(checkVarFilesFlag)
+	if err != nil {
+		return fmt.Errorf("failed to read variable files: %w", err)
+	}
+
+	// Parse command-line variable overrides.
+	overrides := make(map[string]interface{})
+	for _, varFlag := range checkVarsFlag {
+		parts := strings.SplitN(varFlag, "=", 2)
+		if len(parts) != 2 {
+			return fmt.Errorf("invalid variable format: %s (expected key=value)", varFlag)
+		}
+		overrides[parts[0]] = parts[1]
+	}
+
+	// Create variable resolver.
+	resolver := parser.NewVariableResolver(decls, varFiles, overrides)
+
+	// Resolve variables.
+	resolvedVars, unresolvedVars := resolver.ResolveVariables()
+	if len(unresolvedVars) > 0 {
+		fmt.Fprintf(os.Stderr, "Warning: %d unresolved variables: %v\n", len(unresolvedVars), unresolvedVars)
+	}
+
+	// Create evaluator.
+	evaluator := parser.NewEvalContext(resolvedVars)
+
+	// Convert HCL to resource changes.
+	resourceChanges, warnings, err := parser.ConvertHCLToResourceChanges(hclFiles, resolver, evaluator)
+	if err != nil {
+		return fmt.Errorf("failed to convert HCL to resource changes: %w", err)
+	}
+
+	// Show warnings.
+	for _, warning := range warnings {
+		fmt.Fprintf(os.Stderr, "Warning: %s\n", warning)
+	}
+
+	if len(resourceChanges) == 0 {
+		fmt.Println("No resources found in HCL files.")
+		return nil
+	}
+
+	// Initialize database and lookup engine.
+	ctx := context.Background()
+	db, err := cache.NewDB(cache.Config{})
+	if err != nil {
+		return fmt.Errorf("failed to initialize pricing cache: %w", err)
+	}
+	defer db.Close()
+
+	lookupEngine, err := lookup.NewEngine(lookup.Config{DB: db})
+	if err != nil {
+		return fmt.Errorf("failed to create lookup engine: %w", err)
+	}
+
+	// Register handlers.
+	registry := handlers.NewRegistry()
+	allHandlers := []handlers.ResourceHandler{
+		// AWS handlers.
+		aws.NewEC2Handler(),
+		aws.NewS3Handler(),
+		aws.NewRDSHandler(),
+		aws.NewEBSHandler(),
+		aws.NewLambdaHandler(),
+		aws.NewDynamoDBHandler(),
+		aws.NewELBHandler(),
+		aws.NewCLBHandler(),
+		aws.NewCloudFrontHandler(),
+		aws.NewEKSClusterHandler(),
+		aws.NewEKSNodeGroupHandler(),
+		// Azure handlers.
+		azure.NewVMHandler(),
+		azure.NewStorageHandler(),
+		// GCP handlers.
+		gcp.NewComputeHandler(),
+		gcp.NewStorageHandler(),
+	}
+	if err := registry.RegisterBatch(allHandlers); err != nil {
+		return fmt.Errorf("failed to register handlers: %w", err)
+	}
+
+	// Create calculator.
+	calculator, err := estimate.NewCalculator(estimate.Config{
+		Registry:     registry,
+		LookupEngine: lookupEngine,
+	})
+	if err != nil {
+		return fmt.Errorf("failed to create calculator: %w", err)
+	}
+
+	// Calculate costs.
+	result, err := calculator.Calculate(ctx, resourceChanges)
+	if err != nil {
+		return fmt.Errorf("failed to calculate costs: %w", err)
+	}
+
+	// Calculate confidence.
+	confidence := parser.CalculateHCLConfidence(resourceChanges, unresolvedVars)
+	
+	// Update result confidence if needed.
+	if result.Confidence < confidence {
+		result.Confidence = confidence
+	}
+
+	// Select formatter based on format flag.
+	var formatter output.Formatter
+	switch checkFormatFlag {
+	case "json":
+		formatter = output.NewJSONFormatter()
+	case "detailed":
+		formatter = output.NewDetailedFormatter()
+	default:
+		formatter = output.NewTableFormatter()
+	}
+
+	// Determine output destination.
+	var outputWriter io.Writer = os.Stdout
+	if checkOutputFlag != "" {
+		file, err := os.Create(checkOutputFlag)
+		if err != nil {
+			return fmt.Errorf("failed to create output file: %w", err)
+		}
+		defer file.Close()
+		outputWriter = file
+	}
+
+	// Format and write output.
+	if err := formatter.Format(outputWriter, result); err != nil {
+		return fmt.Errorf("failed to format output: %w", err)
+	}
+
+	return nil
+}
