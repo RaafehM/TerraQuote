@@ -19,9 +19,10 @@ type RDSHandler struct {
 // NewRDSHandler creates a new RDS handler.
 func NewRDSHandler() *RDSHandler {
 	return &RDSHandler{
-		BaseHandler: handlers.NewBaseHandler(
+		BaseHandler: handlers.NewBaseHandlerWithUsageCostKeys(
 			"aws_db_instance",
 			[]string{"instance_class", "engine", "region"},
+			[]string{"io_requests", "backup_storage_gb"},
 		),
 	}
 }

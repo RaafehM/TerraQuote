@@ -22,9 +22,10 @@ type DynamoDBHandler struct {
 // NewDynamoDBHandler creates a new DynamoDB handler.
 func NewDynamoDBHandler() *DynamoDBHandler {
 	return &DynamoDBHandler{
-		BaseHandler: handlers.NewBaseHandler(
+		BaseHandler: handlers.NewBaseHandlerWithUsageCostKeys(
 			"aws_dynamodb_table",
 			[]string{"billing_mode", "region"},
+			[]string{"read_requests", "write_requests", "storage_gb"},
 		),
 	}
 }

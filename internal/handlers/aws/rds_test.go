@@ -20,6 +20,19 @@ func TestNewRDSHandler(t *testing.T) {
 	if handler.ResourceType() != "aws_db_instance" {
 		t.Errorf("ResourceType() = %v, want aws_db_instance", handler.ResourceType())
 	}
+
+	// Test UsageCostKeys
+	keys := handler.UsageCostKeys()
+	expectedKeys := []string{"io_requests", "backup_storage_gb"}
+	if len(keys) != len(expectedKeys) {
+		t.Errorf("UsageCostKeys() length = %v, want %v", len(keys), len(expectedKeys))
+	}
+
+	for i, key := range keys {
+		if key != expectedKeys[i] {
+			t.Errorf("UsageCostKeys()[%d] = %v, want %v", i, key, expectedKeys[i])
+		}
+	}
 }
 
 func TestRDSHandler_EstimateCost(t *testing.T) {
