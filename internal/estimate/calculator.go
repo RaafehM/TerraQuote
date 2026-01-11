@@ -79,6 +79,9 @@ type Result struct {
 
 	// UnknownResources contains resource types that don't have handlers.
 	UnknownResources []string
+
+	// CoverageReport contains coverage statistics for resource handler support.
+	CoverageReport *handlers.CoverageReport
 }
 
 // Calculate processes resource changes and calculates cost estimates.
@@ -90,6 +93,9 @@ func (c *Calculator) Calculate(ctx context.Context, resourceChanges []parser.Res
 		ProviderCosts:     make(map[string]float64),
 		UnknownResources:  make([]string, 0),
 	}
+
+	// Create coverage tracker.
+	coverageTracker := handlers.NewCoverageTracker()
 
 	// Track unknown resource types.
 	unknownTypes := make(map[string]bool)
@@ -111,6 +117,8 @@ func (c *Calculator) Calculate(ctx context.Context, resourceChanges []parser.Res
 				Details:    "no-op change",
 			}
 			result.ResourceEstimates = append(result.ResourceEstimates, resourceEstimate)
+			// Track no-op as supported (has handler, just no cost change).
+			coverageTracker.TrackResource(change.Type, true)
 			continue
 		}
 
@@ -136,8 +144,14 @@ func (c *Calculator) Calculate(ctx context.Context, resourceChanges []parser.Res
 				unknownTypes[change.Type] = true
 				result.UnknownResources = append(result.UnknownResources, change.Type)
 			}
+
+			// Track as unsupported.
+			coverageTracker.TrackResource(change.Type, false)
 			continue
 		}
+
+		// Track as supported.
+		coverageTracker.TrackResource(change.Type, true)
 
 		// Determine which resource config to use based on action.
 		resourceConfig := c.getResourceConfig(change)
@@ -176,6 +190,9 @@ func (c *Calculator) Calculate(ctx context.Context, resourceChanges []parser.Res
 
 	// Calculate overall confidence.
 	result.Confidence = c.calculateOverallConfidence(result.ResourceEstimates)
+
+	// Generate coverage report.
+	result.CoverageReport = coverageTracker.GenerateReport()
 
 	return result, nil
 }

@@ -172,9 +172,21 @@ func runCheck(cmd *cobra.Command, args []string) error {
 		// Azure handlers.
 		azure.NewVMHandler(),
 		azure.NewStorageHandler(),
+		azure.NewAKSClusterHandler(),
+		azure.NewAKSNodePoolHandler(),
+		azure.NewAppServicePlanHandler(),
+		azure.NewAppServiceHandler(),
+		azure.NewMSSQLDatabaseHandler(),
+		azure.NewSQLDatabaseHandler(),
+		azure.NewCosmosDBHandler(),
 		// GCP handlers.
 		gcp.NewComputeHandler(),
 		gcp.NewStorageHandler(),
+		gcp.NewGKEClusterHandler(),
+		gcp.NewGKENodePoolHandler(),
+		gcp.NewCloudRunHandler(),
+		gcp.NewCloudSQLHandler(),
+		gcp.NewBigQueryHandler(),
 	}
 	if err := registry.RegisterBatch(allHandlers); err != nil {
 		return fmt.Errorf("failed to register handlers: %w", err)
