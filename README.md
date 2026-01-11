@@ -51,7 +51,7 @@ terraquote is a CLI tool that parses Terraform plans and estimates cloud infrast
 - Azure handlers: AKS, App Service, SQL Database (MSSQL and legacy), Cosmos DB
 - GCP handlers: GKE, Cloud Run, Cloud SQL, BigQuery
 - Enhanced unknown resource handling with contribution links
-- Coverage reporting with CLI command
+- Coverage reporting with CLI command (`coverage [plan-file]`)
 - Handler development guide
 
 ✅ **Usage-Based Cost Modeling (US-1.4)** - Complete
@@ -157,6 +157,12 @@ terraquote check . --var="instance_type=t3.large" --var="region=us-west-2"
 # Check with different output formats
 terraquote check . --format json
 terraquote check . --format detailed --output costs.txt
+
+# Generate coverage report from Terraform plan
+terraquote coverage plan.json
+
+# Generate coverage report in JSON format
+terraquote coverage plan.json --format json --output coverage.json
 
 # GitHub Actions integration (automatically posts PR comments)
 # Build the action binary: go build -o bin/terraquote-action ./cmd/terraquote-action
