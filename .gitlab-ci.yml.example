@@ -1,0 +1,46 @@
+# This template can be included in your .gitlab-ci.yml file
+
+stages:
+  - plan
+  - cost-estimate
+
+variables:
+  TERRAFORM_VERSION: "latest"
+  TERRAQUOTE_VERSION: "latest"
+
+# Terraform plan job
+terraform-plan:
+  stage: plan
+  image: hashicorp/terraform:${TERRAFORM_VERSION}
+  script:
+    - terraform init
+    - terraform plan -out=plan.out
+    - terraform show -json plan.out > plan.json
+  artifacts:
+    paths:
+      - plan.json
+    expire_in: 1 hour
+  only:
+    - merge_requests
+
+# Cost estimation job
+cost-estimate:
+  stage: cost-estimate
+  image: terraquote:${TERRAQUOTE_VERSION}
+  dependencies:
+    - terraform-plan
+  script:
+    - |
+      terraquote estimate plan.json \
+        --format gitlab \
+        --gitlab-token $GITLAB_TOKEN \
+        --gitlab-project-id $CI_PROJECT_ID \
+        --gitlab-mr-iid $CI_MERGE_REQUEST_IID
+  only:
+    - merge_request
+  variables:
+    # GITLAB_TOKEN should be set as a CI/CD variable in GitLab
+    # For GitLab.com, use a personal access token with api scope
+    # For self-hosted, use a project access token or personal access token
+    # Alternatively, use CI_JOB_TOKEN for project-scoped access
+    GITLAB_TOKEN: $GITLAB_TOKEN  # or $CI_JOB_TOKEN for project-scoped access  

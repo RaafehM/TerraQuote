@@ -83,12 +83,18 @@ func runEstimate(cmd *cobra.Command, args []string) error {
 
 	// Validate format flag.
 	validFormats := map[string]bool{
-		"table":    true,
-		"json":     true,
-		"detailed": true,
+		"table":        true,
+		"json":         true,
+		"detailed":     true,
+		"github":       true,
+		"gitlab":       true,
+		"azure-devops": true,
+		"bitbucket":    true,
+		"jenkins":      true,
+		"auto":         true,
 	}
 	if !validFormats[estimateFormatFlag] {
-		return fmt.Errorf("invalid format: %s (must be one of: table, json, detailed)", estimateFormatFlag)
+		return fmt.Errorf("invalid format: %s (must be one of: table, json, detailed, github, gitlab, azure-devops, bitbucket, jenkins, auto)", estimateFormatFlag)
 	}
 
 	// Parse plan file.
@@ -223,6 +229,27 @@ func runEstimate(cmd *cobra.Command, args []string) error {
 		formatter = output.NewJSONFormatter()
 	case "detailed":
 		formatter = output.NewDetailedFormatter()
+	case "github":
+		formatter = output.NewGitHubFormatter()
+	case "gitlab":
+		formatter = output.NewGitLabFormatter()
+	case "azure-devops":
+		formatter = output.NewAzureDevOpsFormatter()
+	case "bitbucket":
+		formatter = output.NewBitbucketFormatter()
+	case "jenkins":
+		formatter = output.NewJenkinsFormatter()
+	case "auto":
+		// Auto-detect platform and use appropriate formatter.
+		unifiedFormatter, detectedPlatform, err := output.GetFormatterAuto()
+		if err != nil {
+			return fmt.Errorf("failed to auto-detect platform formatter: %w", err)
+		}
+		if estimateVerboseFlag {
+			fmt.Fprintf(os.Stderr, "Auto-detected platform: %s\n", detectedPlatform)
+		}
+		// Use the unified formatter which wraps the platform-specific formatter.
+		formatter = unifiedFormatter
 	default:
 		formatter = output.NewTableFormatter()
 	}

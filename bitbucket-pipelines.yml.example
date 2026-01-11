@@ -1,0 +1,35 @@
+# Bitbucket Pipelines configuration for terraquote cost estimation
+
+image: hashicorp/terraform:latest
+
+definitions:
+  steps:
+    - step: &terraform-plan
+        name: Terraform Plan
+        script:
+          - terraform init
+          - terraform plan -out=plan.out
+          - terraform show -json plan.out > plan.json
+        artifacts:
+          - plan.json
+
+    - step: &cost-estimate
+        name: Cost Estimate
+        image: terraquote:latest
+        script:
+          - |
+            terraquote estimate plan.json \
+              --format bitbucket \
+              --bitbucket-token $BITBUCKET_APP_PASSWORD \
+              --bitbucket-username $BITBUCKET_USERNAME \
+              --bitbucket-workspace $BITBUCKET_WORKSPACE \
+              --bitbucket-repo-slug $BITBUCKET_REPO_SLUG \
+              --bitbucket-pull-request-id $BITBUCKET_PR_ID
+        after-script:
+          - echo "Cost estimation complete"
+
+pipelines:
+  pull-requests:
+    '**':
+      - step: *terraform-plan
+      - step: *cost-estimate
