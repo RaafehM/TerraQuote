@@ -1,0 +1,13 @@
+pipelines:
+  default:
+    - step:
+        name: terraquote
+        image: golang:1.21
+        caches:
+          - go
+        script:
+          - go build -o bin/terraquote ./cmd/terraquote
+          - terraform init
+          - terraform plan -out=plan.out
+          - terraform show -json plan.out > plan.json
+          - ./bin/terraquote estimate plan.json --format bitbucket --threshold-percentage 12
