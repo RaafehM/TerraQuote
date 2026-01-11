@@ -7,6 +7,7 @@ import (
 	"os"
 	"strings"
 
+	"github.com/raafeh/terraquote/internal/config"
 	"github.com/raafeh/terraquote/internal/estimate"
 	"github.com/raafeh/terraquote/internal/handlers"
 	"github.com/raafeh/terraquote/internal/handlers/aws"
@@ -16,6 +17,7 @@ import (
 	"github.com/raafeh/terraquote/internal/parser"
 	"github.com/raafeh/terraquote/internal/pricing/cache"
 	"github.com/raafeh/terraquote/internal/pricing/lookup"
+	"github.com/raafeh/terraquote/internal/threshold"
 	"github.com/raafeh/terraquote/internal/usage"
 	"github.com/spf13/cobra"
 )
@@ -34,12 +36,18 @@ The plan file should be a JSON file containing Terraform plan output in the stan
 		RunE: runEstimate,
 	}
 
-	estimateFormatFlag    string
-	estimateOutputFlag    string
-	estimateVerboseFlag   bool
-	estimateUsageProfile  string
-	estimateUsageFile     string
-	estimateCompareUsage  string
+	estimateFormatFlag         string
+	estimateOutputFlag         string
+	estimateVerboseFlag        bool
+	estimateUsageProfile       string
+	estimateUsageFile          string
+	estimateCompareUsage       string
+	estimateThresholdMonthly   float64
+	estimateThresholdPercentage float64
+	estimateThresholdAction    string
+	estimateThresholdBaseline string
+	estimateConfigFile         string
+	estimateEnvironment        string
 )
 
 func init() {
@@ -53,6 +61,12 @@ func init() {
 	estimateCmd.Flags().StringVar(&estimateUsageProfile, "usage-profile", "", "Usage profile (low, medium, high) for usage-based cost modeling")
 	estimateCmd.Flags().StringVar(&estimateUsageFile, "usage-file", "", "Path to custom usage profile file (YAML or JSON)")
 	estimateCmd.Flags().StringVar(&estimateCompareUsage, "compare-usage", "", "Compare costs across multiple usage profiles (comma-separated, e.g., low,medium,high)")
+	estimateCmd.Flags().Float64Var(&estimateThresholdMonthly, "threshold-monthly", 0, "Monthly cost increase threshold in dollars")
+	estimateCmd.Flags().Float64Var(&estimateThresholdPercentage, "threshold-percentage", 0, "Percentage cost increase threshold (0-100)")
+	estimateCmd.Flags().StringVar(&estimateThresholdAction, "threshold-action", "", "Action when threshold exceeded: fail or warn (default: fail)")
+	estimateCmd.Flags().StringVar(&estimateThresholdBaseline, "threshold-baseline", "", "Path to baseline cost file for percentage calculations")
+	estimateCmd.Flags().StringVar(&estimateConfigFile, "config-file", "", "Path to configuration file (.terraquote.yml)")
+	estimateCmd.Flags().StringVar(&estimateEnvironment, "environment", "", "Environment name for environment-specific thresholds")
 }
 
 // runEstimate executes the estimate command.
@@ -229,7 +243,143 @@ func runEstimate(cmd *cobra.Command, args []string) error {
 		return fmt.Errorf("failed to format output: %w", err)
 	}
 
+	// Evaluate thresholds if configured.
+	if err := evaluateThresholds(result, resourceChanges); err != nil {
+		return err
+	}
+
 	return nil
+}
+
+// evaluateThresholds evaluates cost thresholds and exits with appropriate code if exceeded.
+func evaluateThresholds(result *estimate.Result, resourceChanges []parser.ResourceChange) error {
+	// Load configuration.
+	cfg, err := config.LoadConfig(estimateConfigFile)
+	if err != nil {
+		// Config file not found is OK - just use defaults.
+		if !os.IsNotExist(err) {
+			return fmt.Errorf("failed to load config: %w", err)
+		}
+		cfg = &config.Config{
+			Thresholds: config.ThresholdConfig{
+				Environments: make(map[string]config.ThresholdRule),
+				Paths:        make(map[string]config.ThresholdRule),
+			},
+		}
+	}
+
+	// Apply CLI flag overrides to default threshold.
+	if estimateThresholdMonthly > 0 {
+		cfg.Thresholds.Default.MonthlyIncrease = estimateThresholdMonthly
+	}
+	if estimateThresholdPercentage > 0 {
+		cfg.Thresholds.Default.PercentageIncrease = estimateThresholdPercentage
+	}
+	if estimateThresholdAction != "" {
+		if estimateThresholdAction != "fail" && estimateThresholdAction != "warn" {
+			return fmt.Errorf("invalid threshold-action: %s (must be 'fail' or 'warn')", estimateThresholdAction)
+		}
+		cfg.Thresholds.Default.Action = estimateThresholdAction
+	}
+	if estimateThresholdBaseline != "" {
+		cfg.Thresholds.Default.BaselineFile = estimateThresholdBaseline
+	}
+
+	// If no thresholds configured, skip evaluation.
+	if cfg.Thresholds.Default.MonthlyIncrease == 0 &&
+		cfg.Thresholds.Default.PercentageIncrease == 0 &&
+		len(cfg.Thresholds.Environments) == 0 &&
+		len(cfg.Thresholds.Paths) == 0 {
+		return nil
+	}
+
+	// Load baseline if needed.
+	var baseline *threshold.Baseline
+	if cfg.Thresholds.Default.BaselineFile != "" {
+		baseline, err = threshold.LoadBaseline(cfg.Thresholds.Default.BaselineFile)
+		if err != nil {
+			return fmt.Errorf("failed to load baseline: %w", err)
+		}
+	}
+
+	// Get resource addresses for path matching.
+	addresses := threshold.GetResourceAddresses(result)
+
+	// Evaluate thresholds.
+	evaluator := threshold.NewEvaluator()
+	eval, err := evaluator.EvaluateThresholds(
+		result,
+		&cfg.Thresholds,
+		baseline,
+		estimateEnvironment,
+		addresses,
+	)
+	if err != nil {
+		return fmt.Errorf("failed to evaluate thresholds: %w", err)
+	}
+
+	// Print threshold evaluation results.
+	if eval.Exceeded {
+		printThresholdExceeded(eval)
+		if eval.Action == "fail" {
+			os.Exit(1)
+		}
+	} else if estimateVerboseFlag {
+		fmt.Fprintf(os.Stderr, "✓ Cost within thresholds\n")
+	}
+
+	return nil
+}
+
+// printThresholdExceeded prints threshold exceeded information.
+func printThresholdExceeded(eval *threshold.Evaluation) {
+	fmt.Fprintf(os.Stderr, "\n")
+	if eval.Action == "fail" {
+		fmt.Fprintf(os.Stderr, "❌ Cost Threshold Exceeded\n\n")
+	} else {
+		fmt.Fprintf(os.Stderr, "⚠️  Cost Threshold Warning\n\n")
+	}
+
+	details := eval.Details
+
+	// Print monthly threshold info.
+	if eval.Rule.MonthlyIncrease > 0 {
+		fmt.Fprintf(os.Stderr, "Monthly Cost Change: %s\n", formatCost(details.MonthlyCostChange))
+		fmt.Fprintf(os.Stderr, "Threshold: %s\n", formatCost(eval.Rule.MonthlyIncrease))
+		if details.MonthlyExceeded {
+			fmt.Fprintf(os.Stderr, "Exceeded by: %s\n", formatCost(details.MonthlyExceededBy))
+		}
+		fmt.Fprintf(os.Stderr, "\n")
+	}
+
+	// Print percentage threshold info.
+	if eval.Rule.PercentageIncrease > 0 && details.BaselineCost > 0 {
+		fmt.Fprintf(os.Stderr, "Current Monthly Cost: %s\n", formatCost(details.BaselineCost))
+		fmt.Fprintf(os.Stderr, "Proposed Monthly Cost: %s\n", formatCost(details.BaselineCost+details.MonthlyCostChange))
+		fmt.Fprintf(os.Stderr, "Increase: %s (%.1f%%)\n", formatCost(details.MonthlyCostChange), details.PercentageChange)
+		fmt.Fprintf(os.Stderr, "Threshold: %.1f%%\n", eval.Rule.PercentageIncrease)
+		if details.PercentageExceeded {
+			fmt.Fprintf(os.Stderr, "Exceeded by: %.1f percentage points\n", details.PercentageExceededBy)
+		}
+		fmt.Fprintf(os.Stderr, "\n")
+	}
+
+	// Print matched rule info.
+	if eval.MatchedPath != "" {
+		fmt.Fprintf(os.Stderr, "Matched path pattern: %s\n", eval.MatchedPath)
+	}
+	if eval.MatchedEnvironment != "" {
+		fmt.Fprintf(os.Stderr, "Matched environment: %s\n", eval.MatchedEnvironment)
+	}
+
+	// Print action.
+	fmt.Fprintf(os.Stderr, "Action: %s", eval.Action)
+	if eval.Action == "fail" {
+		fmt.Fprintf(os.Stderr, " (CI/CD check will fail)\n")
+	} else {
+		fmt.Fprintf(os.Stderr, " (warning only)\n")
+	}
+	fmt.Fprintf(os.Stderr, "\n")
 }
 
 // runUsageComparison compares costs across multiple usage profiles.

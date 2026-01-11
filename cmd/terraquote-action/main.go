@@ -8,6 +8,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/raafeh/terraquote/internal/config"
 	"github.com/raafeh/terraquote/internal/estimate"
 	"github.com/raafeh/terraquote/internal/github"
 	"github.com/raafeh/terraquote/internal/handlers"
@@ -18,6 +19,7 @@ import (
 	"github.com/raafeh/terraquote/internal/parser"
 	"github.com/raafeh/terraquote/internal/pricing/cache"
 	"github.com/raafeh/terraquote/internal/pricing/lookup"
+	"github.com/raafeh/terraquote/internal/threshold"
 )
 
 // GitHubEvent represents the GitHub event payload structure.
@@ -138,15 +140,70 @@ func main() {
 	}
 
 	// Detect significant changes.
-	threshold := github.DefaultChangeThreshold()
+	changeThreshold := github.DefaultChangeThreshold()
 	if config.Threshold > 0 {
-		threshold.AbsoluteThreshold = config.Threshold
+		changeThreshold.AbsoluteThreshold = config.Threshold
 	}
-	significantChanges := github.DetectSignificantChanges(result, threshold)
+	significantChanges := github.DetectSignificantChanges(result, changeThreshold)
+
+	// Load configuration for threshold evaluation.
+	thresholdConfig, err := loadThresholdConfig(config)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Warning: Failed to load threshold config: %v\n", err)
+		// Continue without threshold enforcement.
+	}
+
+	// Check for override before evaluating thresholds.
+	var overrideStatus *github.OverrideStatus
+	if thresholdConfig != nil {
+		overrideStatus, err = checkOverride(ctx, config, prNumber)
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "Warning: Failed to check override: %v\n", err)
+		}
+	}
+
+	// Evaluate thresholds.
+	var thresholdEval *threshold.Evaluation
+	if thresholdConfig != nil && (overrideStatus == nil || !overrideStatus.Approved) {
+		baseline, err := loadBaseline(thresholdConfig)
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "Warning: Failed to load baseline: %v\n", err)
+		}
+
+		addresses := threshold.GetResourceAddresses(result)
+		environment := getEnv("INPUT_ENVIRONMENT", "")
+
+		evaluator := threshold.NewEvaluator()
+		thresholdEval, err = evaluator.EvaluateThresholds(
+			result,
+			thresholdConfig,
+			baseline,
+			environment,
+			addresses,
+		)
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "Warning: Failed to evaluate thresholds: %v\n", err)
+		}
+	}
 
 	// Generate GitHub markdown output.
 	formatter := output.NewGitHubFormatter()
 	formatter.SetSignificantChanges(significantChanges)
+
+	// Add threshold status to formatter if available.
+	if thresholdEval != nil {
+		// Convert github.OverrideStatus to output.OverrideStatus to avoid import cycle.
+		var outputOverride *output.OverrideStatus
+		if overrideStatus != nil {
+			outputOverride = &output.OverrideStatus{
+				Approved: overrideStatus.Approved,
+				Method:   overrideStatus.Method,
+				Approver: overrideStatus.Approver,
+				Reason:   overrideStatus.Reason,
+			}
+		}
+		formatter.SetThresholdEvaluation(thresholdEval, outputOverride)
+	}
 
 	var markdownBuf strings.Builder
 	if err := formatter.Format(&markdownBuf, result); err != nil {
@@ -164,13 +221,17 @@ func main() {
 
 	// Set outputs.
 	setOutput("total-cost", fmt.Sprintf("%.2f", result.TotalCost))
-	exitCode := "0"
-	if config.Threshold > 0 && result.TotalCost > config.Threshold {
-		exitCode = "1"
-	}
+	exitCode := determineExitCode(thresholdEval, overrideStatus)
 	setOutput("exit-code", exitCode)
 
-	os.Exit(0)
+	// Exit with appropriate code.
+	exitCodeInt := 0
+	if exitCode == "1" {
+		exitCodeInt = 1
+	} else if exitCode == "2" {
+		exitCodeInt = 2
+	}
+	os.Exit(exitCodeInt)
 }
 
 // ActionConfig holds the action configuration.
@@ -182,6 +243,8 @@ type ActionConfig struct {
 	PricingCacheURL  string
 	CommentID        string
 	Repository       string
+	ConfigFile       string
+	Environment      string
 }
 
 // parseActionConfig parses action inputs from environment variables.
@@ -219,8 +282,110 @@ func parseActionConfig() (*ActionConfig, error) {
 
 	config.PricingCacheURL = getEnv("INPUT_PRICING_CACHE_URL", "")
 	config.CommentID = getEnv("INPUT_COMMENT_ID", "")
+	config.ConfigFile = getEnv("INPUT_CONFIG_FILE", "")
+	config.Environment = getEnv("INPUT_ENVIRONMENT", "")
 
 	return config, nil
+}
+
+// loadThresholdConfig loads threshold configuration from file or environment.
+func loadThresholdConfig(actionConfig *ActionConfig) (*config.ThresholdConfig, error) {
+	// Try to load from config file.
+	cfg, err := config.LoadConfig(actionConfig.ConfigFile)
+	if err != nil {
+		// If file not found, create empty config.
+		if os.IsNotExist(err) {
+			cfg = &config.Config{
+				Thresholds: config.ThresholdConfig{
+					Environments: make(map[string]config.ThresholdRule),
+					Paths:        make(map[string]config.ThresholdRule),
+				},
+			}
+		} else {
+			return nil, fmt.Errorf("failed to load config: %w", err)
+		}
+	}
+
+	// Apply legacy threshold input as override.
+	if actionConfig.Threshold > 0 {
+		cfg.Thresholds.Default.MonthlyIncrease = actionConfig.Threshold
+		if cfg.Thresholds.Default.Action == "" {
+			cfg.Thresholds.Default.Action = "fail"
+		}
+	}
+
+	// If no thresholds configured, return nil.
+	if cfg.Thresholds.Default.MonthlyIncrease == 0 &&
+		cfg.Thresholds.Default.PercentageIncrease == 0 &&
+		len(cfg.Thresholds.Environments) == 0 &&
+		len(cfg.Thresholds.Paths) == 0 {
+		return nil, nil
+	}
+
+	return &cfg.Thresholds, nil
+}
+
+// loadBaseline loads baseline cost if configured.
+func loadBaseline(thresholdConfig *config.ThresholdConfig) (*threshold.Baseline, error) {
+	if thresholdConfig.Default.BaselineFile == "" {
+		return nil, nil
+	}
+
+	baseline, err := threshold.LoadBaseline(thresholdConfig.Default.BaselineFile)
+	if err != nil {
+		return nil, fmt.Errorf("failed to load baseline: %w", err)
+	}
+
+	return baseline, nil
+}
+
+// checkOverride checks if threshold override is approved.
+func checkOverride(ctx context.Context, actionConfig *ActionConfig, prNumber int) (*github.OverrideStatus, error) {
+	// Parse repository.
+	owner, repo, err := github.ParseRepository(actionConfig.Repository)
+	if err != nil {
+		return nil, fmt.Errorf("failed to parse repository: %w", err)
+	}
+
+	// Create GitHub client.
+	client, err := github.NewClient(ctx, github.Config{
+		Token: actionConfig.GitHubToken,
+		Owner: owner,
+		Repo:  repo,
+	})
+	if err != nil {
+		return nil, fmt.Errorf("failed to create GitHub client: %w", err)
+	}
+
+	// Check override.
+	overrideService := github.NewOverrideService(client)
+	status, err := overrideService.CheckOverride(ctx, prNumber)
+	if err != nil {
+		return nil, fmt.Errorf("failed to check override: %w", err)
+	}
+
+	return status, nil
+}
+
+// determineExitCode determines the exit code based on threshold evaluation and override status.
+func determineExitCode(eval *threshold.Evaluation, override *github.OverrideStatus) string {
+	// If override is approved, always pass.
+	if override != nil && override.Approved {
+		return "0"
+	}
+
+	// If no threshold evaluation, pass.
+	if eval == nil {
+		return "0"
+	}
+
+	// If threshold exceeded and action is fail, return 1.
+	if eval.Exceeded && eval.Action == "fail" {
+		return "1"
+	}
+
+	// Otherwise pass (warn or within threshold).
+	return "0"
 }
 
 // getPRNumber extracts the PR number from GitHub event.
