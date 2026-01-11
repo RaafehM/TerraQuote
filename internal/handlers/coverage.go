@@ -1,5 +1,4 @@
-// Package handlers provides resource handlers for cost estimation.
-// This file contains coverage tracking functionality.
+// Package handlers provides resource handler coverage tracking functionality.
 package handlers
 
 import (
@@ -7,94 +6,55 @@ import (
 	"strings"
 )
 
-// CoverageTracker tracks supported vs unsupported resources during cost estimation.
+// CoverageTracker tracks resource handler coverage statistics.
+// It counts supported and unsupported resources to generate coverage reports.
 type CoverageTracker struct {
-	// supported tracks resource types that have handlers.
+	// totalResources is the total number of resources tracked.
+	totalResources int
+
+	// supported maps resource types to their count (how many times each supported type was seen).
 	supported map[string]int
 
-	// unsupported tracks resource types that don't have handlers.
+	// unsupported maps resource types to their count (how many times each unsupported type was seen).
 	unsupported map[string]int
-
-	// totalResources is the total number of resources analyzed.
-	totalResources int
 }
 
 // NewCoverageTracker creates a new coverage tracker.
 func NewCoverageTracker() *CoverageTracker {
 	return &CoverageTracker{
-		supported:      make(map[string]int),
-		unsupported:    make(map[string]int),
-		totalResources: 0,
+		supported:   make(map[string]int),
+		unsupported: make(map[string]int),
 	}
 }
 
-// TrackResource records a resource type and whether it's supported.
-// resourceType is the Terraform resource type (e.g., "aws_instance").
-// isSupported indicates whether a handler exists for this resource type.
-func (ct *CoverageTracker) TrackResource(resourceType string, isSupported bool) {
+// TrackResource tracks a resource type and whether it's supported.
+// This is called for each resource in a Terraform plan to build coverage statistics.
+func (ct *CoverageTracker) TrackResource(resourceType string, supported bool) {
 	ct.totalResources++
 
-	if isSupported {
+	if supported {
 		ct.supported[resourceType]++
 	} else {
 		ct.unsupported[resourceType]++
 	}
 }
 
-// CalculateCoverage computes the coverage percentage.
-// Returns a value between 0.0 and 100.0.
+// CalculateCoverage calculates the coverage percentage.
+// Returns the percentage of supported resources (0-100).
 func (ct *CoverageTracker) CalculateCoverage() float64 {
 	if ct.totalResources == 0 {
 		return 0.0
 	}
 
-	supportedCount := ct.getSupportedCount()
+	supportedCount := 0
+	for _, count := range ct.supported {
+		supportedCount += count
+	}
+
 	return (float64(supportedCount) / float64(ct.totalResources)) * 100.0
 }
 
-// getSupportedCount returns the total number of supported resources.
-func (ct *CoverageTracker) getSupportedCount() int {
-	count := 0
-	for _, v := range ct.supported {
-		count += v
-	}
-	return count
-}
-
-// getUnsupportedCount returns the total number of unsupported resources.
-func (ct *CoverageTracker) getUnsupportedCount() int {
-	count := 0
-	for _, v := range ct.unsupported {
-		count += v
-	}
-	return count
-}
-
-// CoverageReport represents a coverage report with detailed statistics.
-type CoverageReport struct {
-	// TotalResources is the total number of resources analyzed.
-	TotalResources int
-
-	// SupportedCount is the number of resources with handlers.
-	SupportedCount int
-
-	// UnsupportedCount is the number of resources without handlers.
-	UnsupportedCount int
-
-	// CoveragePercentage is the percentage of resources that are supported (0-100).
-	CoveragePercentage float64
-
-	// SupportedTypes is a list of supported resource types.
-	SupportedTypes []string
-
-	// UnsupportedTypes is a list of unsupported resource types.
-	UnsupportedTypes []string
-
-	// ProviderBreakdown contains coverage statistics by provider.
-	ProviderBreakdown map[string]ProviderCoverage
-}
-
-// ProviderCoverage contains coverage statistics for a specific provider.
+// ProviderCoverage represents coverage statistics for a specific provider.
 type ProviderCoverage struct {
 	// Total is the total number of resources for this provider.
 	Total int
@@ -104,136 +64,142 @@ type ProviderCoverage struct {
 
 	// Unsupported is the number of unsupported resources for this provider.
 	Unsupported int
-
-	// CoveragePercentage is the coverage percentage for this provider (0-100).
-	CoveragePercentage float64
 }
 
-// GenerateReport creates a coverage report with detailed statistics.
+// CoverageReport contains the complete coverage analysis results.
+type CoverageReport struct {
+	// TotalResources is the total number of resources analyzed.
+	TotalResources int `json:"total_resources"`
+
+	// SupportedCount is the number of supported resources.
+	SupportedCount int `json:"supported_count"`
+
+	// UnsupportedCount is the number of unsupported resources.
+	UnsupportedCount int `json:"unsupported_count"`
+
+	// CoveragePercentage is the percentage of supported resources (0-100).
+	CoveragePercentage float64 `json:"coverage_percentage"`
+
+	// SupportedTypes is a map of supported resource types to their counts.
+	SupportedTypes map[string]int `json:"supported_types"`
+
+	// UnsupportedTypes is a map of unsupported resource types to their counts.
+	UnsupportedTypes map[string]int `json:"unsupported_types"`
+
+	// ProviderBreakdown contains coverage statistics grouped by provider.
+	ProviderBreakdown map[string]ProviderCoverage `json:"provider_breakdown"`
+}
+
+// GenerateReport generates a coverage report from the tracked resources.
 func (ct *CoverageTracker) GenerateReport() *CoverageReport {
-	supportedCount := ct.getSupportedCount()
-	unsupportedCount := ct.getUnsupportedCount()
+	supportedCount := 0
+	for _, count := range ct.supported {
+		supportedCount += count
+	}
+
+	unsupportedCount := 0
+	for _, count := range ct.unsupported {
+		unsupportedCount += count
+	}
+
 	coveragePercentage := ct.CalculateCoverage()
 
-	// Build lists of supported and unsupported types.
-	supportedTypes := make([]string, 0, len(ct.supported))
-	for resourceType := range ct.supported {
-		supportedTypes = append(supportedTypes, resourceType)
+	// Build provider breakdown.
+	providerBreakdown := make(map[string]ProviderCoverage)
+
+	// Process supported resources by provider.
+	for resourceType, count := range ct.supported {
+		provider := extractProvider(resourceType)
+		pc := providerBreakdown[provider]
+		pc.Total += count
+		pc.Supported += count
+		providerBreakdown[provider] = pc
 	}
 
-	unsupportedTypes := make([]string, 0, len(ct.unsupported))
-	for resourceType := range ct.unsupported {
-		unsupportedTypes = append(unsupportedTypes, resourceType)
+	// Process unsupported resources by provider.
+	for resourceType, count := range ct.unsupported {
+		provider := extractProvider(resourceType)
+		pc := providerBreakdown[provider]
+		pc.Total += count
+		pc.Unsupported += count
+		providerBreakdown[provider] = pc
 	}
 
-	// Calculate provider breakdown.
-	providerBreakdown := ct.calculateProviderBreakdown()
+	// Create copies of the maps for the report.
+	supportedTypes := make(map[string]int)
+	for k, v := range ct.supported {
+		supportedTypes[k] = v
+	}
+
+	unsupportedTypes := make(map[string]int)
+	for k, v := range ct.unsupported {
+		unsupportedTypes[k] = v
+	}
 
 	return &CoverageReport{
 		TotalResources:     ct.totalResources,
 		SupportedCount:     supportedCount,
-		UnsupportedCount:    unsupportedCount,
+		UnsupportedCount:   unsupportedCount,
 		CoveragePercentage: coveragePercentage,
 		SupportedTypes:     supportedTypes,
 		UnsupportedTypes:   unsupportedTypes,
-		ProviderBreakdown:  providerBreakdown,
+		ProviderBreakdown:   providerBreakdown,
 	}
-}
-
-// calculateProviderBreakdown calculates coverage statistics by provider.
-func (ct *CoverageTracker) calculateProviderBreakdown() map[string]ProviderCoverage {
-	providerStats := make(map[string]map[string]int) // provider -> {supported, unsupported}
-
-	// Aggregate by provider.
-	for resourceType, count := range ct.supported {
-		provider := extractProvider(resourceType)
-		if providerStats[provider] == nil {
-			providerStats[provider] = make(map[string]int)
-		}
-		providerStats[provider]["supported"] += count
-		providerStats[provider]["total"] += count
-	}
-
-	for resourceType, count := range ct.unsupported {
-		provider := extractProvider(resourceType)
-		if providerStats[provider] == nil {
-			providerStats[provider] = make(map[string]int)
-		}
-		providerStats[provider]["unsupported"] += count
-		providerStats[provider]["total"] += count
-	}
-
-	// Build provider coverage map.
-	providerBreakdown := make(map[string]ProviderCoverage)
-	for provider, stats := range providerStats {
-		total := stats["total"]
-		supported := stats["supported"]
-		unsupported := stats["unsupported"]
-
-		var coveragePercentage float64
-		if total > 0 {
-			coveragePercentage = (float64(supported) / float64(total)) * 100.0
-		}
-
-		providerBreakdown[provider] = ProviderCoverage{
-			Total:              total,
-			Supported:          supported,
-			Unsupported:        unsupported,
-			CoveragePercentage: coveragePercentage,
-		}
-	}
-
-	return providerBreakdown
 }
 
 // extractProvider extracts the provider name from a resource type.
 // For example, "aws_instance" -> "aws", "azurerm_virtual_machine" -> "azurerm".
 func extractProvider(resourceType string) string {
 	parts := strings.SplitN(resourceType, "_", 2)
-	if len(parts) > 0 {
-		return parts[0]
+	if len(parts) < 2 {
+		return resourceType
 	}
-	return "unknown"
+	return parts[0]
 }
 
 // FormatReport formats a coverage report as a human-readable string.
 func FormatReport(report *CoverageReport) string {
-	var b strings.Builder
+	if report == nil {
+		return "No coverage data available."
+	}
 
-	b.WriteString("Resource Coverage Report\n")
-	b.WriteString("========================\n\n")
+	var sb strings.Builder
 
-	b.WriteString(fmt.Sprintf("Total Resources: %d\n", report.TotalResources))
-	b.WriteString(fmt.Sprintf("Supported: %d\n", report.SupportedCount))
-	b.WriteString(fmt.Sprintf("Unsupported: %d\n", report.UnsupportedCount))
-	b.WriteString(fmt.Sprintf("Coverage: %.1f%%\n\n", report.CoveragePercentage))
+	sb.WriteString("Resource Coverage Report\n")
+	sb.WriteString("========================\n\n")
+
+	sb.WriteString(fmt.Sprintf("Total Resources: %d\n", report.TotalResources))
+	sb.WriteString(fmt.Sprintf("Supported: %d\n", report.SupportedCount))
+	sb.WriteString(fmt.Sprintf("Unsupported: %d\n", report.UnsupportedCount))
+	sb.WriteString(fmt.Sprintf("Coverage: %.2f%%\n\n", report.CoveragePercentage))
 
 	if len(report.SupportedTypes) > 0 {
-		b.WriteString("Supported Resource Types:\n")
-		for _, resourceType := range report.SupportedTypes {
-			b.WriteString(fmt.Sprintf("  - %s\n", resourceType))
+		sb.WriteString("Supported Resource Types:\n")
+		for resourceType, count := range report.SupportedTypes {
+			sb.WriteString(fmt.Sprintf("  ✓ %s (%d)\n", resourceType, count))
 		}
-		b.WriteString("\n")
+		sb.WriteString("\n")
 	}
 
 	if len(report.UnsupportedTypes) > 0 {
-		b.WriteString("Unsupported Resource Types:\n")
-		for _, resourceType := range report.UnsupportedTypes {
-			b.WriteString(fmt.Sprintf("  - %s\n", resourceType))
+		sb.WriteString("Unsupported Resource Types:\n")
+		for resourceType, count := range report.UnsupportedTypes {
+			sb.WriteString(fmt.Sprintf("  ✗ %s (%d)\n", resourceType, count))
 		}
-		b.WriteString("\n")
+		sb.WriteString("\n")
 	}
 
 	if len(report.ProviderBreakdown) > 0 {
-		b.WriteString("Coverage by Provider:\n")
+		sb.WriteString("Coverage by Provider:\n")
 		for provider, coverage := range report.ProviderBreakdown {
-			b.WriteString(fmt.Sprintf("  %s: %.1f%% (%d/%d supported)\n",
-				strings.ToUpper(provider),
-				coverage.CoveragePercentage,
-				coverage.Supported,
-				coverage.Total))
+			providerCoverage := 0.0
+			if coverage.Total > 0 {
+				providerCoverage = (float64(coverage.Supported) / float64(coverage.Total)) * 100.0
+			}
+			sb.WriteString(fmt.Sprintf("  %s: %d/%d supported (%.2f%%)\n",
+				provider, coverage.Supported, coverage.Total, providerCoverage))
 		}
 	}
 
-	return b.String()
+	return sb.String()
 }
