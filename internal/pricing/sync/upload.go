@@ -23,13 +23,13 @@ type CacheUploader struct {
 	db *cache.DB
 
 	// backend is the storage backend where the cache will be uploaded.
-	backend storage.StorageBackend
+	backend storage.Backend
 }
 
 // NewCacheUploader creates a new cache uploader with the given database and storage backend.
 // The uploader uses the database to locate the cache file and retrieve version information.
 // for metadata in the uploaded artifact.
-func NewCacheUploader(db *cache.DB, backend storage.StorageBackend) *CacheUploader {
+func NewCacheUploader(db *cache.DB, backend storage.Backend) *CacheUploader {
 	return &CacheUploader{
 		db:      db,
 		backend: backend,

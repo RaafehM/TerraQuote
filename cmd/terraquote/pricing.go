@@ -438,7 +438,7 @@ func runUpload(cmd *cobra.Command, args []string) error {
 // The config parameter is interpreted differently based on storage type:
 //   - For "local": config is the base path (defaults to "./artifacts" if empty)
 //   - For "s3" and "github": config would be JSON configuration (not yet implemented)
-func createStorageBackend(storageType, config string) (storage.StorageBackend, error) {
+func createStorageBackend(storageType, config string) (storage.Backend, error) {
 	switch storageType {
 	case "local":
 		basePath := config

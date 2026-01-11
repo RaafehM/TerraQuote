@@ -29,12 +29,12 @@ type Metadata struct {
 	Extra map[string]string
 }
 
-// StorageBackend is the interface for artifact storage backends.
+// Backend is the interface for artifact storage backends.
 // This provides a pluggable storage system that supports multiple backends.
 // (local filesystem, S3, GitHub Releases) with a common interface.
 // Implementations handle backend-specific details like authentication, compression,.
 // and metadata storage.
-type StorageBackend interface {
+type Backend interface {
 	// Upload uploads an artifact to the storage backend.
 	// The artifact is read from the provided reader and stored with the given name.
 	// Metadata is stored alongside the artifact for retrieval and verification.
@@ -96,7 +96,7 @@ type Config struct {
 //
 // The configuration must include the appropriate config struct (S3Config, GitHubConfig, or LocalConfig).
 // matching the Type. Returns an error if the configuration is invalid or incomplete.
-func NewStorageBackend(cfg Config) (StorageBackend, error) {
+func NewStorageBackend(cfg Config) (Backend, error) {
 	switch cfg.Type {
 	case "s3":
 		if cfg.S3Config == nil {
