@@ -1,0 +1,35 @@
+{
+  "format_version": "0.1",
+  "terraform_version": "1.5.0",
+  "planned_values": {
+    "root_module": {
+      "resources": [
+        {
+          "address": "azurerm_virtual_machine.example",
+          "type": "azurerm_virtual_machine",
+          "name": "example",
+          "values": {
+            "vm_size": "Standard_B1s",
+            "location": "eastus"
+          }
+        }
+      ]
+    }
+  },
+  "resource_changes": [
+    {
+      "address": "azurerm_virtual_machine.example",
+      "type": "azurerm_virtual_machine",
+      "name": "example",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": ["create"],
+        "before": null,
+        "after": {
+          "vm_size": "Standard_B1s",
+          "location": "eastus"
+        }
+      }
+    }
+  ]
+}

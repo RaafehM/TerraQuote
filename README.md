@@ -22,10 +22,25 @@ terraquote is a CLI tool that parses Terraform plans and estimates cloud infrast
 - On-demand API query fallback
 - CLI commands: `pricing sync`, `pricing status`, `pricing download`, `pricing upload`
 
+✅ **Core Cost Estimation (US-1.1)** - Complete
+- Terraform plan JSON parsing (format versions 0.1 and 0.2)
+- Resource change extraction
+- Pricing lookup engine with cache and API fallback
+- Resource handler framework with registry
+- AWS handlers: EC2, S3, RDS
+- Azure handlers: VM, Storage
+- GCP handlers: Compute Engine, Cloud Storage
+- Cost calculation and aggregation
+- Output formatters: table, JSON, detailed
+- Unknown resource handling (graceful degradation)
+- Comprehensive error handling with structured error types
+- CLI command: `estimate [plan-file]` with `--format`, `--output`, `--verbose` flags
+
 ### In Progress
 
-- Core cost estimation (Epic 1)
 - CI/CD integration (Epic 2)
+- Resource type coverage expansion (US-1.3)
+- Usage-based cost modeling (US-1.4)
 
 ## Quick Start
 
@@ -50,6 +65,16 @@ terraquote pricing download --storage-type local
 
 # Upload pricing cache to artifact storage
 terraquote pricing upload --storage-type local
+
+# Estimate costs from a Terraform plan
+terraform plan -out=plan.out
+terraform show -json plan.out > plan.json
+terraquote estimate plan.json
+
+# Estimate with different output formats
+terraquote estimate plan.json --format json
+terraquote estimate plan.json --format detailed
+terraquote estimate plan.json --output costs.txt
 ```
 
 ## Project Structure
@@ -63,10 +88,18 @@ terraquote/
 │   │   ├── azure/           # Azure Retail Prices API integration
 │   │   ├── gcp/             # GCP Cloud Billing API integration
 │   │   ├── cache/           # SQLite cache implementation
+│   │   ├── lookup/          # Pricing lookup engine
 │   │   ├── sync/            # Sync orchestration
 │   │   ├── storage/         # Artifact storage backends
 │   │   └── ondemand/        # On-demand API queries
-│   └── parser/              # Terraform plan parsing (planned)
+│   ├── parser/              # Terraform plan parsing
+│   ├── handlers/            # Resource cost estimation handlers
+│   │   ├── aws/             # AWS resource handlers (EC2, S3, RDS)
+│   │   ├── azure/           # Azure resource handlers (VM, Storage)
+│   │   ├── gcp/             # GCP resource handlers (Compute, Storage)
+│   │   └── unknown.go       # Unknown resource handler
+│   ├── estimate/            # Cost calculation and aggregation
+│   └── output/              # Output formatters (table, JSON, detailed)
 ├── pkg/                      # Public API (planned)
 ├── test/                     # Test fixtures and integration tests
 └── docs/                     # Documentation
