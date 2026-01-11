@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"os"
 	"strings"
@@ -10,10 +11,14 @@ import (
 	"github.com/raafeh/terraquote/internal/pricing"
 	"github.com/raafeh/terraquote/internal/pricing/aws"
 	"github.com/raafeh/terraquote/internal/pricing/azure"
+	"github.com/raafeh/terraquote/internal/pricing/bundled"
 	"github.com/raafeh/terraquote/internal/pricing/cache"
+	"github.com/raafeh/terraquote/internal/pricing/custom"
 	"github.com/raafeh/terraquote/internal/pricing/gcp"
+	"github.com/raafeh/terraquote/internal/pricing/offline"
 	"github.com/raafeh/terraquote/internal/pricing/storage"
 	"github.com/raafeh/terraquote/internal/pricing/sync"
+	"gopkg.in/yaml.v3"
 	"github.com/spf13/cobra"
 )
 
@@ -51,17 +56,71 @@ var (
 		Long:  "Upload the local pricing cache to configured artifact storage.",
 		RunE:  runUpload,
 	}
+
+	exportCmd = &cobra.Command{
+		Use:   "export",
+		Short: "Export pricing cache to file",
+		Long:  "Export the local pricing cache to a file for transfer to air-gapped environments.",
+		RunE:  runExport,
+	}
+
+	importCmd = &cobra.Command{
+		Use:   "import",
+		Short: "Import pricing data from file",
+		Long:  "Import pricing data from a file (typically from an internet-connected machine).",
+		RunE:  runImport,
+	}
+
+	infoCmd = &cobra.Command{
+		Use:   "info",
+		Short: "Show bundled pricing data information",
+		Long:  "Display information about bundled pricing data embedded in the binary.",
+		RunE:  runInfo,
+	}
+
+	importCurCmd = &cobra.Command{
+		Use:   "import-cur",
+		Short: "Import pricing from AWS Cost and Usage Report (CUR)",
+		Long:  "Import pricing data from an AWS Cost and Usage Report CSV file and generate a custom pricing file.",
+		RunE:  runImportCUR,
+	}
+
+	importAzureCmd = &cobra.Command{
+		Use:   "import-azure",
+		Short: "Import pricing from Azure billing export",
+		Long:  "Import pricing data from an Azure billing export file (CSV or JSON) and generate a custom pricing file.",
+		RunE:  runImportAzure,
+	}
+
+	importGCPCmd = &cobra.Command{
+		Use:   "import-gcp",
+		Short: "Import pricing from GCP billing export",
+		Long:  "Import pricing data from a GCP billing export file (CSV or BigQuery) and generate a custom pricing file.",
+		RunE:  runImportGCP,
+	}
 )
 
 var (
-	providersFlag     string
-	regionFlag        string
-	verboseFlag       bool
-	incrementalFlag   bool
-	forceFullFlag     bool
-	storageTypeFlag   string
-	storageConfigFlag string
-	versionFlag       string
+	providersFlag       string
+	regionFlag          string
+	verboseFlag         bool
+	incrementalFlag     bool
+	forceFullFlag       bool
+	storageTypeFlag     string
+	storageConfigFlag   string
+	versionFlag         string
+	exportFileFlag      string
+	exportCompressFlag  bool
+	importFileFlag      string
+	importForceFlag     bool
+	offlineFlag         bool
+	freshnessToleranceFlag int
+	importCurFileFlag  string
+	importCurOutputFlag string
+	importAzureFileFlag string
+	importAzureOutputFlag string
+	importGCPFileFlag  string
+	importGCPOutputFlag string
 )
 
 func init() {
@@ -71,6 +130,12 @@ func init() {
 	pricingCmd.AddCommand(statusCmd)
 	pricingCmd.AddCommand(downloadCmd)
 	pricingCmd.AddCommand(uploadCmd)
+	pricingCmd.AddCommand(exportCmd)
+	pricingCmd.AddCommand(importCmd)
+	pricingCmd.AddCommand(infoCmd)
+	pricingCmd.AddCommand(importCurCmd)
+	pricingCmd.AddCommand(importAzureCmd)
+	pricingCmd.AddCommand(importGCPCmd)
 
 	// Sync command flags.
 	syncCmd.Flags().StringVar(&providersFlag, "providers", "", "Comma-separated list of providers to sync (aws,azure,gcp). If empty, syncs all configured providers.")
@@ -90,6 +155,30 @@ func init() {
 	uploadCmd.Flags().StringVar(&storageConfigFlag, "storage-config", "", "Storage backend configuration (JSON or path)")
 	uploadCmd.Flags().StringVar(&versionFlag, "version", "", "Version identifier for upload (optional, uses timestamp if not specified)")
 	uploadCmd.Flags().StringVar(&providersFlag, "provider", "", "Provider to upload (optional, uploads all if not specified)")
+
+	// Export command flags.
+	exportCmd.Flags().StringVar(&exportFileFlag, "file", "", "Output file path (required)")
+	exportCmd.Flags().BoolVar(&exportCompressFlag, "compress", false, "Compress the exported file using gzip")
+	exportCmd.Flags().StringVar(&versionFlag, "version", "", "Version identifier (optional, uses current date if not specified)")
+
+	// Import command flags.
+	importCmd.Flags().StringVar(&importFileFlag, "file", "", "Input file path (required)")
+	importCmd.Flags().BoolVar(&importForceFlag, "force", false, "Overwrite existing cache without backup")
+
+	// Status command flags.
+	statusCmd.Flags().IntVar(&freshnessToleranceFlag, "freshness-tolerance-days", 30, "Freshness tolerance threshold in days")
+
+	// Import CUR command flags.
+	importCurCmd.Flags().StringVar(&importCurFileFlag, "file", "", "Path to AWS CUR CSV file (required)")
+	importCurCmd.Flags().StringVar(&importCurOutputFlag, "output", "custom-pricing.yaml", "Output file path for custom pricing file (default: custom-pricing.yaml)")
+
+	// Import Azure command flags.
+	importAzureCmd.Flags().StringVar(&importAzureFileFlag, "file", "", "Path to Azure billing export file (CSV or JSON) (required)")
+	importAzureCmd.Flags().StringVar(&importAzureOutputFlag, "output", "custom-pricing.yaml", "Output file path for custom pricing file (default: custom-pricing.yaml)")
+
+	// Import GCP command flags.
+	importGCPCmd.Flags().StringVar(&importGCPFileFlag, "file", "", "Path to GCP billing export file (CSV) (required)")
+	importGCPCmd.Flags().StringVar(&importGCPOutputFlag, "output", "custom-pricing.yaml", "Output file path for custom pricing file (default: custom-pricing.yaml)")
 }
 
 // runSync executes the pricing sync command.
@@ -270,16 +359,30 @@ func runSync(cmd *cobra.Command, args []string) error {
 //   - Last sync time for each provider
 //   - Version information
 //   - Total number of pricing entries per provider
+//   - Freshness information with warnings for stale data
 //
 // This is useful for checking cache freshness and understanding what pricing data.
 // is available locally before running cost estimation.
 func runStatus(cmd *cobra.Command, args []string) error {
 	// Initialize database connection to read cache status.
-	db, err := cache.NewDB(cache.Config{})
+	db, err := cache.NewDBWithBundledFallback(cache.Config{})
 	if err != nil {
 		return fmt.Errorf("failed to initialize database: %w", err)
 	}
 	defer db.Close()
+
+	// Get tolerance days (default 30).
+	toleranceDays := freshnessToleranceFlag
+	if toleranceDays <= 0 {
+		toleranceDays = 30
+	}
+
+	// Calculate freshness for all providers.
+	calculator := offline.NewFreshnessCalculator(db, toleranceDays)
+	freshnessInfos, err := calculator.CalculateFreshnessAll(toleranceDays)
+	if err != nil {
+		// Continue even if freshness calculation fails.
+	}
 
 	// Get statistics for each provider to display comprehensive cache status.
 	providers := []pricing.Provider{pricing.ProviderAWS, pricing.ProviderAzure, pricing.ProviderGCP}
@@ -307,7 +410,33 @@ func runStatus(cmd *cobra.Command, args []string) error {
 			fmt.Printf("  Last Sync: Never\n")
 		}
 		fmt.Printf("  Total Entries: %d\n", count)
+
+		// Show freshness information.
+		if info, ok := freshnessInfos[provider]; ok {
+			statusIcon := "✅"
+			switch info.Status {
+			case offline.FreshnessStale:
+				statusIcon = "⚠️"
+			case offline.FreshnessVeryStale:
+				statusIcon = "❌"
+			}
+			fmt.Printf("  Freshness: %s %d days old (%s)\n", statusIcon, info.Age, info.Status)
+		}
 	}
+
+	// Show warnings for stale data.
+	if len(freshnessInfos) > 0 {
+		warningGen := offline.NewWarningGenerator(toleranceDays)
+		warnings := warningGen.GenerateWarnings(freshnessInfos)
+		if len(warnings) > 0 {
+			fmt.Println("\nWarnings:")
+			for _, warning := range warnings {
+				fmt.Printf("  %s\n", warning)
+			}
+		}
+	}
+
+	fmt.Printf("\nFreshness Tolerance: %d days\n", toleranceDays)
 
 	return nil
 }
@@ -432,12 +561,13 @@ func runUpload(cmd *cobra.Command, args []string) error {
 // This is a helper function that instantiates the appropriate storage backend.
 // implementation based on the storage type. Currently supports:
 //   - "local": Local filesystem storage
-//   - "s3": AWS S3 storage (requires configuration, not yet fully implemented)
-//   - "github": GitHub Releases storage (requires configuration, not yet fully implemented)
+//   - "s3": AWS S3 storage (requires JSON configuration or environment variables)
+//   - "github": GitHub Releases storage (requires JSON configuration or environment variables)
 //
 // The config parameter is interpreted differently based on storage type:
 //   - For "local": config is the base path (defaults to "./artifacts" if empty)
-//   - For "s3" and "github": config would be JSON configuration (not yet implemented)
+//   - For "s3" and "github": config is a JSON string or path to JSON file
+//   - Environment variables can also be used (see parseS3Config and parseGitHubConfig)
 func createStorageBackend(storageType, config string) (storage.Backend, error) {
 	switch storageType {
 	case "local":
@@ -447,14 +577,421 @@ func createStorageBackend(storageType, config string) (storage.Backend, error) {
 		}
 		return storage.NewLocalBackend(storage.LocalConfig{BasePath: basePath})
 	case "s3":
-		// S3 config would need to be parsed from JSON or env vars.
-		// For now, return error indicating it needs configuration.
-		return nil, fmt.Errorf("S3 storage requires configuration (not yet implemented)")
+		s3Config, err := parseS3Config(config)
+		if err != nil {
+			return nil, fmt.Errorf("failed to parse S3 config: %w", err)
+		}
+		return storage.NewS3Backend(s3Config)
 	case "github":
-		// GitHub config would need to be parsed from JSON or env vars.
-		// For now, return error indicating it needs configuration.
-		return nil, fmt.Errorf("GitHub storage requires configuration (not yet implemented)")
+		githubConfig, err := parseGitHubConfig(config)
+		if err != nil {
+			return nil, fmt.Errorf("failed to parse GitHub config: %w", err)
+		}
+		return storage.NewGitHubBackend(githubConfig)
 	default:
 		return nil, fmt.Errorf("unknown storage type: %s", storageType)
 	}
+}
+
+// parseS3Config parses S3 configuration from JSON string, JSON file path, or environment variables.
+// The config parameter can be:
+//   - A JSON string with S3Config fields
+//   - A path to a JSON file containing S3Config
+//   - Empty string (will use environment variables)
+//
+// Environment variables (used as fallback):
+//   - AWS_S3_BUCKET: S3 bucket name (required)
+//   - AWS_REGION: AWS region (defaults to "us-east-1")
+//   - AWS_S3_PREFIX: Key prefix (optional)
+//   - AWS_PROFILE: AWS profile name (optional)
+//   - AWS_ACCESS_KEY_ID: AWS access key ID (optional)
+//   - AWS_SECRET_ACCESS_KEY: AWS secret access key (optional, required if AccessKeyID is set)
+func parseS3Config(config string) (storage.S3Config, error) {
+	var s3Config storage.S3Config
+
+	// If config is provided, try to parse it as JSON (string or file path).
+	if config != "" {
+		var jsonData []byte
+
+		// Check if config is a file path.
+		if _, statErr := os.Stat(config); statErr == nil {
+			// It's a file path.
+			var err error
+			jsonData, err = os.ReadFile(config)
+			if err != nil {
+				return s3Config, fmt.Errorf("failed to read config file: %w", err)
+			}
+		} else {
+			// Assume it's a JSON string.
+			jsonData = []byte(config)
+		}
+
+		// Parse JSON.
+		if err := json.Unmarshal(jsonData, &s3Config); err != nil {
+			return s3Config, fmt.Errorf("failed to parse JSON config: %w", err)
+		}
+	}
+
+	// Fill in missing values from environment variables.
+	if s3Config.Bucket == "" {
+		s3Config.Bucket = os.Getenv("AWS_S3_BUCKET")
+	}
+	if s3Config.Region == "" {
+		s3Config.Region = os.Getenv("AWS_REGION")
+		if s3Config.Region == "" {
+			s3Config.Region = "us-east-1" // Default
+		}
+	}
+	if s3Config.Prefix == "" {
+		s3Config.Prefix = os.Getenv("AWS_S3_PREFIX")
+	}
+	if s3Config.Profile == "" {
+		s3Config.Profile = os.Getenv("AWS_PROFILE")
+	}
+	if s3Config.AccessKeyID == "" {
+		s3Config.AccessKeyID = os.Getenv("AWS_ACCESS_KEY_ID")
+	}
+	if s3Config.SecretAccessKey == "" {
+		s3Config.SecretAccessKey = os.Getenv("AWS_SECRET_ACCESS_KEY")
+	}
+
+	// Validate required fields.
+	if s3Config.Bucket == "" {
+		return s3Config, fmt.Errorf("S3 bucket name is required (set in config JSON or AWS_S3_BUCKET environment variable)")
+	}
+
+	return s3Config, nil
+}
+
+// parseGitHubConfig parses GitHub configuration from JSON string, JSON file path, or environment variables.
+// The config parameter can be:
+//   - A JSON string with GitHubConfig fields
+//   - A path to a JSON file containing GitHubConfig
+//   - Empty string (will use environment variables)
+//
+// Environment variables (used as fallback):
+//   - GITHUB_OWNER: GitHub repository owner (required)
+//   - GITHUB_REPO: GitHub repository name (required)
+//   - GITHUB_TOKEN: GitHub personal access token (optional, but required for private repos)
+func parseGitHubConfig(config string) (storage.GitHubConfig, error) {
+	var githubConfig storage.GitHubConfig
+
+	// If config is provided, try to parse it as JSON (string or file path).
+	if config != "" {
+		var jsonData []byte
+
+		// Check if config is a file path.
+		if _, statErr := os.Stat(config); statErr == nil {
+			// It's a file path.
+			var err error
+			jsonData, err = os.ReadFile(config)
+			if err != nil {
+				return githubConfig, fmt.Errorf("failed to read config file: %w", err)
+			}
+		} else {
+			// Assume it's a JSON string.
+			jsonData = []byte(config)
+		}
+
+		// Parse JSON.
+		if err := json.Unmarshal(jsonData, &githubConfig); err != nil {
+			return githubConfig, fmt.Errorf("failed to parse JSON config: %w", err)
+		}
+	}
+
+	// Fill in missing values from environment variables.
+	if githubConfig.Owner == "" {
+		githubConfig.Owner = os.Getenv("GITHUB_OWNER")
+	}
+	if githubConfig.Repo == "" {
+		githubConfig.Repo = os.Getenv("GITHUB_REPO")
+	}
+	if githubConfig.Token == "" {
+		githubConfig.Token = os.Getenv("GITHUB_TOKEN")
+	}
+
+	// Validate required fields.
+	if githubConfig.Owner == "" {
+		return githubConfig, fmt.Errorf("GitHub owner is required (set in config JSON or GITHUB_OWNER environment variable)")
+	}
+	if githubConfig.Repo == "" {
+		return githubConfig, fmt.Errorf("GitHub repo is required (set in config JSON or GITHUB_REPO environment variable)")
+	}
+
+	return githubConfig, nil
+}
+
+// runExport executes the pricing export command.
+// This command exports the local pricing cache to a file for transfer to air-gapped environments.
+func runExport(cmd *cobra.Command, args []string) error {
+	ctx := context.Background()
+
+	if exportFileFlag == "" {
+		return fmt.Errorf("--file is required")
+	}
+
+	// Initialize database.
+	db, err := cache.NewDBWithBundledFallback(cache.Config{})
+	if err != nil {
+		return fmt.Errorf("failed to initialize database: %w", err)
+	}
+	defer db.Close()
+
+	// Create exporter and export.
+	exporter := offline.NewExporter(db)
+	if err := exporter.Export(ctx, offline.ExportConfig{
+		OutputPath: exportFileFlag,
+		Compress:   exportCompressFlag,
+		Version:    versionFlag,
+	}); err != nil {
+		return fmt.Errorf("export failed: %w", err)
+	}
+
+	fmt.Printf("Exported pricing data to: %s\n", exportFileFlag)
+	if exportCompressFlag {
+		fmt.Printf("Metadata file: %s.metadata.json\n", exportFileFlag)
+	} else {
+		fmt.Printf("Metadata file: %s.metadata.json\n", exportFileFlag)
+	}
+
+	return nil
+}
+
+// runImport executes the pricing import command.
+// This command imports pricing data from a file (typically from an internet-connected machine).
+func runImport(cmd *cobra.Command, args []string) error {
+	ctx := context.Background()
+
+	if importFileFlag == "" {
+		return fmt.Errorf("--file is required")
+	}
+
+	// Initialize database.
+	db, err := cache.NewDBWithBundledFallback(cache.Config{})
+	if err != nil {
+		return fmt.Errorf("failed to initialize database: %w", err)
+	}
+	defer db.Close()
+
+	// Get cache path for importer.
+	cachePath, err := cache.GetDefaultCachePath()
+	if err != nil {
+		return fmt.Errorf("failed to get cache path: %w", err)
+	}
+
+	// Create importer and import.
+	importer := offline.NewImporter(db)
+	if err := importer.Import(ctx, offline.ImportConfig{
+		FilePath: importFileFlag,
+		Force:    importForceFlag,
+	}); err != nil {
+		return fmt.Errorf("import failed: %w", err)
+	}
+
+	fmt.Printf("Imported pricing data from: %s\n", importFileFlag)
+	fmt.Printf("Cache location: %s\n", cachePath)
+
+	return nil
+}
+
+// runInfo executes the pricing info command.
+// This command displays information about bundled pricing data embedded in the binary.
+func runInfo(cmd *cobra.Command, args []string) error {
+	fmt.Println("Pricing Data Information")
+	fmt.Println("========================")
+
+	// Check for embedded data.
+	if !bundled.HasEmbeddedData() {
+		fmt.Println("\nBundled Data: Not available")
+		fmt.Println("(Binary was built without embedded pricing data)")
+		return nil
+	}
+
+	databaseData, metadataData := bundled.GetEmbeddedData()
+
+	// Parse metadata.
+	var metadata bundled.Metadata
+	if err := json.Unmarshal(metadataData, &metadata); err != nil {
+		return fmt.Errorf("failed to parse bundled metadata: %w", err)
+	}
+
+	fmt.Println("\nBundled Data:")
+	fmt.Printf("  Version: %s\n", metadata.Version)
+	fmt.Printf("  Created: %s\n", metadata.CreatedAtTime().Format(time.RFC3339))
+	fmt.Printf("  Age: %d days\n", metadata.Age())
+	fmt.Printf("  Total Entries: %d\n", metadata.TotalEntries)
+	fmt.Printf("  Database Size: %d bytes\n", metadata.DatabaseSize)
+	fmt.Printf("  Compressed Size: %d bytes\n", len(databaseData))
+	if metadata.DatabaseSize > 0 {
+		ratio := float64(len(databaseData)) / float64(metadata.DatabaseSize) * 100
+		fmt.Printf("  Compression Ratio: %.2f%%\n", ratio)
+	}
+
+	if len(metadata.EntryCounts) > 0 {
+		fmt.Println("\n  Entry Counts by Provider:")
+		for provider, count := range metadata.EntryCounts {
+			fmt.Printf("    %s: %d\n", provider, count)
+		}
+	}
+
+	// Check for local cache.
+	cachePath, err := cache.GetDefaultCachePath()
+	if err == nil {
+		if _, err := os.Stat(cachePath); err == nil {
+			// Local cache exists.
+			db, err := cache.NewDB(cache.Config{DBPath: cachePath})
+			if err == nil {
+				defer db.Close()
+				count, _ := db.CountPricingEntries("", "", "", "")
+				fmt.Printf("\nLocal Cache:\n")
+				fmt.Printf("  Location: %s\n", cachePath)
+				fmt.Printf("  Total Entries: %d\n", count)
+
+				// Compare with bundled data.
+				if count > metadata.TotalEntries {
+					fmt.Printf("\nActive Data Source: Local cache (newer than bundled)\n")
+				} else {
+					fmt.Printf("\nActive Data Source: Bundled data (local cache missing or older)\n")
+				}
+			}
+		} else {
+			fmt.Printf("\nLocal Cache: Not found\n")
+			fmt.Printf("  Location: %s\n", cachePath)
+			fmt.Printf("\nActive Data Source: Bundled data (will be extracted on first use)\n")
+		}
+	}
+
+	return nil
+}
+
+// runImportCUR executes the import-cur command.
+// It imports pricing data from an AWS Cost and Usage Report CSV file
+// and generates a custom pricing file.
+func runImportCUR(cmd *cobra.Command, args []string) error {
+	if importCurFileFlag == "" {
+		return fmt.Errorf("--file flag is required")
+	}
+
+	if _, err := os.Stat(importCurFileFlag); os.IsNotExist(err) {
+		return fmt.Errorf("CUR file not found: %s", importCurFileFlag)
+	}
+
+	fmt.Printf("Importing pricing from AWS CUR: %s\n", importCurFileFlag)
+
+	importer := custom.NewCURImporter()
+	pricingFile, err := importer.ImportFromFile(importCurFileFlag)
+	if err != nil {
+		return fmt.Errorf("failed to import CUR: %w", err)
+	}
+
+	// Write custom pricing file.
+	data, err := yaml.Marshal(pricingFile)
+	if err != nil {
+		return fmt.Errorf("failed to marshal pricing file: %w", err)
+	}
+
+	if err := os.WriteFile(importCurOutputFlag, data, 0644); err != nil {
+		return fmt.Errorf("failed to write output file: %w", err)
+	}
+
+	fmt.Printf("Custom pricing file generated: %s\n", importCurOutputFlag)
+	
+	// Count overrides.
+	totalOverrides := 0
+	for _, services := range pricingFile.Overrides {
+		for _, overrides := range services {
+			totalOverrides += len(overrides)
+		}
+	}
+	fmt.Printf("Total pricing overrides: %d\n", totalOverrides)
+
+	return nil
+}
+
+// runImportAzure executes the import-azure command.
+// It imports pricing data from an Azure billing export file
+// and generates a custom pricing file.
+func runImportAzure(cmd *cobra.Command, args []string) error {
+	if importAzureFileFlag == "" {
+		return fmt.Errorf("--file flag is required")
+	}
+
+	if _, err := os.Stat(importAzureFileFlag); os.IsNotExist(err) {
+		return fmt.Errorf("Azure billing file not found: %s", importAzureFileFlag)
+	}
+
+	fmt.Printf("Importing pricing from Azure billing export: %s\n", importAzureFileFlag)
+
+	importer := custom.NewAzureBillingImporter()
+	pricingFile, err := importer.ImportFromFile(importAzureFileFlag)
+	if err != nil {
+		return fmt.Errorf("failed to import Azure billing: %w", err)
+	}
+
+	// Write custom pricing file.
+	data, err := yaml.Marshal(pricingFile)
+	if err != nil {
+		return fmt.Errorf("failed to marshal pricing file: %w", err)
+	}
+
+	if err := os.WriteFile(importAzureOutputFlag, data, 0644); err != nil {
+		return fmt.Errorf("failed to write output file: %w", err)
+	}
+
+	fmt.Printf("Custom pricing file generated: %s\n", importAzureOutputFlag)
+	
+	// Count overrides.
+	totalOverrides := 0
+	for _, services := range pricingFile.Overrides {
+		for _, overrides := range services {
+			totalOverrides += len(overrides)
+		}
+	}
+	fmt.Printf("Total pricing overrides: %d\n", totalOverrides)
+
+	return nil
+}
+
+// runImportGCP executes the import-gcp command.
+// It imports pricing data from a GCP billing export file
+// and generates a custom pricing file.
+func runImportGCP(cmd *cobra.Command, args []string) error {
+	if importGCPFileFlag == "" {
+		return fmt.Errorf("--file flag is required")
+	}
+
+	if _, err := os.Stat(importGCPFileFlag); os.IsNotExist(err) {
+		return fmt.Errorf("GCP billing file not found: %s", importGCPFileFlag)
+	}
+
+	fmt.Printf("Importing pricing from GCP billing export: %s\n", importGCPFileFlag)
+
+	importer := custom.NewGCPBillingImporter()
+	pricingFile, err := importer.ImportFromFile(importGCPFileFlag)
+	if err != nil {
+		return fmt.Errorf("failed to import GCP billing: %w", err)
+	}
+
+	// Write custom pricing file.
+	data, err := yaml.Marshal(pricingFile)
+	if err != nil {
+		return fmt.Errorf("failed to marshal pricing file: %w", err)
+	}
+
+	if err := os.WriteFile(importGCPOutputFlag, data, 0644); err != nil {
+		return fmt.Errorf("failed to write output file: %w", err)
+	}
+
+	fmt.Printf("Custom pricing file generated: %s\n", importGCPOutputFlag)
+	
+	// Count overrides.
+	totalOverrides := 0
+	for _, services := range pricingFile.Overrides {
+		for _, overrides := range services {
+			totalOverrides += len(overrides)
+		}
+	}
+	fmt.Printf("Total pricing overrides: %d\n", totalOverrides)
+
+	return nil
 }

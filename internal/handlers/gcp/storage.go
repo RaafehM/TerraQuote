@@ -71,14 +71,13 @@ func (h *StorageHandler) EstimateCost(ctx context.Context, resourceConfig map[st
 			Cost:       0,
 			Confidence: handlers.ConfidenceUnknown,
 			Source:     lookup.SourceUnknown,
-			Details:    fmt.Sprintf("GCP Storage pricing requires usage-based modeling (not yet implemented). Storage class: %s, Location: %s", storageClass, location),
+			Details:    fmt.Sprintf("GCP Storage pricing requires usage-based modeling. Storage class: %s, Location: %s. Provide a usage profile with --usage-profile or --usage-file", storageClass, location),
 		}, nil
 	}
 
-	// For MVP, return a placeholder estimate.
-	// Actual cost calculation requires storage size and request volume.
-	// This will be implemented in Phase 1.4 (Usage-Based Cost Modeling)
-	details := fmt.Sprintf("GCP Cloud Storage bucket - Storage class: %s, Location: %s. Note: Actual costs depend on storage size and requests (usage-based modeling required)", storageClass, location)
+	// Return a placeholder estimate.
+	// Actual cost calculation requires storage size and request volume via usage profile.
+	details := fmt.Sprintf("GCP Cloud Storage bucket - Storage class: %s, Location: %s. Note: Actual costs depend on storage size and requests. Provide a usage profile with --usage-profile or --usage-file to estimate usage costs", storageClass, location)
 
 	return &handlers.Estimate{
 		Cost:       0, // Placeholder - requires usage data
