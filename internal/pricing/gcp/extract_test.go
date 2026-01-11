@@ -13,13 +13,13 @@ func TestExtractPricingData_ComputeEngine(t *testing.T) {
 		Description: "N1 Preemptible Instance",
 		Category: &billingpb.Category{
 			ServiceDisplayName: "Compute Engine",
-			ResourceFamily:      "Compute",
+			ResourceFamily:     "Compute",
 		},
 		ServiceRegions: []string{"us-central1"},
 		PricingInfo: []*billingpb.PricingInfo{
 			{
 				PricingExpression: &billingpb.PricingExpression{
-					UsageUnit:        "h",
+					UsageUnit:            "h",
 					UsageUnitDescription: "hour",
 					TieredRates: []*billingpb.PricingExpression_TierRate{
 						{
@@ -72,13 +72,13 @@ func TestExtractPricingData_Storage(t *testing.T) {
 		Description: "Standard Storage",
 		Category: &billingpb.Category{
 			ServiceDisplayName: "Cloud Storage",
-			ResourceFamily:      "Storage",
+			ResourceFamily:     "Storage",
 		},
 		ServiceRegions: []string{"us"},
 		PricingInfo: []*billingpb.PricingInfo{
 			{
 				PricingExpression: &billingpb.PricingExpression{
-					UsageUnit:        "GiBy",
+					UsageUnit:            "GiBy",
 					UsageUnitDescription: "gibibyte",
 					TieredRates: []*billingpb.PricingExpression_TierRate{
 						{
@@ -141,7 +141,7 @@ func TestExtractPricingData_ZeroPrice(t *testing.T) {
 		t.Fatalf("ExtractPricingData() error = %v", err)
 	}
 
-	// Zero prices should be skipped
+	// Zero prices should be skipped.
 	if len(prices) != 0 {
 		t.Errorf("ExtractPricingData() returned %d prices, want 0 (zero prices should be skipped)", len(prices))
 	}
@@ -155,7 +155,7 @@ func TestExtractPricingData_NoPricingInfo(t *testing.T) {
 			ServiceDisplayName: "Compute Engine",
 		},
 		ServiceRegions: []string{"us-central1"},
-		PricingInfo: []*billingpb.PricingInfo{},
+		PricingInfo:    []*billingpb.PricingInfo{},
 	}
 
 	prices, err := ExtractPricingData(sku)
@@ -163,7 +163,7 @@ func TestExtractPricingData_NoPricingInfo(t *testing.T) {
 		t.Fatalf("ExtractPricingData() error = %v", err)
 	}
 
-	// Should return empty slice, not error
+	// Should return empty slice, not error.
 	if len(prices) != 0 {
 		t.Errorf("ExtractPricingData() returned %d prices, want 0", len(prices))
 	}
@@ -284,7 +284,7 @@ func TestNormalizeServiceID(t *testing.T) {
 			"Compute Engine",
 			&billingpb.Category{
 				ServiceDisplayName: "Compute Engine",
-				ResourceFamily:      "Compute",
+				ResourceFamily:     "Compute",
 			},
 			"compute",
 		},
@@ -292,7 +292,7 @@ func TestNormalizeServiceID(t *testing.T) {
 			"Cloud Storage",
 			&billingpb.Category{
 				ServiceDisplayName: "Cloud Storage",
-				ResourceFamily:      "Storage",
+				ResourceFamily:     "Storage",
 			},
 			"storage",
 		},
@@ -376,10 +376,10 @@ func TestExtractPricingData_NilSKU(t *testing.T) {
 
 func TestExtractPricingData_ServiceIDFallback(t *testing.T) {
 	sku := &billingpb.Sku{
-		Name:        "services/6F81-5844-456A/skus/test-sku",
-		SkuId:       "test-sku",
-		Description: "Test SKU",
-		Category:    nil, // No category
+		Name:           "services/6F81-5844-456A/skus/test-sku",
+		SkuId:          "test-sku",
+		Description:    "Test SKU",
+		Category:       nil, // No category
 		ServiceRegions: []string{"us-central1"},
 		PricingInfo: []*billingpb.PricingInfo{
 			{
@@ -409,7 +409,7 @@ func TestExtractPricingData_ServiceIDFallback(t *testing.T) {
 		t.Fatalf("ExtractPricingData() returned %d prices, want 1", len(prices))
 	}
 
-	// Service should be derived from SKU name when category is nil
+	// Service should be derived from SKU name when category is nil.
 	if prices[0].Service != "compute" {
 		t.Errorf("Price.Service = %v, want compute (from SKU name)", prices[0].Service)
 	}

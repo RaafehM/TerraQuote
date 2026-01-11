@@ -27,18 +27,18 @@ func TestRegistry_Register(t *testing.T) {
 		BaseHandler: NewBaseHandler("aws_instance", []string{"instance_type", "region"}),
 	}
 
-	// Register handler
+	// Register handler.
 	err := registry.Register(handler)
 	if err != nil {
 		t.Fatalf("Register() error = %v", err)
 	}
 
-	// Verify handler is registered
+	// Verify handler is registered.
 	if registry.Count() != 1 {
 		t.Errorf("Count() = %v, want 1", registry.Count())
 	}
 
-	// Retrieve handler
+	// Retrieve handler.
 	retrieved, ok := registry.Get("aws_instance")
 	if !ok {
 		t.Error("Get() returned false for registered handler")
@@ -102,22 +102,22 @@ func TestRegistry_Register_Replace(t *testing.T) {
 		BaseHandler: NewBaseHandler("aws_instance", []string{"instance_type", "region"}),
 	}
 
-	// Register first handler
+	// Register first handler.
 	if err := registry.Register(handler1); err != nil {
 		t.Fatalf("Register() error = %v", err)
 	}
 
-	// Register second handler (should replace first)
+	// Register second handler (should replace first).
 	if err := registry.Register(handler2); err != nil {
 		t.Fatalf("Register() error = %v", err)
 	}
 
-	// Verify only one handler is registered
+	// Verify only one handler is registered.
 	if registry.Count() != 1 {
 		t.Errorf("Count() = %v, want 1", registry.Count())
 	}
 
-	// Verify second handler is the one registered
+	// Verify second handler is the one registered.
 	retrieved, ok := registry.Get("aws_instance")
 	if !ok {
 		t.Fatal("Get() returned false")
@@ -137,18 +137,18 @@ func TestRegistry_RegisterBatch(t *testing.T) {
 		&mockHandler{BaseHandler: NewBaseHandler("azurerm_virtual_machine", []string{"vm_size"})},
 	}
 
-	// Register all handlers
+	// Register all handlers.
 	err := registry.RegisterBatch(handlers)
 	if err != nil {
 		t.Fatalf("RegisterBatch() error = %v", err)
 	}
 
-	// Verify all handlers are registered
+	// Verify all handlers are registered.
 	if registry.Count() != 3 {
 		t.Errorf("Count() = %v, want 3", registry.Count())
 	}
 
-	// Verify each handler
+	// Verify each handler.
 	for _, handler := range handlers {
 		retrieved, ok := registry.Get(handler.ResourceType())
 		if !ok {
@@ -193,7 +193,7 @@ func TestRegistry_RegisterBatch_ErrorCases(t *testing.T) {
 				if err == nil {
 					t.Error("expected error but got none")
 				}
-				// Verify no handlers were registered on error
+				// Verify no handlers were registered on error.
 				if registry.Count() != 0 {
 					t.Errorf("Count() = %v, want 0 (no handlers should be registered on error)", registry.Count())
 				}
@@ -209,7 +209,7 @@ func TestRegistry_RegisterBatch_ErrorCases(t *testing.T) {
 func TestRegistry_GetWithFallback(t *testing.T) {
 	registry := NewRegistry()
 
-	// Register a default AWS handler
+	// Register a default AWS handler.
 	defaultHandler := &mockHandler{
 		BaseHandler: NewBaseHandler("aws_default", nil),
 	}
@@ -218,10 +218,10 @@ func TestRegistry_GetWithFallback(t *testing.T) {
 	}
 
 	tests := []struct {
-		name           string
-		resourceType   string
-		wantFound      bool
-		wantHandler    ResourceHandler
+		name         string
+		resourceType string
+		wantFound    bool
+		wantHandler  ResourceHandler
 	}{
 		{
 			name:         "exact match found",
@@ -267,7 +267,7 @@ func TestRegistry_GetWithFallback(t *testing.T) {
 func TestRegistry_List(t *testing.T) {
 	registry := NewRegistry()
 
-	// Register multiple handlers
+	// Register multiple handlers.
 	handlers := []ResourceHandler{
 		&mockHandler{BaseHandler: NewBaseHandler("aws_instance", nil)},
 		&mockHandler{BaseHandler: NewBaseHandler("aws_s3_bucket", nil)},
@@ -286,7 +286,7 @@ func TestRegistry_List(t *testing.T) {
 		t.Errorf("List() length = %v, want 3", len(list))
 	}
 
-	// Verify all registered types are in the list
+	// Verify all registered types are in the list.
 	expectedTypes := map[string]bool{
 		"aws_instance":            true,
 		"aws_s3_bucket":           true,
@@ -312,7 +312,7 @@ func TestRegistry_Count(t *testing.T) {
 		t.Errorf("Count() = %v, want 0", registry.Count())
 	}
 
-	// Register handlers
+	// Register handlers.
 	handlers := []ResourceHandler{
 		&mockHandler{BaseHandler: NewBaseHandler("aws_instance", nil)},
 		&mockHandler{BaseHandler: NewBaseHandler("aws_s3_bucket", nil)},

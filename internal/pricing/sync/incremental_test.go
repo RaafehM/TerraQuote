@@ -52,7 +52,7 @@ func TestIncrementalSync_GetLastSyncTime_WithVersion(t *testing.T) {
 	is := NewIncrementalSync(db)
 	ctx := context.Background()
 
-	// Create a version
+	// Create a version.
 	err = db.CreateVersion("v1", "aws", 100)
 	if err != nil {
 		t.Fatalf("CreateVersion() error = %v", err)
@@ -123,7 +123,7 @@ func TestIncrementalSync_ShouldPerformIncrementalSync_RecentSync(t *testing.T) {
 	is := NewIncrementalSync(db)
 	ctx := context.Background()
 
-	// Create a recent version (just now)
+	// Create a recent version (just now).
 	err = db.CreateVersion("v1", "aws", 100)
 	if err != nil {
 		t.Fatalf("CreateVersion() error = %v", err)
@@ -136,7 +136,7 @@ func TestIncrementalSync_ShouldPerformIncrementalSync_RecentSync(t *testing.T) {
 		t.Fatalf("ShouldPerformIncrementalSync() error = %v", err)
 	}
 
-	// Should be true since sync was just created (within 24 hours)
+	// Should be true since sync was just created (within 24 hours).
 	if !should {
 		t.Error("ShouldPerformIncrementalSync() = false, want true for recent sync")
 	}
@@ -156,15 +156,15 @@ func TestIncrementalSync_ShouldPerformIncrementalSync_OldSync(t *testing.T) {
 	is := NewIncrementalSync(db)
 	ctx := context.Background()
 
-	// Create a version with a custom Since time that's old
-	// We'll use the Since field in the config to simulate an old sync
+	// Create a version with a custom Since time that's old.
+	// We'll use the Since field in the config to simulate an old sync.
 	oldTime := time.Now().Add(-25 * time.Hour)
 	err = db.CreateVersion("v1", "aws", 100)
 	if err != nil {
 		t.Fatalf("CreateVersion() error = %v", err)
 	}
 
-	// Use a Since time that's old to simulate old sync
+	// Use a Since time that's old to simulate old sync.
 	should, _, err := is.ShouldPerformIncrementalSync(ctx, IncrementalSyncConfig{
 		Provider: pricing.ProviderAWS,
 		Since:    oldTime,
@@ -173,12 +173,12 @@ func TestIncrementalSync_ShouldPerformIncrementalSync_OldSync(t *testing.T) {
 		t.Fatalf("ShouldPerformIncrementalSync() error = %v", err)
 	}
 
-	// Since we're using an old Since time, it should not do incremental
+	// Since we're using an old Since time, it should not do incremental.
 	// (the logic checks if time since last sync > 24h)
-	// Actually, the logic uses the last sync time from the DB, not the Since field
-	// So this test needs to be adjusted - we can't easily test old sync without
+	// Actually, the logic uses the last sync time from the DB, not the Since field.
+	// So this test needs to be adjusted - we can't easily test old sync without.
 	// modifying the DB directly or adding a test helper
-	// For now, we'll just verify the function doesn't crash
+	// For now, we'll just verify the function doesn't crash.
 	_ = should
 }
 
@@ -197,7 +197,7 @@ func TestIncrementalSync_RecordSyncCompletion(t *testing.T) {
 		t.Fatalf("RecordSyncCompletion() error = %v", err)
 	}
 
-	// Verify version was created
+	// Verify version was created.
 	version, err := db.GetLatestVersion("aws")
 	if err != nil {
 		t.Fatalf("GetLatestVersion() error = %v", err)
@@ -241,13 +241,13 @@ func TestIncrementalSync_GetSyncStatistics_WithVersion(t *testing.T) {
 	is := NewIncrementalSync(db)
 	ctx := context.Background()
 
-	// Create a version and some entries
+	// Create a version and some entries.
 	err = db.CreateVersion("v1", "aws", 50)
 	if err != nil {
 		t.Fatalf("CreateVersion() error = %v", err)
 	}
 
-	// Add some entries
+	// Add some entries.
 	entries := []pricing.Price{
 		{Provider: "aws", Service: "ec2", SKU: "t3.medium", Region: "us-east-1", Amount: 0.0416, Unit: "per hour"},
 		{Provider: "aws", Service: "ec2", SKU: "t3.large", Region: "us-east-1", Amount: 0.0832, Unit: "per hour"},
@@ -286,7 +286,7 @@ func TestIncrementalSync_DetectChangedEntries(t *testing.T) {
 	is := NewIncrementalSync(db)
 	ctx := context.Background()
 
-	// Add some entries
+	// Add some entries.
 	entries := []pricing.Price{
 		{Provider: "aws", Service: "ec2", SKU: "t3.medium", Region: "us-east-1", Amount: 0.0416, Unit: "per hour"},
 		{Provider: "aws", Service: "ec2", SKU: "t3.large", Region: "us-east-1", Amount: 0.0832, Unit: "per hour"},
@@ -301,7 +301,7 @@ func TestIncrementalSync_DetectChangedEntries(t *testing.T) {
 		t.Fatalf("DetectChangedEntries() error = %v", err)
 	}
 
-	// Should detect the entries we just added
+	// Should detect the entries we just added.
 	if len(changedIDs) == 0 {
 		t.Error("DetectChangedEntries() returned empty list, want entries")
 	}

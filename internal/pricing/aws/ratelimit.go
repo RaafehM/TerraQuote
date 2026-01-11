@@ -11,7 +11,7 @@ import (
 )
 
 // RateLimitConfig holds configuration for rate limiting and retry behavior.
-// This allows fine-tuning of rate limiting to balance API call speed with
+// This allows fine-tuning of rate limiting to balance API call speed with.
 // respect for AWS API rate limits and avoiding throttling errors.
 type RateLimitConfig struct {
 	// InitialDelay is the initial delay between requests.
@@ -36,7 +36,7 @@ type RateLimitConfig struct {
 }
 
 // DefaultRateLimitConfig returns a default rate limit configuration.
-// These defaults are tuned for AWS Pricing API rate limits and provide
+// These defaults are tuned for AWS Pricing API rate limits and provide.
 // a good balance between speed and reliability.
 func DefaultRateLimitConfig() RateLimitConfig {
 	return RateLimitConfig{
@@ -49,8 +49,8 @@ func DefaultRateLimitConfig() RateLimitConfig {
 
 // RateLimiter handles rate limiting and retries for AWS API calls.
 // It provides two main functions:
-//   1. Proactive throttling: Adds delays between requests to avoid rate limits
-//   2. Reactive retry: Automatically retries with exponential backoff on rate limit errors
+//  1. Proactive throttling: Adds delays between requests to avoid rate limits
+//  2. Reactive retry: Automatically retries with exponential backoff on rate limit errors
 //
 // This helps ensure reliable API access even when making many requests in quick succession.
 type RateLimiter struct {
@@ -59,7 +59,7 @@ type RateLimiter struct {
 }
 
 // NewRateLimiter creates a new rate limiter with the given configuration.
-// Zero values in the config are automatically replaced with defaults,
+// Zero values in the config are automatically replaced with defaults,.
 // so you can create a limiter with just the fields you want to customize.
 func NewRateLimiter(config RateLimitConfig) *RateLimiter {
 	// Set defaults for zero values to ensure the limiter always has valid configuration.
@@ -82,7 +82,7 @@ func NewRateLimiter(config RateLimitConfig) *RateLimiter {
 }
 
 // IsRateLimitError checks if an error is a rate limit error from AWS.
-// This detects both typed errors (ThrottlingException) and error messages
+// This detects both typed errors (ThrottlingException) and error messages.
 // that indicate rate limiting, allowing the retry logic to handle various
 // AWS API error formats.
 func IsRateLimitError(err error) bool {
@@ -90,7 +90,7 @@ func IsRateLimitError(err error) bool {
 		return false
 	}
 
-	// Check for ThrottlingException
+	// Check for ThrottlingException.
 	var throttlingErr *types.ThrottlingException
 	if _, ok := err.(*types.ThrottlingException); ok {
 		return true
@@ -100,7 +100,7 @@ func IsRateLimitError(err error) bool {
 	}
 
 	// Check error message for rate limit indicators.
-	// Some AWS errors don't use typed exceptions but include rate limit keywords
+	// Some AWS errors don't use typed exceptions but include rate limit keywords.
 	// in the error message. We check for common patterns to catch these cases.
 	errStr := err.Error()
 	return containsString(errStr, "throttl") ||
@@ -127,7 +127,7 @@ func containsString(s, substr string) bool {
 // The delay is capped at maxDelay and includes jitter to prevent thundering herd problems.
 //
 // The attempt parameter is the current attempt number (0-indexed).
-// Returns an error if the context is cancelled during the wait.
+// Returns an error if the context is canceled during the wait.
 func (r *RateLimiter) WaitWithBackoff(ctx context.Context, attempt int) error {
 	if attempt >= r.config.MaxRetries {
 		return fmt.Errorf("max retries (%d) exceeded", r.config.MaxRetries)
@@ -147,7 +147,7 @@ func (r *RateLimiter) WaitWithBackoff(ctx context.Context, attempt int) error {
 	}
 
 	// Add jitter (random variation) to prevent thundering herd problems.
-	// When multiple clients retry simultaneously, jitter spreads out the retries
+	// When multiple clients retry simultaneously, jitter spreads out the retries.
 	// to avoid synchronized retry storms that could overwhelm the API.
 	jitteredDelay := time.Duration(delay) + time.Duration(time.Now().UnixNano()%100)*time.Millisecond
 
@@ -160,7 +160,7 @@ func (r *RateLimiter) WaitWithBackoff(ctx context.Context, attempt int) error {
 }
 
 // RetryWithBackoff executes a function with exponential backoff retry on rate limit errors.
-// This automatically retries the function if it returns a rate limit error, using
+// This automatically retries the function if it returns a rate limit error, using.
 // exponential backoff between retries. Non-rate-limit errors are returned immediately.
 //
 // The function is retried up to MaxRetries times. If all retries are exhausted,
@@ -183,12 +183,12 @@ func (r *RateLimiter) RetryWithBackoff(ctx context.Context, fn func() error) err
 			return err
 		}
 
-		// If this was the last attempt, don't wait
+		// If this was the last attempt, don't wait.
 		if attempt >= r.config.MaxRetries {
 			break
 		}
 
-		// Wait with backoff before retrying
+		// Wait with backoff before retrying.
 		if waitErr := r.WaitWithBackoff(ctx, attempt); waitErr != nil {
 			return fmt.Errorf("backoff wait failed: %w", waitErr)
 		}
@@ -198,7 +198,7 @@ func (r *RateLimiter) RetryWithBackoff(ctx context.Context, fn func() error) err
 }
 
 // Throttle adds a delay between requests to avoid hitting rate limits.
-// This is proactive rate limiting - it adds a small delay before each request
+// This is proactive rate limiting - it adds a small delay before each request.
 // to stay well below AWS API rate limits, preventing rate limit errors from occurring.
 //
 // The delay duration is determined by InitialDelay in the rate limit configuration.

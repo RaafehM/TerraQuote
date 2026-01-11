@@ -19,7 +19,7 @@ const (
 )
 
 // Client wraps the Azure Retail Prices API HTTP client and configuration.
-// The Azure Retail Prices API is a public API that doesn't require authentication,
+// The Azure Retail Prices API is a public API that doesn't require authentication,.
 // but we provide authentication support for future extensibility.
 type Client struct {
 	httpClient *http.Client
@@ -55,7 +55,7 @@ type Config struct {
 }
 
 // NewClient creates a new Azure Retail Prices API client with the given configuration.
-// The Azure Retail Prices API is public and doesn't require authentication,
+// The Azure Retail Prices API is public and doesn't require authentication,.
 // but authentication can be configured for future extensibility.
 //
 // Authentication methods (in order of precedence):
@@ -65,19 +65,19 @@ type Config struct {
 // 4. Default credential chain (if Azure SDK is available)
 // 5. No authentication (public API)
 func NewClient(ctx context.Context, cfg Config) (*Client, error) {
-	// Set default base URL if not specified
+	// Set default base URL if not specified.
 	baseURL := cfg.BaseURL
 	if baseURL == "" {
 		baseURL = DefaultBaseURL
 	}
 
-	// Set default HTTP timeout
+	// Set default HTTP timeout.
 	timeout := cfg.HTTPTimeout
 	if timeout == 0 {
 		timeout = 30 * time.Second
 	}
 
-	// Create HTTP client
+	// Create HTTP client.
 	httpClient := &http.Client{
 		Timeout: timeout,
 	}
@@ -86,7 +86,7 @@ func NewClient(ctx context.Context, cfg Config) (*Client, error) {
 	var err error
 
 	// Try authentication methods in order of precedence.
-	// The Azure Retail Prices API is public and doesn't require authentication,
+	// The Azure Retail Prices API is public and doesn't require authentication,.
 	// but we support it for future extensibility and consistency with other providers.
 	if cfg.ClientID != "" && cfg.ClientSecret != "" && cfg.TenantID != "" {
 		// Method 1: Service Principal authentication (explicit credentials).

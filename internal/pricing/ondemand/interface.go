@@ -1,5 +1,5 @@
 // Package ondemand provides on-demand pricing query functionality for terraquote.
-// This package implements fallback queries to cloud provider APIs when pricing
+// This package implements fallback queries to cloud provider APIs when pricing.
 // data is not available in the local cache.
 package ondemand
 
@@ -73,7 +73,7 @@ type QueryBackend interface {
 // if the cache doesn't have the data. Results from API queries are automatically
 // cached for subsequent lookups.
 //
-// This enables fast pricing lookups during cost estimation while maintaining
+// This enables fast pricing lookups during cost estimation while maintaining.
 // the ability to query live APIs when needed.
 type QueryEngine struct {
 	// backends is the list of query backends (one per provider: AWS, Azure, GCP).
@@ -98,7 +98,7 @@ type CacheBackend interface {
 }
 
 // NewQueryEngine creates a new query engine with the given backends and cache.
-// The backends should include implementations for each provider you want to support
+// The backends should include implementations for each provider you want to support.
 // (typically one each for AWS, Azure, and GCP). The cache is optional but recommended
 // for performance - if nil, results won't be cached.
 func NewQueryEngine(backends []QueryBackend, cache CacheBackend) *QueryEngine {
@@ -110,12 +110,12 @@ func NewQueryEngine(backends []QueryBackend, cache CacheBackend) *QueryEngine {
 
 // Query queries pricing information using the fallback chain: cache → API backends.
 // This implements the core fallback logic:
-//   1. First checks the cache for a previously queried price
-//   2. If not in cache, finds the appropriate backend for the provider
-//   3. Queries the backend's API for the current price
-//   4. Caches the result for future lookups
+//  1. First checks the cache for a previously queried price
+//  2. If not in cache, finds the appropriate backend for the provider
+//  3. Queries the backend's API for the current price
+//  4. Caches the result for future lookups
 //
-// This ensures fast lookups for repeated queries while maintaining access to
+// This ensures fast lookups for repeated queries while maintaining access to.
 // the latest pricing data when the cache is empty or stale.
 func (e *QueryEngine) Query(ctx context.Context, req QueryRequest) (*QueryResult, error) {
 	// First, try cache for fast lookup of previously queried prices.
@@ -163,14 +163,14 @@ func (e *QueryEngine) Query(ctx context.Context, req QueryRequest) (*QueryResult
 }
 
 // QueryBatch queries pricing information for multiple resources.
-// This is more efficient than calling Query individually for each resource,
+// This is more efficient than calling Query individually for each resource,.
 // as it can batch API calls and share cache lookups.
 //
 // Returns two maps:
 //   - results: Map of successful queries (request → result)
 //   - errors: Map of failed queries (request → error)
 //
-// Partial success is expected - some queries may succeed while others fail,
+// Partial success is expected - some queries may succeed while others fail,.
 // allowing callers to use whatever pricing data is available.
 func (e *QueryEngine) QueryBatch(ctx context.Context, requests []QueryRequest) (map[QueryRequest]*QueryResult, map[QueryRequest]error) {
 	results := make(map[QueryRequest]*QueryResult)

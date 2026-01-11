@@ -28,10 +28,10 @@ func NewComputeHandler() *ComputeHandler {
 }
 
 // EstimateCost estimates the monthly cost for a GCP Compute Engine instance.
-// It extracts the machine type and zone/region from the resource configuration
+// It extracts the machine type and zone/region from the resource configuration.
 // and looks up pricing from the lookup engine.
 func (h *ComputeHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
-	// Extract machine type
+	// Extract machine type.
 	machineType, ok := getStringValue(resourceConfig, "machine_type")
 	if !ok || machineType == "" {
 		return &handlers.Estimate{
@@ -42,15 +42,15 @@ func (h *ComputeHandler) EstimateCost(ctx context.Context, resourceConfig map[st
 		}, nil
 	}
 
-	// Extract zone/region
+	// Extract zone/region.
 	region := h.extractRegion(resourceConfig)
 	if region == "" {
-		// Default to us-central1 if region cannot be determined
+		// Default to us-central1 if region cannot be determined.
 		region = "us-central1"
 	}
 
-	// Build lookup request
-	// GCP Compute Engine pricing uses service="compute", SKU=machineType, Region=region
+	// Build lookup request.
+	// GCP Compute Engine pricing uses service="compute", SKU=machineType, Region=region.
 	req := lookup.Request{
 		Provider: pricing.ProviderGCP,
 		Service:  "compute",
@@ -58,7 +58,7 @@ func (h *ComputeHandler) EstimateCost(ctx context.Context, resourceConfig map[st
 		Region:   region,
 	}
 
-	// Look up pricing
+	// Look up pricing.
 	result, err := lookupEngine.Lookup(ctx, req)
 	if err != nil {
 		return &handlers.Estimate{
@@ -78,10 +78,10 @@ func (h *ComputeHandler) EstimateCost(ctx context.Context, resourceConfig map[st
 		}, nil
 	}
 
-	// Calculate monthly cost based on unit
+	// Calculate monthly cost based on unit.
 	monthlyCost := h.calculateMonthlyCost(result.Price.Amount, result.Price.Unit)
 
-	// Determine confidence based on source
+	// Determine confidence based on source.
 	confidence := handlers.ConfidenceExact
 	if result.Source == lookup.SourceUnknown {
 		confidence = handlers.ConfidenceUnknown
@@ -101,17 +101,17 @@ func (h *ComputeHandler) EstimateCost(ctx context.Context, resourceConfig map[st
 // It checks multiple possible locations: zone, region, provider config.
 // Zones are like "us-central1-a" and need to be converted to regions like "us-central1".
 func (h *ComputeHandler) extractRegion(resourceConfig map[string]interface{}) string {
-	// Try zone attribute first (most common)
+	// Try zone attribute first (most common).
 	if zone, ok := getStringValue(resourceConfig, "zone"); ok && zone != "" {
 		return normalizeZoneToRegion(zone)
 	}
 
-	// Try region attribute
+	// Try region attribute.
 	if region, ok := getStringValue(resourceConfig, "region"); ok && region != "" {
 		return normalizeRegion(region)
 	}
 
-	// Try provider config (nested structure)
+	// Try provider config (nested structure).
 	if provider, ok := resourceConfig["provider"].(map[string]interface{}); ok {
 		if zone, ok := getStringValue(provider, "zone"); ok && zone != "" {
 			return normalizeZoneToRegion(zone)
@@ -127,19 +127,19 @@ func (h *ComputeHandler) extractRegion(resourceConfig map[string]interface{}) st
 // normalizeZoneToRegion converts a GCP zone (e.g., "us-central1-a") to a region (e.g., "us-central1").
 func normalizeZoneToRegion(zone string) string {
 	zone = strings.TrimSpace(zone)
-	
-	// Zones are typically in format "region-zone" where zone is a single letter
+
+	// Zones are typically in format "region-zone" where zone is a single letter.
 	// e.g., "us-central1-a", "europe-west1-b"
-	// Find the last dash and remove everything after it
+	// Find the last dash and remove everything after it.
 	lastDash := strings.LastIndex(zone, "-")
 	if lastDash > 0 {
-		// Check if the part after the dash is a single letter (zone identifier)
+		// Check if the part after the dash is a single letter (zone identifier).
 		if lastDash+1 < len(zone) && len(zone[lastDash+1:]) == 1 {
 			return zone[:lastDash]
 		}
 	}
-	
-	// If it doesn't match the pattern, return as-is (might already be a region)
+
+	// If it doesn't match the pattern, return as-is (might already be a region).
 	return zone
 }
 
@@ -147,9 +147,9 @@ func normalizeZoneToRegion(zone string) string {
 // Handles variations like "us-central1", "US-CENTRAL1", etc.
 func normalizeRegion(region string) string {
 	region = strings.ToLower(strings.TrimSpace(region))
-	
+
 	// GCP regions are already in standard format (e.g., "us-central1", "europe-west1")
-	// Just ensure lowercase and return
+	// Just ensure lowercase and return.
 	return region
 }
 
@@ -158,8 +158,8 @@ func normalizeRegion(region string) string {
 func (h *ComputeHandler) calculateMonthlyCost(amount float64, unit string) float64 {
 	unit = strings.ToLower(unit)
 
-	// Handle per-second pricing first (check for "/s" or "1/s" format)
-	// This must be checked before hourly to avoid false matches
+	// Handle per-second pricing first (check for "/s" or "1/s" format).
+	// This must be checked before hourly to avoid false matches.
 	if strings.Contains(unit, "/s") || strings.Contains(unit, "sec") || strings.Contains(unit, "second") {
 		if !strings.Contains(unit, "request") {
 			// Convert per-second to monthly: seconds per month = 2,592,000
@@ -167,14 +167,14 @@ func (h *ComputeHandler) calculateMonthlyCost(amount float64, unit string) float
 		}
 	}
 
-	// Handle monthly pricing
+	// Handle monthly pricing.
 	if strings.Contains(unit, "mo") || strings.Contains(unit, "month") {
 		return amount
 	}
 
-	// Handle hourly pricing (most common for GCP Compute Engine)
-	// GCP uses "h" or "hour" for hourly pricing
-	// Check for "h" but ensure it's not part of "/s" (already handled above)
+	// Handle hourly pricing (most common for GCP Compute Engine).
+	// GCP uses "h" or "hour" for hourly pricing.
+	// Check for "h" but ensure it's not part of "/s" (already handled above).
 	if strings.Contains(unit, "h") && !strings.Contains(unit, "/s") && !strings.Contains(unit, "month") && !strings.Contains(unit, "mo") {
 		// Convert hourly to monthly: hours per month = 730 (average)
 		return amount * 730
@@ -201,7 +201,7 @@ func getStringValue(m map[string]interface{}, key string) (string, bool) {
 		}
 		return "", false
 	case float64:
-		// Handle numeric values that might be stored as numbers
+		// Handle numeric values that might be stored as numbers.
 		return strconv.FormatFloat(v, 'f', -1, 64), true
 	case int:
 		return strconv.Itoa(v), true

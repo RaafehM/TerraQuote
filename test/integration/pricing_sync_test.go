@@ -1,3 +1,4 @@
+//go:build integration
 // +build integration
 
 package integration
@@ -9,8 +10,8 @@ import (
 	"github.com/raafeh/terraquote/internal/pricing"
 	"github.com/raafeh/terraquote/internal/pricing/cache"
 	"github.com/raafeh/terraquote/internal/pricing/ondemand"
-	"github.com/raafeh/terraquote/internal/pricing/sync"
 	"github.com/raafeh/terraquote/internal/pricing/storage"
+	"github.com/raafeh/terraquote/internal/pricing/sync"
 )
 
 // TestPricingSyncWorkflow tests the full pricing sync workflow.
@@ -89,7 +90,7 @@ func TestCacheUploadDownload(t *testing.T) {
 	// Test download
 	downloader := sync.NewCacheDownloader(backend)
 	downloadPath, err := downloader.Download(ctx, sync.DownloadConfig{
-		Path:          path,
+		Path:           path,
 		VerifyChecksum: true,
 	})
 	if err != nil {

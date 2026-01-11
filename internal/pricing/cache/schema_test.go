@@ -15,13 +15,13 @@ func TestSchemaStructure(t *testing.T) {
 	}
 	defer db.Close()
 
-	// Execute schema
+	// Execute schema.
 	_, err = db.Exec(GetSchema())
 	if err != nil {
 		t.Fatalf("Failed to execute schema: %v", err)
 	}
 
-	// Verify pricing_entries table exists and has correct columns
+	// Verify pricing_entries table exists and has correct columns.
 	rows, err := db.Query("PRAGMA table_info(pricing_entries)")
 	if err != nil {
 		t.Fatalf("Failed to query table info: %v", err)
@@ -46,7 +46,7 @@ func TestSchemaStructure(t *testing.T) {
 		}
 	}
 
-	// Verify pricing_versions table exists
+	// Verify pricing_versions table exists.
 	rows, err = db.Query("PRAGMA table_info(pricing_versions)")
 	if err != nil {
 		t.Fatalf("Failed to query pricing_versions table info: %v", err)
@@ -71,7 +71,7 @@ func TestSchemaStructure(t *testing.T) {
 		}
 	}
 
-	// Verify pricing_changes table exists
+	// Verify pricing_changes table exists.
 	rows, err = db.Query("PRAGMA table_info(pricing_changes)")
 	if err != nil {
 		t.Fatalf("Failed to query pricing_changes table info: %v", err)
@@ -105,13 +105,13 @@ func TestIndexCreation(t *testing.T) {
 	}
 	defer db.Close()
 
-	// Execute schema
+	// Execute schema.
 	_, err = db.Exec(GetSchema())
 	if err != nil {
 		t.Fatalf("Failed to execute schema: %v", err)
 	}
 
-	// Query all indexes
+	// Query all indexes.
 	rows, err := db.Query("SELECT name FROM sqlite_master WHERE type='index' AND name NOT LIKE 'sqlite_%'")
 	if err != nil {
 		t.Fatalf("Failed to query indexes: %v", err)
@@ -127,7 +127,7 @@ func TestIndexCreation(t *testing.T) {
 		indexes[name] = true
 	}
 
-	// Verify required indexes exist
+	// Verify required indexes exist.
 	requiredIndexes := []string{
 		"idx_pricing_entries_lookup",
 		"idx_pricing_entries_provider",
@@ -152,13 +152,13 @@ func TestUniqueConstraints(t *testing.T) {
 	}
 	defer db.Close()
 
-	// Execute schema
+	// Execute schema.
 	_, err = db.Exec(GetSchema())
 	if err != nil {
 		t.Fatalf("Failed to execute schema: %v", err)
 	}
 
-	// Test unique constraint on pricing_entries (provider, service, sku, region)
+	// Test unique constraint on pricing_entries (provider, service, sku, region).
 	_, err = db.Exec(`
 		INSERT INTO pricing_entries (provider, service, sku, region, price, unit, updated_at)
 		VALUES ('aws', 'ec2', 't3.medium', 'us-east-1', 0.0416, 'per hour', 1234567890)
@@ -167,7 +167,7 @@ func TestUniqueConstraints(t *testing.T) {
 		t.Fatalf("Failed to insert first entry: %v", err)
 	}
 
-	// Attempt to insert duplicate - should fail
+	// Attempt to insert duplicate - should fail.
 	_, err = db.Exec(`
 		INSERT INTO pricing_entries (provider, service, sku, region, price, unit, updated_at)
 		VALUES ('aws', 'ec2', 't3.medium', 'us-east-1', 0.0500, 'per hour', 1234567891)
@@ -176,7 +176,7 @@ func TestUniqueConstraints(t *testing.T) {
 		t.Error("Expected error when inserting duplicate entry, but got none")
 	}
 
-	// Test unique constraint on pricing_versions (provider, version)
+	// Test unique constraint on pricing_versions (provider, version).
 	_, err = db.Exec(`
 		INSERT INTO pricing_versions (version, provider, synced_at, entry_count)
 		VALUES ('v1', 'aws', 1234567890, 100)
@@ -185,7 +185,7 @@ func TestUniqueConstraints(t *testing.T) {
 		t.Fatalf("Failed to insert first version: %v", err)
 	}
 
-	// Attempt to insert duplicate - should fail
+	// Attempt to insert duplicate - should fail.
 	_, err = db.Exec(`
 		INSERT INTO pricing_versions (version, provider, synced_at, entry_count)
 		VALUES ('v1', 'aws', 1234567891, 200)
@@ -203,7 +203,7 @@ func TestSchemaIdempotency(t *testing.T) {
 	}
 	defer db.Close()
 
-	// Execute schema multiple times - should not error
+	// Execute schema multiple times - should not error.
 	for i := 0; i < 3; i++ {
 		_, err = db.Exec(GetSchema())
 		if err != nil {
@@ -211,7 +211,7 @@ func TestSchemaIdempotency(t *testing.T) {
 		}
 	}
 
-	// Verify tables still exist and are correct
+	// Verify tables still exist and are correct.
 	var count int
 	err = db.QueryRow("SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name IN ('pricing_entries', 'pricing_versions', 'pricing_changes')").Scan(&count)
 	if err != nil {

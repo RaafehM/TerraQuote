@@ -9,7 +9,7 @@ import (
 )
 
 func TestEstimateCommandRegistration(t *testing.T) {
-	// Verify estimate command is registered
+	// Verify estimate command is registered.
 	found := false
 	for _, cmd := range rootCmd.Commands() {
 		if cmd.Use == "estimate [plan-file]" {
@@ -23,7 +23,7 @@ func TestEstimateCommandRegistration(t *testing.T) {
 }
 
 func TestEstimateCommandFlags(t *testing.T) {
-	// Create a temporary plan file for testing
+	// Create a temporary plan file for testing.
 	tmpDir := t.TempDir()
 	planFile := filepath.Join(tmpDir, "plan.json")
 	if err := os.WriteFile(planFile, []byte(`{"format_version": "0.1"}`), 0644); err != nil {
@@ -79,12 +79,12 @@ func TestEstimateCommandFlags(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			// Reset flags
+			// Reset flags.
 			estimateFormatFlag = "table"
 			estimateOutputFlag = ""
 			estimateVerboseFlag = false
 
-			// Create a new command instance for testing
+			// Create a new command instance for testing.
 			testCmd := &cobra.Command{
 				Use:   "estimate [plan-file]",
 				Short: "Estimate costs from a Terraform plan",
@@ -95,19 +95,19 @@ func TestEstimateCommandFlags(t *testing.T) {
 			testCmd.Flags().StringVar(&estimateOutputFlag, "output", "", "Output file path")
 			testCmd.Flags().BoolVar(&estimateVerboseFlag, "verbose", false, "Enable verbose output")
 
-			// Set args
+			// Set args.
 			testCmd.SetArgs(tt.args)
 
-			// Execute command
+			// Execute command.
 			err := testCmd.Execute()
 
 			if tt.wantErr && err == nil {
 				t.Errorf("expected error but got none")
 			}
 			if !tt.wantErr && err != nil {
-				// For now, we expect errors since implementation is incomplete
-				// But we should not get argument parsing errors
-				// Just log the error for debugging
+				// For now, we expect errors since implementation is incomplete.
+				// But we should not get argument parsing errors.
+				// Just log the error for debugging.
 				t.Logf("command execution error (expected for incomplete implementation): %v", err)
 			}
 		})
@@ -115,7 +115,7 @@ func TestEstimateCommandFlags(t *testing.T) {
 }
 
 func TestEstimateCommandFlagParsing(t *testing.T) {
-	// Create a temporary plan file
+	// Create a temporary plan file.
 	tmpDir := t.TempDir()
 	planFile := filepath.Join(tmpDir, "plan.json")
 	if err := os.WriteFile(planFile, []byte(`{"format_version": "0.1"}`), 0644); err != nil {
@@ -123,50 +123,50 @@ func TestEstimateCommandFlagParsing(t *testing.T) {
 	}
 
 	tests := []struct {
-		name           string
-		args           []string
-		expectedFormat string
-		expectedOutput string
+		name            string
+		args            []string
+		expectedFormat  string
+		expectedOutput  string
 		expectedVerbose bool
 	}{
 		{
-			name:           "default flags",
-			args:           []string{planFile},
+			name:            "default flags",
+			args:            []string{planFile},
 			expectedFormat:  "table",
 			expectedOutput:  "",
 			expectedVerbose: false,
 		},
 		{
-			name:           "json format",
-			args:           []string{"--format", "json", planFile},
+			name:            "json format",
+			args:            []string{"--format", "json", planFile},
 			expectedFormat:  "json",
 			expectedOutput:  "",
 			expectedVerbose: false,
 		},
 		{
-			name:           "detailed format",
-			args:           []string{"--format", "detailed", planFile},
+			name:            "detailed format",
+			args:            []string{"--format", "detailed", planFile},
 			expectedFormat:  "detailed",
 			expectedOutput:  "",
 			expectedVerbose: false,
 		},
 		{
-			name:           "output file",
-			args:           []string{"--output", "/tmp/test.json", planFile},
+			name:            "output file",
+			args:            []string{"--output", "/tmp/test.json", planFile},
 			expectedFormat:  "table",
 			expectedOutput:  "/tmp/test.json",
 			expectedVerbose: false,
 		},
 		{
-			name:           "verbose flag",
-			args:           []string{"--verbose", planFile},
+			name:            "verbose flag",
+			args:            []string{"--verbose", planFile},
 			expectedFormat:  "table",
 			expectedOutput:  "",
 			expectedVerbose: true,
 		},
 		{
-			name:           "all flags",
-			args:           []string{"--format", "json", "--output", "/tmp/out.json", "--verbose", planFile},
+			name:            "all flags",
+			args:            []string{"--format", "json", "--output", "/tmp/out.json", "--verbose", planFile},
 			expectedFormat:  "json",
 			expectedOutput:  "/tmp/out.json",
 			expectedVerbose: true,
@@ -175,28 +175,28 @@ func TestEstimateCommandFlagParsing(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			// Reset flags
+			// Reset flags.
 			estimateFormatFlag = "table"
 			estimateOutputFlag = ""
 			estimateVerboseFlag = false
 
-			// Create command
+			// Create command.
 			testCmd := &cobra.Command{
-				Use:   "estimate [plan-file]",
-				Args:  cobra.ExactArgs(1),
-				RunE:  runEstimate,
+				Use:  "estimate [plan-file]",
+				Args: cobra.ExactArgs(1),
+				RunE: runEstimate,
 			}
 			testCmd.Flags().StringVar(&estimateFormatFlag, "format", "table", "Output format")
 			testCmd.Flags().StringVar(&estimateOutputFlag, "output", "", "Output file path")
 			testCmd.Flags().BoolVar(&estimateVerboseFlag, "verbose", false, "Enable verbose output")
 
-			// Set args and parse
+			// Set args and parse.
 			testCmd.SetArgs(tt.args)
 			if err := testCmd.ParseFlags(tt.args); err != nil {
 				t.Fatalf("Failed to parse flags: %v", err)
 			}
 
-			// Verify flags
+			// Verify flags.
 			if estimateFormatFlag != tt.expectedFormat {
 				t.Errorf("format flag = %v, want %v", estimateFormatFlag, tt.expectedFormat)
 			}

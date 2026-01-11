@@ -33,7 +33,6 @@ linters-settings:
         disabled: false
         arguments:
           - checkPrivateReceivers
-          - sayRepetitive
       - name: unexported-return
         severity: warning
       - name: error-return
@@ -44,11 +43,6 @@ linters-settings:
         severity: warning
       - name: package-comments
         severity: error
-      - name: exported
-        severity: error
-        arguments:
-          - checkPrivateReceivers
-          - sayRepetitive
 
 linters:
   enable:

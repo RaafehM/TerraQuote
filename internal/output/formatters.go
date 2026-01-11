@@ -32,7 +32,7 @@ func (f *TableFormatter) Format(w io.Writer, result *estimate.Result) error {
 		return fmt.Errorf("result is nil")
 	}
 
-	// Header
+	// Header.
 	fmt.Fprintf(w, "Monthly Cost Estimate\n")
 	fmt.Fprintf(w, "====================\n\n")
 
@@ -41,7 +41,7 @@ func (f *TableFormatter) Format(w io.Writer, result *estimate.Result) error {
 		return nil
 	}
 
-	// Resource changes table
+	// Resource changes table.
 	fmt.Fprintf(w, "Resource Changes:\n")
 	for _, resEst := range result.ResourceEstimates {
 		actionSymbol := getActionSymbol(resEst.Actions)
@@ -55,11 +55,11 @@ func (f *TableFormatter) Format(w io.Writer, result *estimate.Result) error {
 		fmt.Fprintf(w, "\n")
 	}
 
-	// Summary
+	// Summary.
 	fmt.Fprintf(w, "\n")
 	fmt.Fprintf(w, "Total Monthly Cost Change: %s\n", formatCost(result.TotalCost))
 
-	// Provider breakdown
+	// Provider breakdown.
 	if len(result.ProviderCosts) > 0 {
 		fmt.Fprintf(w, "\nBy Provider:\n")
 		for provider, cost := range result.ProviderCosts {
@@ -69,10 +69,10 @@ func (f *TableFormatter) Format(w io.Writer, result *estimate.Result) error {
 		}
 	}
 
-	// Confidence
+	// Confidence.
 	fmt.Fprintf(w, "Confidence: %s\n", formatConfidence(result.Confidence))
 
-	// Unknown resources warning
+	// Unknown resources warning.
 	if len(result.UnknownResources) > 0 {
 		fmt.Fprintf(w, "\n⚠️  Warning: %d resource type(s) not supported for cost estimation:\n", len(result.UnknownResources))
 		for _, resourceType := range result.UnknownResources {
@@ -93,23 +93,23 @@ func NewJSONFormatter() *JSONFormatter {
 
 // JSONResult represents the JSON output structure.
 type JSONResult struct {
-	TotalCost       float64                    `json:"total_cost"`
-	Confidence     string                     `json:"confidence"`
-	ProviderCosts   map[string]float64          `json:"provider_costs"`
-	Resources      []JSONResourceEstimate      `json:"resources"`
-	UnknownResources []string                  `json:"unknown_resources,omitempty"`
+	TotalCost        float64                `json:"total_cost"`
+	Confidence       string                 `json:"confidence"`
+	ProviderCosts    map[string]float64     `json:"provider_costs"`
+	Resources        []JSONResourceEstimate `json:"resources"`
+	UnknownResources []string               `json:"unknown_resources,omitempty"`
 }
 
 // JSONResourceEstimate represents a resource estimate in JSON format.
 type JSONResourceEstimate struct {
-	Address   string   `json:"address"`
-	Type      string   `json:"type"`
-	Actions   []string `json:"actions"`
-	Cost      float64  `json:"cost"`
-	Confidence string  `json:"confidence"`
-	Source    string   `json:"source"`
-	Details   string   `json:"details,omitempty"`
-	Error     string   `json:"error,omitempty"`
+	Address    string   `json:"address"`
+	Type       string   `json:"type"`
+	Actions    []string `json:"actions"`
+	Cost       float64  `json:"cost"`
+	Confidence string   `json:"confidence"`
+	Source     string   `json:"source"`
+	Details    string   `json:"details,omitempty"`
+	Error      string   `json:"error,omitempty"`
 }
 
 // Format writes the estimate result as JSON.
@@ -120,7 +120,7 @@ func (f *JSONFormatter) Format(w io.Writer, result *estimate.Result) error {
 
 	jsonResult := JSONResult{
 		TotalCost:        result.TotalCost,
-		Confidence:      string(result.Confidence),
+		Confidence:       string(result.Confidence),
 		ProviderCosts:    result.ProviderCosts,
 		Resources:        make([]JSONResourceEstimate, 0, len(result.ResourceEstimates)),
 		UnknownResources: result.UnknownResources,
@@ -128,11 +128,11 @@ func (f *JSONFormatter) Format(w io.Writer, result *estimate.Result) error {
 
 	for _, resEst := range result.ResourceEstimates {
 		jsonRes := JSONResourceEstimate{
-			Address:   resEst.Address,
-			Type:      resEst.Type,
-			Actions:   resEst.Actions,
+			Address:    resEst.Address,
+			Type:       resEst.Type,
+			Actions:    resEst.Actions,
 			Confidence: string(resEst.Estimate.Confidence),
-			Source:    string(resEst.Estimate.Source),
+			Source:     string(resEst.Estimate.Source),
 		}
 
 		if resEst.Estimate != nil {
@@ -166,7 +166,7 @@ func (f *DetailedFormatter) Format(w io.Writer, result *estimate.Result) error {
 		return fmt.Errorf("result is nil")
 	}
 
-	// Header
+	// Header.
 	fmt.Fprintf(w, "Monthly Cost Estimate - Detailed Report\n")
 	fmt.Fprintf(w, "=======================================\n\n")
 
@@ -175,14 +175,14 @@ func (f *DetailedFormatter) Format(w io.Writer, result *estimate.Result) error {
 		return nil
 	}
 
-	// Group by provider
+	// Group by provider.
 	providerGroups := make(map[string][]estimate.ResourceEstimate)
 	for _, resEst := range result.ResourceEstimates {
 		provider, _, _ := parseProviderFromAddress(resEst.Address)
 		providerGroups[provider] = append(providerGroups[provider], resEst)
 	}
 
-	// Output by provider
+	// Output by provider.
 	for provider, resources := range providerGroups {
 		fmt.Fprintf(w, "%s Resources:\n", strings.ToUpper(provider))
 		providerTotal := 0.0
@@ -204,11 +204,11 @@ func (f *DetailedFormatter) Format(w io.Writer, result *estimate.Result) error {
 		fmt.Fprintf(w, "  Total %s: %s\n\n", strings.ToUpper(provider), formatCost(providerTotal))
 	}
 
-	// Grand total
+	// Grand total.
 	fmt.Fprintf(w, "Grand Total Monthly Cost Change: %s\n", formatCost(result.TotalCost))
 	fmt.Fprintf(w, "Overall Confidence: %s\n", formatConfidence(result.Confidence))
 
-	// Unknown resources
+	// Unknown resources.
 	if len(result.UnknownResources) > 0 {
 		fmt.Fprintf(w, "\n⚠️  Warning: %d resource type(s) not supported for cost estimation:\n", len(result.UnknownResources))
 		for _, resourceType := range result.UnknownResources {
@@ -225,7 +225,7 @@ func getActionSymbol(actions []string) string {
 		return "?"
 	}
 
-	// Check for replace first (has both create and delete)
+	// Check for replace first (has both create and delete).
 	if len(actions) == 2 {
 		hasCreate := false
 		hasDelete := false
@@ -242,7 +242,7 @@ func getActionSymbol(actions []string) string {
 		}
 	}
 
-	// Single action
+	// Single action.
 	switch actions[0] {
 	case "create":
 		return "+"
@@ -289,14 +289,14 @@ func parseProviderFromAddress(address string) (provider, resourceType string, er
 		return "unknown", "", fmt.Errorf("invalid address format")
 	}
 
-	// First part might be "module" or the resource type
+	// First part might be "module" or the resource type.
 	firstPart := parts[0]
 	if firstPart == "module" {
-		// Module address, skip to resource part
+		// Module address, skip to resource part.
 		if len(parts) < 3 {
 			return "unknown", "", fmt.Errorf("invalid module address format")
 		}
-		// Find the resource type part (contains underscore)
+		// Find the resource type part (contains underscore).
 		for i := 1; i < len(parts); i++ {
 			if strings.Contains(parts[i], "_") {
 				resourceType = parts[i]
@@ -310,7 +310,7 @@ func parseProviderFromAddress(address string) (provider, resourceType string, er
 		return "unknown", "", fmt.Errorf("could not extract provider from module address")
 	}
 
-	// Direct resource address
+	// Direct resource address.
 	if strings.Contains(firstPart, "_") {
 		resourceType = firstPart
 		providerParts := strings.SplitN(resourceType, "_", 2)

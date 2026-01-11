@@ -6,7 +6,6 @@ import (
 	"io"
 	"os"
 
-	"github.com/spf13/cobra"
 	"github.com/raafeh/terraquote/internal/estimate"
 	"github.com/raafeh/terraquote/internal/handlers"
 	"github.com/raafeh/terraquote/internal/handlers/aws"
@@ -16,6 +15,7 @@ import (
 	"github.com/raafeh/terraquote/internal/parser"
 	"github.com/raafeh/terraquote/internal/pricing/cache"
 	"github.com/raafeh/terraquote/internal/pricing/lookup"
+	"github.com/spf13/cobra"
 )
 
 var (
@@ -38,10 +38,10 @@ The plan file should be a JSON file containing Terraform plan output in the stan
 )
 
 func init() {
-	// Add estimate command to root
+	// Add estimate command to root.
 	rootCmd.AddCommand(estimateCmd)
 
-	// Estimate command flags
+	// Estimate command flags.
 	estimateCmd.Flags().StringVar(&estimateFormatFlag, "format", "table", "Output format (table, json, detailed)")
 	estimateCmd.Flags().StringVar(&estimateOutputFlag, "output", "", "Output file path (default: stdout)")
 	estimateCmd.Flags().BoolVar(&estimateVerboseFlag, "verbose", false, "Enable verbose output")
@@ -49,17 +49,17 @@ func init() {
 
 // runEstimate executes the estimate command.
 // This command parses a Terraform plan JSON file and estimates infrastructure costs.
-// The implementation will be completed in later phases as the parser and estimation
+// The implementation will be completed in later phases as the parser and estimation.
 // engine are developed.
 func runEstimate(cmd *cobra.Command, args []string) error {
 	planFile := args[0]
 
-	// Validate plan file exists
+	// Validate plan file exists.
 	if _, err := os.Stat(planFile); os.IsNotExist(err) {
 		return fmt.Errorf("plan file not found: %s", planFile)
 	}
 
-	// Validate format flag
+	// Validate format flag.
 	validFormats := map[string]bool{
 		"table":    true,
 		"json":     true,
@@ -69,13 +69,13 @@ func runEstimate(cmd *cobra.Command, args []string) error {
 		return fmt.Errorf("invalid format: %s (must be one of: table, json, detailed)", estimateFormatFlag)
 	}
 
-	// Parse plan file
+	// Parse plan file.
 	plan, err := parser.ParsePlanFile(planFile)
 	if err != nil {
 		return fmt.Errorf("failed to parse plan: %w", err)
 	}
 
-	// Extract resource changes
+	// Extract resource changes.
 	resourceChanges := parser.ExtractResourceChanges(plan)
 
 	if estimateVerboseFlag {
@@ -89,7 +89,7 @@ func runEstimate(cmd *cobra.Command, args []string) error {
 		}
 	}
 
-	// Initialize database and lookup engine
+	// Initialize database and lookup engine.
 	ctx := context.Background()
 	db, err := cache.NewDB(cache.Config{})
 	if err != nil {
@@ -102,17 +102,17 @@ func runEstimate(cmd *cobra.Command, args []string) error {
 		return fmt.Errorf("failed to create lookup engine: %w", err)
 	}
 
-	// Register handlers
+	// Register handlers.
 	registry := handlers.NewRegistry()
 	allHandlers := []handlers.ResourceHandler{
-		// AWS handlers
+		// AWS handlers.
 		aws.NewEC2Handler(),
 		aws.NewS3Handler(),
 		aws.NewRDSHandler(),
-		// Azure handlers
+		// Azure handlers.
 		azure.NewVMHandler(),
 		azure.NewStorageHandler(),
-		// GCP handlers
+		// GCP handlers.
 		gcp.NewComputeHandler(),
 		gcp.NewStorageHandler(),
 	}
@@ -120,7 +120,7 @@ func runEstimate(cmd *cobra.Command, args []string) error {
 		return fmt.Errorf("failed to register handlers: %w", err)
 	}
 
-	// Create calculator
+	// Create calculator.
 	calculator, err := estimate.NewCalculator(estimate.Config{
 		Registry:     registry,
 		LookupEngine: lookupEngine,
@@ -129,13 +129,13 @@ func runEstimate(cmd *cobra.Command, args []string) error {
 		return fmt.Errorf("failed to create calculator: %w", err)
 	}
 
-	// Calculate costs
+	// Calculate costs.
 	result, err := calculator.Calculate(ctx, resourceChanges)
 	if err != nil {
 		return fmt.Errorf("failed to calculate costs: %w", err)
 	}
 
-	// Select formatter based on format flag
+	// Select formatter based on format flag.
 	var formatter output.Formatter
 	switch estimateFormatFlag {
 	case "json":
@@ -146,7 +146,7 @@ func runEstimate(cmd *cobra.Command, args []string) error {
 		formatter = output.NewTableFormatter()
 	}
 
-	// Determine output destination
+	// Determine output destination.
 	var outputWriter io.Writer = os.Stdout
 	if estimateOutputFlag != "" {
 		file, err := os.Create(estimateOutputFlag)
@@ -157,7 +157,7 @@ func runEstimate(cmd *cobra.Command, args []string) error {
 		outputWriter = file
 	}
 
-	// Format and write output
+	// Format and write output.
 	if err := formatter.Format(outputWriter, result); err != nil {
 		return fmt.Errorf("failed to format output: %w", err)
 	}

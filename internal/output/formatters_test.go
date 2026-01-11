@@ -49,9 +49,9 @@ func TestTableFormatter_Format(t *testing.T) {
 			name: "empty result",
 			result: &estimate.Result{
 				ResourceEstimates: []estimate.ResourceEstimate{},
-				TotalCost:          0,
-				ProviderCosts:      make(map[string]float64),
-				Confidence:         handlers.ConfidenceUnknown,
+				TotalCost:         0,
+				ProviderCosts:     make(map[string]float64),
+				Confidence:        handlers.ConfidenceUnknown,
 			},
 			want: []string{
 				"No resource changes",
@@ -131,13 +131,13 @@ func TestJSONFormatter_Format(t *testing.T) {
 
 	output := buf.String()
 
-	// Verify it's valid JSON
+	// Verify it's valid JSON.
 	var jsonResult JSONResult
 	if err := json.Unmarshal(buf.Bytes(), &jsonResult); err != nil {
 		t.Fatalf("Format() output is not valid JSON: %v", err)
 	}
 
-	// Verify content
+	// Verify content.
 	if jsonResult.TotalCost != 43.80 {
 		t.Errorf("JSON TotalCost = %v, want 43.80", jsonResult.TotalCost)
 	}
@@ -150,7 +150,7 @@ func TestJSONFormatter_Format(t *testing.T) {
 		t.Errorf("JSON Resource Address = %v, want aws_instance.example", jsonResult.Resources[0].Address)
 	}
 
-	// Verify JSON contains expected fields
+	// Verify JSON contains expected fields.
 	if !strings.Contains(output, "total_cost") {
 		t.Error("JSON output missing 'total_cost' field")
 	}

@@ -24,7 +24,7 @@ func TestNewS3Handler(t *testing.T) {
 func TestS3Handler_EstimateCost(t *testing.T) {
 	ctx := context.Background()
 
-	// Create test database and lookup engine
+	// Create test database and lookup engine.
 	db, err := cache.NewDB(cache.Config{})
 	if err != nil {
 		t.Fatalf("failed to create test database: %v", err)
@@ -71,7 +71,7 @@ func TestS3Handler_EstimateCost(t *testing.T) {
 				t.Errorf("EstimateCost() Confidence = %v, want %v", estimate.Confidence, tt.wantConfidence)
 			}
 
-			// S3 costs are 0 in MVP (requires usage-based modeling)
+			// S3 costs are 0 in MVP (requires usage-based modeling).
 			if estimate.Cost != 0 {
 				t.Errorf("EstimateCost() Cost = %v, want 0 (MVP placeholder)", estimate.Cost)
 			}

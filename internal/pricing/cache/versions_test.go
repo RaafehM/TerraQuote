@@ -19,7 +19,7 @@ func TestCreateVersion(t *testing.T) {
 		t.Fatalf("Failed to create version: %v", err)
 	}
 
-	// Verify version was created
+	// Verify version was created.
 	version, err := db.GetVersion("aws", "v1.0.0")
 	if err != nil {
 		t.Fatalf("Failed to get version: %v", err)
@@ -56,7 +56,7 @@ func TestCreateVersionDuplicate(t *testing.T) {
 		t.Fatalf("Failed to create version: %v", err)
 	}
 
-	// Attempt to create duplicate - should fail
+	// Attempt to create duplicate - should fail.
 	err = db.CreateVersion("v1.0.0", "aws", 200)
 	if err == nil {
 		t.Error("Expected error when creating duplicate version, got nil")
@@ -71,7 +71,7 @@ func TestGetLatestVersion(t *testing.T) {
 	}
 	defer db.Close()
 
-	// Create multiple versions with delays to ensure different timestamps
+	// Create multiple versions with delays to ensure different timestamps.
 	err = db.CreateVersion("v1.0.0", "aws", 100)
 	if err != nil {
 		t.Fatalf("Failed to create version: %v", err)
@@ -91,7 +91,7 @@ func TestGetLatestVersion(t *testing.T) {
 		t.Fatalf("Failed to create version: %v", err)
 	}
 
-	// Get latest version
+	// Get latest version.
 	latest, err := db.GetLatestVersion("aws")
 	if err != nil {
 		t.Fatalf("Failed to get latest version: %v", err)
@@ -135,7 +135,7 @@ func TestListVersions(t *testing.T) {
 	}
 	defer db.Close()
 
-	// Create multiple versions with delays to ensure different timestamps
+	// Create multiple versions with delays to ensure different timestamps.
 	err = db.CreateVersion("v1.0.0", "aws", 100)
 	if err != nil {
 		t.Fatalf("Failed to create version: %v", err)
@@ -155,7 +155,7 @@ func TestListVersions(t *testing.T) {
 		t.Fatalf("Failed to create version: %v", err)
 	}
 
-	// List versions
+	// List versions.
 	list, err := db.ListVersions("aws")
 	if err != nil {
 		t.Fatalf("Failed to list versions: %v", err)
@@ -165,7 +165,7 @@ func TestListVersions(t *testing.T) {
 		t.Errorf("Expected 3 versions, got %d", len(list))
 	}
 
-	// Verify order (newest first)
+	// Verify order (newest first).
 	if list[0].Version != "v1.2.0" {
 		t.Errorf("Expected first version to be 'v1.2.0', got '%s'", list[0].Version)
 	}
@@ -245,7 +245,7 @@ func TestCountVersions(t *testing.T) {
 	}
 	defer db.Close()
 
-	// Create multiple versions
+	// Create multiple versions.
 	for i := 0; i < 5; i++ {
 		err = db.CreateVersion(fmt.Sprintf("v1.%d.0", i), "aws", 100+i)
 		if err != nil {
@@ -290,7 +290,7 @@ func TestVersionMultipleProviders(t *testing.T) {
 	}
 	defer db.Close()
 
-	// Create versions for different providers
+	// Create versions for different providers.
 	err = db.CreateVersion("v1.0.0", "aws", 100)
 	if err != nil {
 		t.Fatalf("Failed to create AWS version: %v", err)
@@ -306,7 +306,7 @@ func TestVersionMultipleProviders(t *testing.T) {
 		t.Fatalf("Failed to create GCP version: %v", err)
 	}
 
-	// Verify each provider has its own version
+	// Verify each provider has its own version.
 	awsVersion, err := db.GetVersion("aws", "v1.0.0")
 	if err != nil {
 		t.Fatalf("Failed to get AWS version: %v", err)

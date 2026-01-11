@@ -12,16 +12,16 @@ import (
 	"strings"
 	"time"
 
+	"errors"
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/config"
 	"github.com/aws/aws-sdk-go-v2/credentials"
 	"github.com/aws/aws-sdk-go-v2/service/s3"
 	"github.com/aws/aws-sdk-go-v2/service/s3/types"
-	"errors"
 )
 
 // S3Config holds configuration for S3 storage.
-// This backend stores pricing cache artifacts in an AWS S3 bucket, enabling
+// This backend stores pricing cache artifacts in an AWS S3 bucket, enabling.
 // sharing across teams and CI/CD pipelines. Artifacts are stored as S3 objects
 // with metadata stored in S3 object metadata.
 type S3Config struct {
@@ -57,7 +57,7 @@ type S3Config struct {
 
 // S3Backend implements StorageBackend using AWS S3.
 // Artifacts are stored as S3 objects with metadata stored in S3 object metadata.
-// This backend supports compression, pagination for listings, and automatic
+// This backend supports compression, pagination for listings, and automatic.
 // checksum calculation and storage.
 type S3Backend struct {
 	// client is the AWS S3 client used for all S3 operations.
@@ -82,18 +82,18 @@ func NewS3Backend(cfg S3Config) (*S3Backend, error) {
 		return nil, ErrInvalidConfig{Message: "Bucket is required for S3 storage backend"}
 	}
 
-	// Set default region if not specified
+	// Set default region if not specified.
 	region := cfg.Region
 	if region == "" {
 		region = "us-east-1"
 	}
 
-	// Build AWS config options
+	// Build AWS config options.
 	opts := []func(*config.LoadOptions) error{
 		config.WithRegion(region),
 	}
 
-	// Use static credentials if provided
+	// Use static credentials if provided.
 	if cfg.AccessKeyID != "" && cfg.SecretAccessKey != "" {
 		opts = append(opts, config.WithCredentialsProvider(
 			aws.NewCredentialsCache(credentials.NewStaticCredentialsProvider(
@@ -103,23 +103,23 @@ func NewS3Backend(cfg S3Config) (*S3Backend, error) {
 			)),
 		))
 	} else if cfg.Profile != "" {
-		// Use specific profile
+		// Use specific profile.
 		opts = append(opts, config.WithSharedConfigProfile(cfg.Profile))
 	}
 
-	// Load AWS config
+	// Load AWS config.
 	awsCfg, err := config.LoadDefaultConfig(context.Background(), opts...)
 	if err != nil {
 		return nil, fmt.Errorf("failed to load AWS config: %w", err)
 	}
 
-	// Create S3 client
+	// Create S3 client.
 	client := s3.NewFromConfig(awsCfg)
 
-	// Normalize prefix (remove leading/trailing slashes, add trailing slash)
+	// Normalize prefix (remove leading/trailing slashes, add trailing slash).
 	prefix := strings.Trim(cfg.Prefix, "/")
 	if prefix != "" {
-		prefix = prefix + "/"
+		prefix += "/"
 	}
 
 	return &S3Backend{
@@ -132,14 +132,14 @@ func NewS3Backend(cfg S3Config) (*S3Backend, error) {
 
 // Upload uploads an artifact to S3.
 // The artifact is stored as an S3 object with metadata stored in S3 object metadata.
-// If compression is enabled, the artifact is gzip-compressed before upload and
+// If compression is enabled, the artifact is gzip-compressed before upload and.
 // the .gz extension is added to the key. SHA256 checksum is calculated and stored
 // in both the metadata and S3 object metadata for verification.
 func (b *S3Backend) Upload(ctx context.Context, name string, reader io.Reader, metadata Metadata) (string, error) {
 	key := b.prefix + name
 
 	// Read all data first to calculate checksum and optionally compress.
-	// We need to read the entire artifact to compute the SHA256 checksum,
+	// We need to read the entire artifact to compute the SHA256 checksum,.
 	// and compression also requires the full data in memory.
 	data, err := io.ReadAll(reader)
 	if err != nil {
@@ -147,7 +147,7 @@ func (b *S3Backend) Upload(ctx context.Context, name string, reader io.Reader, m
 	}
 
 	// Calculate SHA256 checksum for integrity verification.
-	// The checksum is stored in S3 object metadata and can be used by downloaders
+	// The checksum is stored in S3 object metadata and can be used by downloaders.
 	// to verify the artifact wasn't corrupted during upload or storage.
 	hasher := sha256.New()
 	hasher.Write(data)
@@ -169,14 +169,14 @@ func (b *S3Backend) Upload(ctx context.Context, name string, reader io.Reader, m
 		}
 		body = bytes.NewReader(compressed.Bytes())
 		contentType = "application/gzip"
-		key = key + ".gz"
+		key += ".gz"
 	}
 
-	// Update metadata
+	// Update metadata.
 	metadata.Checksum = checksum
 	metadata.Size = int64(body.Size())
 
-	// Prepare metadata for S3
+	// Prepare metadata for S3.
 	metadataMap := make(map[string]string)
 	metadataMap["version"] = metadata.Version
 	metadataMap["checksum"] = metadata.Checksum
@@ -188,7 +188,7 @@ func (b *S3Backend) Upload(ctx context.Context, name string, reader io.Reader, m
 		}
 	}
 
-	// Upload to S3
+	// Upload to S3.
 	_, err = b.client.PutObject(ctx, &s3.PutObjectInput{
 		Bucket:      aws.String(b.bucket),
 		Key:         aws.String(key),
@@ -208,7 +208,7 @@ func (b *S3Backend) Upload(ctx context.Context, name string, reader io.Reader, m
 // from S3 object metadata. If the artifact was compressed during upload, it should be
 // decompressed by the caller (the backend doesn't automatically decompress).
 //
-// Returns a reader for the artifact content (caller must close it), the metadata,
+// Returns a reader for the artifact content (caller must close it), the metadata,.
 // and any error encountered during download.
 func (b *S3Backend) Download(ctx context.Context, path string) (io.ReadCloser, Metadata, error) {
 	key := path
@@ -216,7 +216,7 @@ func (b *S3Backend) Download(ctx context.Context, path string) (io.ReadCloser, M
 		key = b.prefix + key
 	}
 
-	// Get object
+	// Get object.
 	result, err := b.client.GetObject(ctx, &s3.GetObjectInput{
 		Bucket: aws.String(b.bucket),
 		Key:    aws.String(key),
@@ -225,9 +225,9 @@ func (b *S3Backend) Download(ctx context.Context, path string) (io.ReadCloser, M
 		return nil, Metadata{}, fmt.Errorf("failed to download from S3: %w", err)
 	}
 
-	// Extract metadata from S3 metadata
+	// Extract metadata from S3 metadata.
 	metadata := Metadata{
-		Size: *result.ContentLength,
+		Size:  *result.ContentLength,
 		Extra: make(map[string]string),
 	}
 
@@ -253,12 +253,12 @@ func (b *S3Backend) Download(ctx context.Context, path string) (io.ReadCloser, M
 		}
 	}
 
-	// If LastModified is available, use it for date
+	// If LastModified is available, use it for date.
 	if result.LastModified != nil && metadata.Date.IsZero() {
 		metadata.Date = *result.LastModified
 	}
 
-	// Decompress if needed
+	// Decompress if needed.
 	reader := result.Body
 	if strings.HasSuffix(key, ".gz") {
 		gzReader, err := gzip.NewReader(reader)
@@ -321,21 +321,21 @@ func (b *S3Backend) List(ctx context.Context, prefix string) ([]ArtifactInfo, er
 		}
 
 		for _, obj := range page.Contents {
-			// Skip directories (keys ending with /)
+			// Skip directories (keys ending with /).
 			if strings.HasSuffix(*obj.Key, "/") {
 				continue
 			}
 
-			// Get relative path
+			// Get relative path.
 			relPath := strings.TrimPrefix(*obj.Key, b.prefix)
 
-			// Get object metadata
+			// Get object metadata.
 			result, err := b.client.HeadObject(ctx, &s3.HeadObjectInput{
 				Bucket: aws.String(b.bucket),
 				Key:    obj.Key,
 			})
 			if err != nil {
-				// If we can't get metadata, create basic metadata
+				// If we can't get metadata, create basic metadata.
 				metadata := Metadata{
 					Size: *obj.Size,
 					Date: *obj.LastModified,
@@ -347,10 +347,10 @@ func (b *S3Backend) List(ctx context.Context, prefix string) ([]ArtifactInfo, er
 				continue
 			}
 
-			// Extract metadata
+			// Extract metadata.
 			metadata := Metadata{
-				Size: *obj.Size,
-				Date: *obj.LastModified,
+				Size:  *obj.Size,
+				Date:  *obj.LastModified,
 				Extra: make(map[string]string),
 			}
 
@@ -408,7 +408,7 @@ func (b *S3Backend) Delete(ctx context.Context, path string) error {
 }
 
 // Exists checks if an artifact exists in S3.
-// This uses S3's HeadObject operation, which is a lightweight check that
+// This uses S3's HeadObject operation, which is a lightweight check that.
 // doesn't download the object contents. Returns true if the object exists,
 // false if it doesn't, and an error if the check fails.
 func (b *S3Backend) Exists(ctx context.Context, path string) (bool, error) {

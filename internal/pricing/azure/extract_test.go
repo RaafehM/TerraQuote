@@ -131,7 +131,7 @@ func TestExtractPricingData_ZeroPrice(t *testing.T) {
 		t.Fatalf("ExtractPricingData() error = %v", err)
 	}
 
-	// Zero prices should be skipped
+	// Zero prices should be skipped.
 	if len(prices) != 0 {
 		t.Errorf("ExtractPricingData() returned %d prices, want 0 (zero prices should be skipped)", len(prices))
 	}
@@ -156,7 +156,7 @@ func TestExtractPricingData_MissingFields(t *testing.T) {
 		t.Fatalf("ExtractPricingData() error = %v", err)
 	}
 
-	// Should still extract price even with missing optional fields
+	// Should still extract price even with missing optional fields.
 	if len(prices) > 0 {
 		price := prices[0]
 		if price.Service != "vm" {
@@ -227,7 +227,7 @@ func TestExtractPricingData_NonConsumptionType(t *testing.T) {
 		t.Fatalf("ExtractPricingData() error = %v", err)
 	}
 
-	// Non-consumption types should be skipped for now
+	// Non-consumption types should be skipped for now.
 	if len(prices) != 0 {
 		t.Errorf("ExtractPricingData() returned %d prices, want 0 (non-consumption should be skipped)", len(prices))
 	}

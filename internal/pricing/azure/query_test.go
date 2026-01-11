@@ -17,7 +17,7 @@ func TestNewQueryBuilder(t *testing.T) {
 
 func TestQueryBuilder_WithService(t *testing.T) {
 	qb := NewQueryBuilder().WithService("Virtual Machines")
-	
+
 	query, err := qb.BuildQuery(DefaultBaseURL)
 	if err != nil {
 		t.Fatalf("BuildQuery() error = %v", err)
@@ -33,7 +33,7 @@ func TestQueryBuilder_WithService(t *testing.T) {
 
 func TestQueryBuilder_WithRegion(t *testing.T) {
 	qb := NewQueryBuilder().WithRegion("eastus")
-	
+
 	query, err := qb.BuildQuery(DefaultBaseURL)
 	if err != nil {
 		t.Fatalf("BuildQuery() error = %v", err)
@@ -46,7 +46,7 @@ func TestQueryBuilder_WithRegion(t *testing.T) {
 
 func TestQueryBuilder_WithSKU(t *testing.T) {
 	qb := NewQueryBuilder().WithSKU("Standard_D2s_v3")
-	
+
 	query, err := qb.BuildQuery(DefaultBaseURL)
 	if err != nil {
 		t.Fatalf("BuildQuery() error = %v", err)
@@ -59,7 +59,7 @@ func TestQueryBuilder_WithSKU(t *testing.T) {
 
 func TestQueryBuilder_WithArmSKU(t *testing.T) {
 	qb := NewQueryBuilder().WithArmSKU("Standard_D2s_v3")
-	
+
 	query, err := qb.BuildQuery(DefaultBaseURL)
 	if err != nil {
 		t.Fatalf("BuildQuery() error = %v", err)
@@ -72,7 +72,7 @@ func TestQueryBuilder_WithArmSKU(t *testing.T) {
 
 func TestQueryBuilder_WithServiceFamily(t *testing.T) {
 	qb := NewQueryBuilder().WithServiceFamily("Compute")
-	
+
 	query, err := qb.BuildQuery(DefaultBaseURL)
 	if err != nil {
 		t.Fatalf("BuildQuery() error = %v", err)
@@ -85,7 +85,7 @@ func TestQueryBuilder_WithServiceFamily(t *testing.T) {
 
 func TestQueryBuilder_WithType(t *testing.T) {
 	qb := NewQueryBuilder().WithType("Consumption")
-	
+
 	query, err := qb.BuildQuery(DefaultBaseURL)
 	if err != nil {
 		t.Fatalf("BuildQuery() error = %v", err)
@@ -101,7 +101,7 @@ func TestQueryBuilder_MultipleFilters(t *testing.T) {
 		WithService("Virtual Machines").
 		WithRegion("eastus").
 		WithType("Consumption")
-	
+
 	_, err := qb.BuildQuery(DefaultBaseURL)
 	if err != nil {
 		t.Fatalf("BuildQuery() error = %v", err)
@@ -124,7 +124,7 @@ func TestQueryBuilder_MultipleFilters(t *testing.T) {
 
 func TestQueryBuilder_WithPagination(t *testing.T) {
 	qb := NewQueryBuilder().WithPagination(10, 100)
-	
+
 	query, err := qb.BuildQuery(DefaultBaseURL)
 	if err != nil {
 		t.Fatalf("BuildQuery() error = %v", err)
@@ -140,7 +140,7 @@ func TestQueryBuilder_WithPagination(t *testing.T) {
 
 func TestQueryBuilder_WithOrderBy(t *testing.T) {
 	qb := NewQueryBuilder().WithOrderBy("retailPrice asc")
-	
+
 	query, err := qb.BuildQuery(DefaultBaseURL)
 	if err != nil {
 		t.Fatalf("BuildQuery() error = %v", err)
@@ -156,7 +156,7 @@ func TestQueryBuilder_WithOrderBy(t *testing.T) {
 
 func TestQueryBuilder_WithSelect(t *testing.T) {
 	qb := NewQueryBuilder().WithSelect("serviceName", "skuName", "retailPrice")
-	
+
 	query, err := qb.BuildQuery(DefaultBaseURL)
 	if err != nil {
 		t.Fatalf("BuildQuery() error = %v", err)
@@ -169,7 +169,7 @@ func TestQueryBuilder_WithSelect(t *testing.T) {
 
 func TestQueryBuilder_EmptyFilters(t *testing.T) {
 	qb := NewQueryBuilder()
-	
+
 	query, err := qb.BuildQuery(DefaultBaseURL)
 	if err != nil {
 		t.Fatalf("BuildQuery() error = %v", err)
@@ -182,7 +182,7 @@ func TestQueryBuilder_EmptyFilters(t *testing.T) {
 
 func TestQueryBuilder_InvalidBaseURL(t *testing.T) {
 	qb := NewQueryBuilder()
-	
+
 	_, err := qb.BuildQuery("://invalid-url")
 	if err == nil {
 		t.Error("BuildQuery() error = nil, want error for invalid URL")
@@ -253,13 +253,13 @@ func TestQueryBuilder_Chaining(t *testing.T) {
 		WithRegion("eastus").
 		WithPagination(0, 50).
 		WithOrderBy("retailPrice desc")
-	
+
 	query, err := qb.BuildQuery(DefaultBaseURL)
 	if err != nil {
 		t.Fatalf("BuildQuery() error = %v", err)
 	}
 
-	// Verify all parts are present
+	// Verify all parts are present.
 	if !strings.Contains(query, "serviceName") {
 		t.Error("BuildQuery() missing service filter")
 	}

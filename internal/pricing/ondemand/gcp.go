@@ -14,7 +14,7 @@ import (
 )
 
 // GCPBackend implements QueryBackend for GCP.
-// This backend queries the GCP Cloud Billing Catalog API on-demand for specific resources
+// This backend queries the GCP Cloud Billing Catalog API on-demand for specific resources.
 // when pricing data is not available in the local cache.
 type GCPBackend struct {
 	// client is the GCP Cloud Billing API client used to query pricing data.
@@ -30,11 +30,11 @@ func NewGCPBackend(client *gcp.Client) *GCPBackend {
 }
 
 // Query queries pricing information for a specific GCP resource.
-// This performs an on-demand query to the GCP Cloud Billing Catalog API for the exact resource
+// This performs an on-demand query to the GCP Cloud Billing Catalog API for the exact resource.
 // specified in the request (service, SKU, region). This is slower than cache lookups
 // but ensures we get the latest pricing data when the cache is unavailable.
 //
-// The function maps the service name to a GCP service ID, filters SKUs by the requested
+// The function maps the service name to a GCP service ID, filters SKUs by the requested.
 // SKU and region, and extracts pricing data from the matching SKU. GCP's tiered pricing
 // is simplified to the base tier price for cost estimation.
 func (b *GCPBackend) Query(ctx context.Context, req QueryRequest) (*QueryResult, error) {
@@ -47,7 +47,7 @@ func (b *GCPBackend) Query(ctx context.Context, req QueryRequest) (*QueryResult,
 	}
 
 	// Map service name (e.g., "compute") to GCP service ID (e.g., "6F81-5844-456A").
-	// The service name in the request is our normalized format, but GCP API
+	// The service name in the request is our normalized format, but GCP API.
 	// requires the service ID for listing SKUs.
 	serviceID := mapServiceToGCPID(req.Service)
 	if serviceID == "" {
@@ -67,14 +67,14 @@ func (b *GCPBackend) Query(ctx context.Context, req QueryRequest) (*QueryResult,
 	}
 
 	// Find the exact matching SKU in the filtered list.
-	// GCP SKU names follow the format "services/{service}/skus/{sku-id}",
+	// GCP SKU names follow the format "services/{service}/skus/{sku-id}",.
 	// so we extract the SKU ID from the name for comparison.
 	for _, sku := range filteredSKUs {
 		// Extract SKU ID from name (format: services/{service}/skus/{sku-id}).
 		// We also check the SkuId field directly as a fallback.
 		skuID := extractSKUIDFromName(sku.Name)
 		if skuID == req.SKU || sku.SkuId == req.SKU {
-			// Extract pricing data
+			// Extract pricing data.
 			prices, err := gcp.ExtractPricingDataBatch([]*billingpb.Sku{sku})
 			if err != nil {
 				continue
@@ -82,7 +82,7 @@ func (b *GCPBackend) Query(ctx context.Context, req QueryRequest) (*QueryResult,
 
 			if len(prices) > 0 {
 				price := prices[0]
-				// Override region if specified
+				// Override region if specified.
 				if req.Region != "" {
 					price.Region = req.Region
 				}
@@ -124,25 +124,25 @@ func (b *GCPBackend) SupportsProvider(provider pricing.Provider) bool {
 
 // mapServiceToGCPID maps a service name to GCP service ID.
 func mapServiceToGCPID(service string) string {
-	// Common service mappings
+	// Common service mappings.
 	mappings := map[string]string{
-		"compute":     "6F81-5844-456A", // Compute Engine
-		"storage":     "95FF-2EF5-5EA1", // Cloud Storage
-		"sql":         "9662-B71E-5B3F", // Cloud SQL
-		"bigquery":    "95FE-1F90-5E9F", // BigQuery
-		"gke":         "E2D5-5B97-5E9F", // GKE
-		"cloudrun":    "E2D5-5B97-5E9E", // Cloud Run
+		"compute":       "6F81-5844-456A", // Compute Engine
+		"storage":       "95FF-2EF5-5EA1", // Cloud Storage
+		"sql":           "9662-B71E-5B3F", // Cloud SQL
+		"bigquery":      "95FE-1F90-5E9F", // BigQuery
+		"gke":           "E2D5-5B97-5E9F", // GKE
+		"cloudrun":      "E2D5-5B97-5E9E", // Cloud Run
 		"computeengine": "6F81-5844-456A",
-		"cloudstorage": "95FF-2EF5-5EA1",
+		"cloudstorage":  "95FF-2EF5-5EA1",
 		"cloudsql":      "9662-B71E-5B3F",
 	}
 
-	// Try exact match first
+	// Try exact match first.
 	if id, ok := mappings[service]; ok {
 		return id
 	}
 
-	// Try case-insensitive match
+	// Try case-insensitive match.
 	serviceLower := strings.ToLower(service)
 	for k, v := range mappings {
 		if strings.ToLower(k) == serviceLower {

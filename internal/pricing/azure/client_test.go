@@ -57,7 +57,7 @@ func TestNewClient_CustomTimeout(t *testing.T) {
 }
 
 func TestNewClient_ServicePrincipal(t *testing.T) {
-	// Skip if credentials not provided
+	// Skip if credentials not provided.
 	if os.Getenv("AZURE_CLIENT_ID") == "" {
 		t.Skip("Skipping test: AZURE_CLIENT_ID not set")
 	}
@@ -70,7 +70,7 @@ func TestNewClient_ServicePrincipal(t *testing.T) {
 	})
 
 	if err != nil {
-		// If credentials are invalid, that's OK - we're testing the client creation
+		// If credentials are invalid, that's OK - we're testing the client creation.
 		t.Logf("NewClient() with service principal returned error (expected if credentials invalid): %v", err)
 		return
 	}
@@ -86,7 +86,7 @@ func TestNewClient_ServicePrincipal(t *testing.T) {
 }
 
 func TestNewClient_ManagedIdentity(t *testing.T) {
-	// Skip if not running on Azure (managed identity only works on Azure)
+	// Skip if not running on Azure (managed identity only works on Azure).
 	if os.Getenv("AZURE_CLIENT_ID") == "" {
 		t.Skip("Skipping test: not running on Azure")
 	}
@@ -97,7 +97,7 @@ func TestNewClient_ManagedIdentity(t *testing.T) {
 	})
 
 	if err != nil {
-		// If managed identity is not available, that's OK
+		// If managed identity is not available, that's OK.
 		t.Logf("NewClient() with managed identity returned error (expected if not on Azure): %v", err)
 		return
 	}
@@ -108,17 +108,17 @@ func TestNewClient_ManagedIdentity(t *testing.T) {
 }
 
 func TestNewClient_EnvironmentVariables(t *testing.T) {
-	// Save original env vars
+	// Save original env vars.
 	originalClientID := os.Getenv("AZURE_CLIENT_ID")
 	originalClientSecret := os.Getenv("AZURE_CLIENT_SECRET")
 	originalTenantID := os.Getenv("AZURE_TENANT_ID")
 
-	// Set test env vars
+	// Set test env vars.
 	os.Setenv("AZURE_CLIENT_ID", "test-client-id")
 	os.Setenv("AZURE_CLIENT_SECRET", "test-client-secret")
 	os.Setenv("AZURE_TENANT_ID", "test-tenant-id")
 	defer func() {
-		// Restore original env vars
+		// Restore original env vars.
 		if originalClientID != "" {
 			os.Setenv("AZURE_CLIENT_ID", originalClientID)
 		} else {
@@ -139,7 +139,7 @@ func TestNewClient_EnvironmentVariables(t *testing.T) {
 	ctx := context.Background()
 	client, err := NewClient(ctx, Config{})
 
-	// Should succeed even with invalid credentials (public API)
+	// Should succeed even with invalid credentials (public API).
 	if err != nil {
 		t.Fatalf("NewClient() error = %v, want nil", err)
 	}
@@ -183,7 +183,7 @@ func TestClient_GetCredential_NoAuth(t *testing.T) {
 	}
 
 	credential := client.GetCredential()
-	// Credential can be nil for public API
+	// Credential can be nil for public API.
 	if credential != nil {
 		t.Log("GetCredential() returned credential (optional for public API)")
 	}

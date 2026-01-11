@@ -10,7 +10,7 @@ import (
 	"github.com/raafeh/terraquote/internal/pricing/cache"
 )
 
-// IncrementalSync performs an incremental sync by only fetching pricing data
+// IncrementalSync performs an incremental sync by only fetching pricing data.
 // that has changed since the last sync. This is more efficient than full syncs
 // when pricing data hasn't changed significantly.
 //
@@ -23,7 +23,7 @@ type IncrementalSync struct {
 }
 
 // NewIncrementalSync creates a new incremental sync instance.
-// The database connection is used to retrieve last sync times and version information
+// The database connection is used to retrieve last sync times and version information.
 // to determine what data needs to be synced.
 func NewIncrementalSync(db *cache.DB) *IncrementalSync {
 	return &IncrementalSync{
@@ -49,7 +49,7 @@ type IncrementalSyncConfig struct {
 // GetLastSyncTime retrieves the timestamp of the last successful sync for a provider.
 // This is used to determine the starting point for incremental syncs.
 //
-// Returns the sync time from the most recent version record, or a zero time
+// Returns the sync time from the most recent version record, or a zero time.
 // if no previous sync exists for the provider.
 func (is *IncrementalSync) GetLastSyncTime(ctx context.Context, provider pricing.Provider) (time.Time, error) {
 	version, err := is.db.GetLatestVersion(string(provider))
@@ -57,7 +57,7 @@ func (is *IncrementalSync) GetLastSyncTime(ctx context.Context, provider pricing
 		return time.Time{}, fmt.Errorf("failed to get latest version: %w", err)
 	}
 	if version == nil {
-		// No previous version found - return zero time
+		// No previous version found - return zero time.
 		return time.Time{}, nil
 	}
 
@@ -76,9 +76,9 @@ func (is *IncrementalSync) GetLastSyncTime(ctx context.Context, provider pricing
 //   - error: any error encountered during the check
 //
 // The decision is based on:
-//   1. ForceFullSync flag (if true, always returns false)
-//   2. Existence of previous sync (if none, full sync needed)
-//   3. Time since last sync (if > 24 hours, full sync recommended)
+//  1. ForceFullSync flag (if true, always returns false)
+//  2. Existence of previous sync (if none, full sync needed)
+//  3. Time since last sync (if > 24 hours, full sync recommended)
 func (is *IncrementalSync) ShouldPerformIncrementalSync(ctx context.Context, config IncrementalSyncConfig) (bool, time.Time, error) {
 	if config.ForceFullSync {
 		return false, time.Time{}, nil
@@ -89,12 +89,12 @@ func (is *IncrementalSync) ShouldPerformIncrementalSync(ctx context.Context, con
 		return false, time.Time{}, fmt.Errorf("failed to get last sync time: %w", err)
 	}
 
-	// If no previous sync, must do full sync
+	// If no previous sync, must do full sync.
 	if lastSyncTime.IsZero() {
 		return false, time.Time{}, nil
 	}
 
-	// Use provided Since time if available, otherwise use last sync time
+	// Use provided Since time if available, otherwise use last sync time.
 	sinceTime := config.Since
 	if sinceTime.IsZero() {
 		sinceTime = lastSyncTime
@@ -109,7 +109,7 @@ func (is *IncrementalSync) ShouldPerformIncrementalSync(ctx context.Context, con
 	// This threshold can be made configurable in the future if needed.
 	timeSinceLastSync := time.Since(lastSyncTime)
 	if timeSinceLastSync > 24*time.Hour {
-		// Too much time has passed, recommend full sync for data freshness
+		// Too much time has passed, recommend full sync for data freshness.
 		return false, time.Time{}, nil
 	}
 
@@ -117,31 +117,31 @@ func (is *IncrementalSync) ShouldPerformIncrementalSync(ctx context.Context, con
 }
 
 // DetectChangedEntries identifies pricing entries that may have changed.
-// This is a placeholder for future implementation where we can compare
+// This is a placeholder for future implementation where we can compare.
 // cached entries with API responses to detect changes more intelligently.
 //
 // Currently, this returns all entries for the provider. A full implementation would:
-//   1. Query the cache for entries updated after 'since'
-//   2. Compare cached entries with fresh API responses
-//   3. Return a list of SKU/entry identifiers that have actually changed
+//  1. Query the cache for entries updated after 'since'
+//  2. Compare cached entries with fresh API responses
+//  3. Return a list of SKU/entry identifiers that have actually changed
 //
-// This would enable true incremental syncs that only fetch changed data,
+// This would enable true incremental syncs that only fetch changed data,.
 // rather than re-fetching all data and relying on upsert behavior.
 func (is *IncrementalSync) DetectChangedEntries(ctx context.Context, provider pricing.Provider, since time.Time) ([]string, error) {
-	// For now, we return all entries for the provider
+	// For now, we return all entries for the provider.
 	// In a full implementation, this would:
 	// 1. Query the cache for entries updated after 'since'
 	// 2. Compare with API responses
 	// 3. Return list of SKUs/entries that have changed
 
-	// Get entries for the provider
+	// Get entries for the provider.
 	entries, err := is.db.ListPricingEntries(string(provider), "", "", "")
 	if err != nil {
 		return nil, fmt.Errorf("failed to list entries: %w", err)
 	}
 
 	// Extract unique identifiers in the format "provider:service:sku:region".
-	// This creates a canonical identifier for each pricing entry that can be
+	// This creates a canonical identifier for each pricing entry that can be.
 	// used to track changes across syncs.
 	changedIDs := make([]string, 0, len(entries))
 	seen := make(map[string]bool)
@@ -157,7 +157,7 @@ func (is *IncrementalSync) DetectChangedEntries(ctx context.Context, provider pr
 }
 
 // RecordSyncCompletion records the completion of a sync operation.
-// This creates a new version record in the database, marking when the sync occurred
+// This creates a new version record in the database, marking when the sync occurred.
 // and how many entries were processed. This version record is used by future
 // incremental syncs to determine what has changed.
 //
@@ -189,10 +189,10 @@ type SyncStatistics struct {
 }
 
 // GetSyncStatistics returns statistics for a provider's sync operations.
-// This aggregates information from version tracking and entry counts to provide
+// This aggregates information from version tracking and entry counts to provide.
 // a comprehensive view of sync status and history.
 //
-// Returns an empty statistics struct (with zero LastSyncTime) if no syncs have
+// Returns an empty statistics struct (with zero LastSyncTime) if no syncs have.
 // been performed for the provider yet.
 func (is *IncrementalSync) GetSyncStatistics(ctx context.Context, provider pricing.Provider) (*SyncStatistics, error) {
 	version, err := is.db.GetLatestVersion(string(provider))
@@ -200,7 +200,7 @@ func (is *IncrementalSync) GetSyncStatistics(ctx context.Context, provider prici
 		return nil, fmt.Errorf("failed to get latest version: %w", err)
 	}
 	if version == nil {
-		// No version found - return empty statistics
+		// No version found - return empty statistics.
 		return &SyncStatistics{
 			Provider: provider,
 		}, nil
@@ -208,7 +208,7 @@ func (is *IncrementalSync) GetSyncStatistics(ctx context.Context, provider prici
 
 	lastSyncTime := time.Unix(0, int64(version.SyncedAt)*int64(time.Millisecond))
 
-	// Count total entries for this provider
+	// Count total entries for this provider.
 	totalEntries, err := is.db.CountPricingEntries(string(provider), "", "", "")
 	if err != nil {
 		return nil, fmt.Errorf("failed to count entries: %w", err)

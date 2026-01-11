@@ -24,7 +24,7 @@ func TestNewStorageHandler(t *testing.T) {
 func TestStorageHandler_EstimateCost(t *testing.T) {
 	ctx := context.Background()
 
-	// Create test database and lookup engine
+	// Create test database and lookup engine.
 	db, err := cache.NewDB(cache.Config{})
 	if err != nil {
 		t.Fatalf("failed to create test database: %v", err)
@@ -52,9 +52,9 @@ func TestStorageHandler_EstimateCost(t *testing.T) {
 		{
 			name: "Storage account with tier and replication",
 			resourceConfig: map[string]interface{}{
-				"location":                  "eastus",
-				"account_tier":              "Standard",
-				"account_replication_type":  "LRS",
+				"location":                 "eastus",
+				"account_tier":             "Standard",
+				"account_replication_type": "LRS",
 			},
 			wantConfidence: handlers.ConfidenceUnknown,
 		},
@@ -80,7 +80,7 @@ func TestStorageHandler_EstimateCost(t *testing.T) {
 				t.Errorf("EstimateCost() Confidence = %v, want %v", estimate.Confidence, tt.wantConfidence)
 			}
 
-			// Azure Storage costs are 0 in MVP (requires usage-based modeling)
+			// Azure Storage costs are 0 in MVP (requires usage-based modeling).
 			if estimate.Cost != 0 {
 				t.Errorf("EstimateCost() Cost = %v, want 0 (MVP placeholder)", estimate.Cost)
 			}

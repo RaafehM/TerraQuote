@@ -10,7 +10,7 @@ import (
 )
 
 // ValidationError represents a validation error for a pricing entry.
-// This provides structured error information that can be used to identify
+// This provides structured error information that can be used to identify.
 // which field failed validation and why, making it easier to fix invalid data.
 type ValidationError struct {
 	// Field is the name of the field that failed validation (e.g., "provider", "amount").
@@ -41,32 +41,32 @@ func (e *ValidationError) Error() string {
 func ValidatePrice(price pricing.Price) []error {
 	var errors []error
 
-	// Validate provider
+	// Validate provider.
 	if err := validateProvider(price.Provider); err != nil {
 		errors = append(errors, err)
 	}
 
-	// Validate service
+	// Validate service.
 	if err := validateService(price.Service); err != nil {
 		errors = append(errors, err)
 	}
 
-	// Validate SKU
+	// Validate SKU.
 	if err := validateSKU(price.Provider, price.SKU); err != nil {
 		errors = append(errors, err)
 	}
 
-	// Validate region
+	// Validate region.
 	if err := validateRegion(price.Provider, price.Region); err != nil {
 		errors = append(errors, err)
 	}
 
-	// Validate amount
+	// Validate amount.
 	if err := validateAmount(price.Amount); err != nil {
 		errors = append(errors, err)
 	}
 
-	// Validate unit
+	// Validate unit.
 	if err := validateUnit(price.Unit); err != nil {
 		errors = append(errors, err)
 	}
@@ -116,7 +116,7 @@ func validateService(service string) error {
 	}
 
 	// Service names should be alphanumeric with possible hyphens/underscores.
-	// This pattern ensures consistency and prevents injection of special characters
+	// This pattern ensures consistency and prevents injection of special characters.
 	// that could cause issues in queries or file paths.
 	servicePattern := regexp.MustCompile(`^[a-z0-9_-]+$`)
 	if !servicePattern.MatchString(strings.ToLower(service)) {
@@ -147,7 +147,7 @@ func validateSKU(provider, sku string) error {
 	}
 
 	// Basic SKU validation: must not be empty and must have reasonable length.
-	// The 256 character limit prevents excessively long SKU values that could indicate
+	// The 256 character limit prevents excessively long SKU values that could indicate.
 	// data corruption or incorrect extraction from API responses.
 	if len(sku) > 256 {
 		return &ValidationError{
@@ -264,7 +264,7 @@ func validateRegion(provider, region string) error {
 }
 
 // validateAmount validates the price amount.
-// The amount must be non-negative and within a reasonable maximum to prevent
+// The amount must be non-negative and within a reasonable maximum to prevent.
 // data corruption issues. It also checks for NaN and Infinity values which
 // indicate calculation errors or invalid data.
 func validateAmount(amount float64) error {
@@ -327,10 +327,10 @@ func validateUnit(unit string) error {
 }
 
 // ValidatePriceBatch validates a batch of pricing entries.
-// This is more efficient than calling ValidatePrice individually for each entry,
+// This is more efficient than calling ValidatePrice individually for each entry,.
 // and provides a comprehensive report of all validation errors in the batch.
 //
-// Returns a map where keys are indices into the prices slice, and values are
+// Returns a map where keys are indices into the prices slice, and values are.
 // slices of validation errors for that entry. An empty map indicates all entries are valid.
 func ValidatePriceBatch(prices []pricing.Price) map[int][]error {
 	errors := make(map[int][]error)
@@ -346,17 +346,17 @@ func ValidatePriceBatch(prices []pricing.Price) map[int][]error {
 }
 
 // HasValidationErrors checks if there are any validation errors in a batch.
-// This is a convenience function for quickly determining if a batch validation
+// This is a convenience function for quickly determining if a batch validation.
 // found any issues without needing to check the map length.
 func HasValidationErrors(errors map[int][]error) bool {
 	return len(errors) > 0
 }
 
 // FormatValidationErrors formats validation errors for display.
-// This creates a human-readable report of all validation errors in a batch,
+// This creates a human-readable report of all validation errors in a batch,.
 // making it easy to identify and fix data quality issues.
 //
-// The format includes the entry index and all errors for that entry,
+// The format includes the entry index and all errors for that entry,.
 // making it clear which entries need to be corrected.
 func FormatValidationErrors(errors map[int][]error) string {
 	if len(errors) == 0 {

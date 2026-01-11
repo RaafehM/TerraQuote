@@ -22,7 +22,7 @@ func TestServiceSyncConfig_Validation(t *testing.T) {
 }
 
 func TestSyncService_SinglePage(t *testing.T) {
-	// Create a mock HTTP server
+	// Create a mock HTTP server.
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		response := `{
 			"BillingCurrency": "USD",
@@ -55,8 +55,8 @@ func TestSyncService_SinglePage(t *testing.T) {
 
 	prices, err := client.SyncService(ctx, ServiceSyncConfig{
 		ServiceName: "Virtual Machines",
-		Region:     "eastus",
-		Type:       "Consumption",
+		Region:      "eastus",
+		Type:        "Consumption",
 	})
 	if err != nil {
 		t.Fatalf("SyncService() error = %v", err)
@@ -74,7 +74,7 @@ func TestSyncService_SinglePage(t *testing.T) {
 func TestSyncService_Pagination(t *testing.T) {
 	pageCount := 0
 	var serverURL string
-	// Create a mock HTTP server with pagination
+	// Create a mock HTTP server with pagination.
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		pageCount++
 		var response string
@@ -128,7 +128,7 @@ func TestSyncService_Pagination(t *testing.T) {
 
 	prices, err := client.SyncService(ctx, ServiceSyncConfig{
 		ServiceName: "Virtual Machines",
-		Type:       "Consumption",
+		Type:        "Consumption",
 	})
 	if err != nil {
 		t.Fatalf("SyncService() error = %v", err)
@@ -144,7 +144,7 @@ func TestSyncService_Pagination(t *testing.T) {
 }
 
 func TestSyncService_HTTPError(t *testing.T) {
-	// Create a mock HTTP server that returns an error
+	// Create a mock HTTP server that returns an error.
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusInternalServerError)
 		w.Write([]byte("Internal Server Error"))
@@ -161,7 +161,7 @@ func TestSyncService_HTTPError(t *testing.T) {
 
 	_, err = client.SyncService(ctx, ServiceSyncConfig{
 		ServiceName: "Virtual Machines",
-		Type:       "Consumption",
+		Type:        "Consumption",
 	})
 	if err == nil {
 		t.Error("SyncService() error = nil, want error for HTTP error")
@@ -469,12 +469,12 @@ func TestSyncAllServices(t *testing.T) {
 		t.Fatalf("SyncAllServices() error = %v", err)
 	}
 
-	// Should have called multiple services
+	// Should have called multiple services.
 	if serviceCount < 1 {
 		t.Errorf("Expected at least 1 service call, got %d", serviceCount)
 	}
 
-	// Should have prices from multiple services
+	// Should have prices from multiple services.
 	if len(prices) < serviceCount {
 		t.Errorf("Expected at least %d prices, got %d", serviceCount, len(prices))
 	}
@@ -482,7 +482,7 @@ func TestSyncAllServices(t *testing.T) {
 
 func TestSyncService_WithRegionFilter(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		// Verify that the region filter is in the query
+		// Verify that the region filter is in the query.
 		if !r.URL.Query().Has("$filter") {
 			w.WriteHeader(http.StatusBadRequest)
 			return
@@ -524,8 +524,8 @@ func TestSyncService_WithRegionFilter(t *testing.T) {
 
 	prices, err := client.SyncService(ctx, ServiceSyncConfig{
 		ServiceName: "Virtual Machines",
-		Region:     "eastus",
-		Type:       "Consumption",
+		Region:      "eastus",
+		Type:        "Consumption",
 	})
 	if err != nil {
 		t.Fatalf("SyncService() error = %v", err)

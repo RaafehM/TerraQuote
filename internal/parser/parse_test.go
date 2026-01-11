@@ -9,16 +9,16 @@ import (
 // getFixturePath returns the absolute path to a test fixture file.
 // It assumes the test is running from the project root.
 func getFixturePath(relativePath string) string {
-	// Get the project root by going up from internal/parser
+	// Get the project root by going up from internal/parser.
 	wd, err := os.Getwd()
 	if err != nil {
 		panic(err)
 	}
-	// If we're in internal/parser, go up to project root
+	// If we're in internal/parser, go up to project root.
 	if filepath.Base(wd) == "parser" {
 		return filepath.Join(wd, "..", "..", relativePath)
 	}
-	// Otherwise assume we're at project root
+	// Otherwise assume we're at project root.
 	return relativePath
 }
 
@@ -137,9 +137,9 @@ func TestParsePlanJSON(t *testing.T) {
 		checkFunc func(*testing.T, *Plan)
 	}{
 		{
-			name:    "valid plan JSON",
+			name:     "valid plan JSON",
 			jsonData: []byte(`{"format_version": "0.1", "resource_changes": []}`),
-			wantErr: false,
+			wantErr:  false,
 			checkFunc: func(t *testing.T, plan *Plan) {
 				if plan.FormatVersion != "0.1" {
 					t.Errorf("FormatVersion = %v, want 0.1", plan.FormatVersion)
@@ -147,19 +147,19 @@ func TestParsePlanJSON(t *testing.T) {
 			},
 		},
 		{
-			name:    "invalid JSON",
+			name:     "invalid JSON",
 			jsonData: []byte(`{invalid json}`),
-			wantErr: true,
+			wantErr:  true,
 		},
 		{
-			name:    "missing format_version",
+			name:     "missing format_version",
 			jsonData: []byte(`{"resource_changes": []}`),
-			wantErr: true,
+			wantErr:  true,
 		},
 		{
-			name:    "unsupported format version",
+			name:     "unsupported format version",
 			jsonData: []byte(`{"format_version": "99.99"}`),
-			wantErr: true,
+			wantErr:  true,
 		},
 	}
 
@@ -226,7 +226,7 @@ func TestValidatePlan(t *testing.T) {
 		{
 			name: "empty plan (no changes) is valid",
 			plan: &Plan{
-				FormatVersion:  "0.1",
+				FormatVersion:   "0.1",
 				ResourceChanges: []ResourceChange{},
 			},
 			wantErr: false,
@@ -252,23 +252,23 @@ func TestValidatePlan(t *testing.T) {
 }
 
 func TestParsePlanFile_FileErrors(t *testing.T) {
-	// Test file not found
+	// Test file not found.
 	_, err := ParsePlanFile("/nonexistent/path/plan.json")
 	if err == nil {
 		t.Error("expected error for non-existent file")
 	}
 
-	// Test permission error (if possible)
+	// Test permission error (if possible).
 	tmpDir := t.TempDir()
 	planFile := filepath.Join(tmpDir, "plan.json")
 	if err := os.WriteFile(planFile, []byte(`{"format_version": "0.1"}`), 0000); err != nil {
 		t.Fatalf("Failed to create test file: %v", err)
 	}
 
-	// On Unix systems, this should fail with permission error
-	// On Windows, it might succeed, so we just check it doesn't panic
+	// On Unix systems, this should fail with permission error.
+	// On Windows, it might succeed, so we just check it doesn't panic.
 	_, err = ParsePlanFile(planFile)
-	// We don't check the specific error type as it varies by OS
+	// We don't check the specific error type as it varies by OS.
 	if err == nil {
 		t.Log("Note: File permission test may not work on all systems")
 	}

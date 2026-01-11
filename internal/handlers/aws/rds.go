@@ -27,10 +27,10 @@ func NewRDSHandler() *RDSHandler {
 }
 
 // EstimateCost estimates the monthly cost for an AWS RDS database instance.
-// It extracts the instance class, engine, and region from the resource configuration
+// It extracts the instance class, engine, and region from the resource configuration.
 // and looks up pricing from the lookup engine.
 func (h *RDSHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
-	// Extract instance class
+	// Extract instance class.
 	instanceClass, ok := getStringValue(resourceConfig, "instance_class")
 	if !ok || instanceClass == "" {
 		return &handlers.Estimate{
@@ -41,23 +41,23 @@ func (h *RDSHandler) EstimateCost(ctx context.Context, resourceConfig map[string
 		}, nil
 	}
 
-	// Extract engine (optional, but helps with pricing lookup)
+	// Extract engine (optional, but helps with pricing lookup).
 	engine := h.extractEngine(resourceConfig)
 
-	// Extract region
+	// Extract region.
 	region := h.extractRegion(resourceConfig)
 	if region == "" {
 		region = "us-east-1" // Default region
 	}
 
-	// Build SKU for RDS pricing lookup
+	// Build SKU for RDS pricing lookup.
 	// RDS SKU format: "instanceClass-engine" or just "instanceClass"
 	sku := instanceClass
 	if engine != "" {
 		sku = fmt.Sprintf("%s-%s", instanceClass, engine)
 	}
 
-	// Build lookup request
+	// Build lookup request.
 	req := lookup.Request{
 		Provider: pricing.ProviderAWS,
 		Service:  "rds",
@@ -65,7 +65,7 @@ func (h *RDSHandler) EstimateCost(ctx context.Context, resourceConfig map[string
 		Region:   region,
 	}
 
-	// Look up pricing
+	// Look up pricing.
 	result, err := lookupEngine.Lookup(ctx, req)
 	if err != nil {
 		return &handlers.Estimate{
@@ -77,12 +77,12 @@ func (h *RDSHandler) EstimateCost(ctx context.Context, resourceConfig map[string
 	}
 
 	if !result.Found {
-		// Try without engine in SKU
+		// Try without engine in SKU.
 		if engine != "" {
 			req.SKU = instanceClass
 			result, err = lookupEngine.Lookup(ctx, req)
 			if err == nil && result.Found {
-				// Found with instance class only
+				// Found with instance class only.
 			} else {
 				return &handlers.Estimate{
 					Cost:       0,
@@ -101,10 +101,10 @@ func (h *RDSHandler) EstimateCost(ctx context.Context, resourceConfig map[string
 		}
 	}
 
-	// Calculate monthly cost based on unit
+	// Calculate monthly cost based on unit.
 	monthlyCost := h.calculateMonthlyCost(result.Price.Amount, result.Price.Unit)
 
-	// Determine confidence based on source
+	// Determine confidence based on source.
 	confidence := handlers.ConfidenceExact
 	if result.Source == lookup.SourceUnknown {
 		confidence = handlers.ConfidenceUnknown
@@ -130,7 +130,7 @@ func (h *RDSHandler) extractEngine(resourceConfig map[string]interface{}) string
 	// Engine might be specified in engine_version (e.g., "mysql", "postgres")
 	if engineVersion, ok := getStringValue(resourceConfig, "engine_version"); ok && engineVersion != "" {
 		// Extract engine from version string (e.g., "5.7.mysql_aurora.2.07.2" -> "mysql")
-		// This is a simplified extraction
+		// This is a simplified extraction.
 		parts := []string{"mysql", "postgres", "mariadb", "oracle", "sqlserver"}
 		for _, part := range parts {
 			if contains(engineVersion, part) {
@@ -144,12 +144,12 @@ func (h *RDSHandler) extractEngine(resourceConfig map[string]interface{}) string
 
 // extractRegion extracts the AWS region from the resource configuration.
 func (h *RDSHandler) extractRegion(resourceConfig map[string]interface{}) string {
-	// Try region attribute first
+	// Try region attribute first.
 	if region, ok := getStringValue(resourceConfig, "region"); ok && region != "" {
 		return normalizeRegion(region)
 	}
 
-	// Try availability_zone (extract region from AZ)
+	// Try availability_zone (extract region from AZ).
 	if az, ok := getStringValue(resourceConfig, "availability_zone"); ok && az != "" {
 		az = strings.TrimSpace(az)
 		lastDash := strings.LastIndex(az, "-")
@@ -167,7 +167,7 @@ func (h *RDSHandler) extractRegion(resourceConfig map[string]interface{}) string
 		}
 	}
 
-	// Try provider config
+	// Try provider config.
 	if provider, ok := resourceConfig["provider"].(map[string]interface{}); ok {
 		if region, ok := getStringValue(provider, "region"); ok && region != "" {
 			return normalizeRegion(region)

@@ -30,9 +30,9 @@ type Metadata struct {
 }
 
 // StorageBackend is the interface for artifact storage backends.
-// This provides a pluggable storage system that supports multiple backends
+// This provides a pluggable storage system that supports multiple backends.
 // (local filesystem, S3, GitHub Releases) with a common interface.
-// Implementations handle backend-specific details like authentication, compression,
+// Implementations handle backend-specific details like authentication, compression,.
 // and metadata storage.
 type StorageBackend interface {
 	// Upload uploads an artifact to the storage backend.
@@ -43,7 +43,7 @@ type StorageBackend interface {
 
 	// Download downloads an artifact from the storage backend.
 	// The artifact is identified by its path/identifier.
-	// Returns a reader for the artifact content (caller must close it), the metadata,
+	// Returns a reader for the artifact content (caller must close it), the metadata,.
 	// and any error encountered during download.
 	Download(ctx context.Context, path string) (io.ReadCloser, Metadata, error)
 
@@ -91,10 +91,10 @@ type Config struct {
 }
 
 // NewStorageBackend creates a new storage backend based on the configuration.
-// This is a factory function that instantiates the appropriate backend implementation
+// This is a factory function that instantiates the appropriate backend implementation.
 // (S3, GitHub, or Local) based on the Type field in the configuration.
 //
-// The configuration must include the appropriate config struct (S3Config, GitHubConfig, or LocalConfig)
+// The configuration must include the appropriate config struct (S3Config, GitHubConfig, or LocalConfig).
 // matching the Type. Returns an error if the configuration is invalid or incomplete.
 func NewStorageBackend(cfg Config) (StorageBackend, error) {
 	switch cfg.Type {
