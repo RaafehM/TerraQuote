@@ -8,12 +8,30 @@ import (
 
 	"github.com/raafeh/terraquote/internal/estimate"
 	"github.com/raafeh/terraquote/internal/handlers"
+	"github.com/raafeh/terraquote/internal/threshold"
 )
 
 // GitHubFormatter formats output as GitHub markdown for PR comments.
 type GitHubFormatter struct {
 	// significantChanges contains resources with significant cost changes.
 	significantChanges []SignificantChange
+	// thresholdEval contains threshold evaluation result (if available).
+	thresholdEval *threshold.Evaluation
+	// overrideStatus contains override status (if available).
+	overrideStatus *OverrideStatus
+}
+
+// OverrideStatus represents the status of a cost threshold override.
+// This is a copy of github.OverrideStatus to avoid import cycles.
+type OverrideStatus struct {
+	// Approved indicates whether the threshold override is approved.
+	Approved bool
+	// Method is the method of approval: "label", "comment", or "" if not approved.
+	Method string
+	// Approver is the username of the person who approved (if available).
+	Approver string
+	// Reason is any reason provided in the approval (if available).
+	Reason string
 }
 
 // SignificantChange represents a resource with a significant cost change.
@@ -33,6 +51,12 @@ func NewGitHubFormatter() *GitHubFormatter {
 // SetSignificantChanges sets the list of significant changes to highlight.
 func (f *GitHubFormatter) SetSignificantChanges(changes []SignificantChange) {
 	f.significantChanges = changes
+}
+
+// SetThresholdEvaluation sets the threshold evaluation result and override status.
+func (f *GitHubFormatter) SetThresholdEvaluation(eval *threshold.Evaluation, override *OverrideStatus) {
+	f.thresholdEval = eval
+	f.overrideStatus = override
 }
 
 // Format writes the estimate result as GitHub markdown.
@@ -68,6 +92,11 @@ func (f *GitHubFormatter) Format(w io.Writer, result *estimate.Result) error {
 	// Significant changes section.
 	if len(f.significantChanges) > 0 {
 		f.formatSignificantChanges(w)
+	}
+
+	// Threshold status section.
+	if f.thresholdEval != nil {
+		f.formatThresholdStatus(w)
 	}
 
 	// Confidence warning.
@@ -292,6 +321,89 @@ func formatConfidenceShort(confidence handlers.Confidence) string {
 		return "Low"
 	default:
 		return "?"
+	}
+}
+
+// formatThresholdStatus formats the threshold status section.
+func (f *GitHubFormatter) formatThresholdStatus(w io.Writer) {
+	eval := f.thresholdEval
+	details := eval.Details
+
+	fmt.Fprintf(w, "### Cost Threshold Status\n\n")
+
+	// Check if override is approved.
+	if f.overrideStatus != nil && f.overrideStatus.Approved {
+		fmt.Fprintf(w, "✅ **Threshold Override Approved**\n\n")
+		if f.overrideStatus.Approver != "" {
+			fmt.Fprintf(w, "Approved by: @%s\n", f.overrideStatus.Approver)
+		}
+		if f.overrideStatus.Reason != "" {
+			fmt.Fprintf(w, "Reason: %s\n", f.overrideStatus.Reason)
+		}
+		if f.overrideStatus.Method == "label" {
+			fmt.Fprintf(w, "Method: PR label\n")
+		} else if f.overrideStatus.Method == "comment" {
+			fmt.Fprintf(w, "Method: PR comment\n")
+		}
+		fmt.Fprintf(w, "\n")
+		return
+	}
+
+	// Show threshold status.
+	if eval.Exceeded {
+		if eval.Action == "fail" {
+			fmt.Fprintf(w, "❌ **Cost Threshold Exceeded**\n\n")
+		} else {
+			fmt.Fprintf(w, "⚠️ **Cost Threshold Warning**\n\n")
+		}
+
+		// Monthly threshold info.
+		if eval.Rule.MonthlyIncrease > 0 {
+			fmt.Fprintf(w, "**Monthly Cost Change:** %s\n", formatCostForGitHub(details.MonthlyCostChange))
+			fmt.Fprintf(w, "**Threshold:** %s\n", formatCostForGitHub(eval.Rule.MonthlyIncrease))
+			if details.MonthlyExceeded {
+				fmt.Fprintf(w, "**Exceeded by:** %s\n", formatCostForGitHub(details.MonthlyExceededBy))
+			}
+			fmt.Fprintf(w, "\n")
+		}
+
+		// Percentage threshold info.
+		if eval.Rule.PercentageIncrease > 0 && details.BaselineCost > 0 {
+			fmt.Fprintf(w, "**Current Monthly Cost:** %s\n", formatCostForGitHub(details.BaselineCost))
+			fmt.Fprintf(w, "**Proposed Monthly Cost:** %s\n", formatCostForGitHub(details.BaselineCost+details.MonthlyCostChange))
+			fmt.Fprintf(w, "**Increase:** %s (%.1f%%)\n", formatCostForGitHub(details.MonthlyCostChange), details.PercentageChange)
+			fmt.Fprintf(w, "**Threshold:** %.1f%%\n", eval.Rule.PercentageIncrease)
+			if details.PercentageExceeded {
+				fmt.Fprintf(w, "**Exceeded by:** %.1f percentage points\n", details.PercentageExceededBy)
+			}
+			fmt.Fprintf(w, "\n")
+		}
+
+		// Matched rule info.
+		if eval.MatchedPath != "" {
+			fmt.Fprintf(w, "**Matched path pattern:** `%s`\n", eval.MatchedPath)
+		}
+		if eval.MatchedEnvironment != "" {
+			fmt.Fprintf(w, "**Matched environment:** `%s`\n", eval.MatchedEnvironment)
+		}
+
+		// Action and override instructions.
+		fmt.Fprintf(w, "\n**Action:** %s", eval.Action)
+		if eval.Action == "fail" {
+			fmt.Fprintf(w, " (CI/CD check will fail)\n\n")
+			fmt.Fprintf(w, "To override this threshold, add the `cost-approval` label to this PR or comment `/cost-approve` with a reason.\n\n")
+		} else {
+			fmt.Fprintf(w, " (warning only)\n\n")
+		}
+	} else {
+		fmt.Fprintf(w, "✅ **Cost within thresholds**\n\n")
+		if eval.Rule.MonthlyIncrease > 0 {
+			fmt.Fprintf(w, "Monthly threshold: %s\n", formatCostForGitHub(eval.Rule.MonthlyIncrease))
+		}
+		if eval.Rule.PercentageIncrease > 0 {
+			fmt.Fprintf(w, "Percentage threshold: %.1f%%\n", eval.Rule.PercentageIncrease)
+		}
+		fmt.Fprintf(w, "\n")
 	}
 }
 
