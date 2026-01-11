@@ -1,0 +1,49 @@
+name: 'TerraQuote Cost Estimate'
+description: 'Post Terraform cost estimates as comments on GitHub pull requests'
+branding:
+  icon: 'dollar-sign'
+  color: 'green'
+inputs:
+  plan-file:
+    description: 'Path to Terraform plan JSON file'
+    required: true
+  github-token:
+    description: 'GitHub token for API access (use secrets.GITHUB_TOKEN in workflows)'
+    required: true
+  format:
+    description: 'Output format (github, table, json). Default: github'
+    required: false
+    default: 'github'
+  threshold:
+    description: 'Cost threshold in dollars for warnings (optional)'
+    required: false
+  pricing-cache-url:
+    description: 'URL to download pricing cache (optional, defaults to bundled/on-demand)'
+    required: false
+  comment-id:
+    description: 'ID of existing comment to update (optional, auto-detected if not provided)'
+    required: false
+outputs:
+  total-cost:
+    description: 'Total monthly cost change in dollars'
+    value: ${{ steps.terraquote.outputs.total-cost }}
+  exit-code:
+    description: 'Exit code (0 for success, 1 for threshold exceeded)'
+    value: ${{ steps.terraquote.outputs.exit-code }}
+runs:
+  using: 'composite'
+  steps:
+    - name: Run TerraQuote
+      id: terraquote
+      shell: bash
+      run: terraquote-action
+      env:
+        INPUT_PLAN_FILE: ${{ inputs.plan-file }}
+        INPUT_GITHUB_TOKEN: ${{ inputs.github-token }}
+        INPUT_FORMAT: ${{ inputs.format }}
+        INPUT_THRESHOLD: ${{ inputs.threshold }}
+        INPUT_PRICING_CACHE_URL: ${{ inputs.pricing-cache-url }}
+        INPUT_COMMENT_ID: ${{ inputs.comment-id }}
+        GITHUB_TOKEN: ${{ inputs.github-token }}
+        GITHUB_REPOSITORY: ${{ github.repository }}
+        GITHUB_EVENT_PATH: ${{ github.event_path }}
