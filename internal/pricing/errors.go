@@ -8,9 +8,9 @@ import (
 	"fmt"
 )
 
-// PricingError represents an error that occurred during a pricing operation.
+// Error represents an error that occurred during a pricing operation.
 // It provides context about what went wrong and where the error originated.
-type PricingError struct {
+type Error struct {
 	// Type indicates the category of error (cache, API, validation, etc.).
 	Type ErrorType
 
@@ -54,7 +54,7 @@ const (
 )
 
 // Error returns the error message.
-func (e *PricingError) Error() string {
+func (e *Error) Error() string {
 	if e.Message != "" {
 		return e.Message
 	}
@@ -81,13 +81,13 @@ func (e *PricingError) Error() string {
 }
 
 // Unwrap returns the underlying error.
-func (e *PricingError) Unwrap() error {
+func (e *Error) Unwrap() error {
 	return e.Err
 }
 
 // NewCacheError creates a new cache-related pricing error.
-func NewCacheError(provider, service, sku, region string, err error) *PricingError {
-	return &PricingError{
+func NewCacheError(provider, service, sku, region string, err error) *Error {
+	return &Error{
 		Type:     ErrorTypeCache,
 		Provider: provider,
 		Service:  service,
@@ -99,8 +99,8 @@ func NewCacheError(provider, service, sku, region string, err error) *PricingErr
 }
 
 // NewAPIError creates a new API-related pricing error.
-func NewAPIError(provider, service, sku, region string, err error) *PricingError {
-	return &PricingError{
+func NewAPIError(provider, service, sku, region string, err error) *Error {
+	return &Error{
 		Type:     ErrorTypeAPI,
 		Provider: provider,
 		Service:  service,
@@ -112,8 +112,8 @@ func NewAPIError(provider, service, sku, region string, err error) *PricingError
 }
 
 // NewNotFoundError creates a new not-found pricing error.
-func NewNotFoundError(provider, service, sku, region string) *PricingError {
-	return &PricingError{
+func NewNotFoundError(provider, service, sku, region string) *Error {
+	return &Error{
 		Type:     ErrorTypeNotFound,
 		Provider: provider,
 		Service:  service,
@@ -124,8 +124,8 @@ func NewNotFoundError(provider, service, sku, region string) *PricingError {
 }
 
 // NewValidationError creates a new validation pricing error.
-func NewValidationError(message string, err error) *PricingError {
-	return &PricingError{
+func NewValidationError(message string, err error) *Error {
+	return &Error{
 		Type:    ErrorTypeValidation,
 		Message: message,
 		Err:     err,
@@ -137,7 +137,7 @@ func IsCacheError(err error) bool {
 	if err == nil {
 		return false
 	}
-	if pe, ok := err.(*PricingError); ok {
+	if pe, ok := err.(*Error); ok {
 		return pe.Type == ErrorTypeCache
 	}
 	return false
@@ -148,7 +148,7 @@ func IsAPIError(err error) bool {
 	if err == nil {
 		return false
 	}
-	if pe, ok := err.(*PricingError); ok {
+	if pe, ok := err.(*Error); ok {
 		return pe.Type == ErrorTypeAPI
 	}
 	return false
@@ -159,7 +159,7 @@ func IsNotFoundError(err error) bool {
 	if err == nil {
 		return false
 	}
-	if pe, ok := err.(*PricingError); ok {
+	if pe, ok := err.(*Error); ok {
 		return pe.Type == ErrorTypeNotFound
 	}
 	return false
@@ -170,7 +170,7 @@ func IsValidationError(err error) bool {
 	if err == nil {
 		return false
 	}
-	if pe, ok := err.(*PricingError); ok {
+	if pe, ok := err.(*Error); ok {
 		return pe.Type == ErrorTypeValidation
 	}
 	return false
@@ -181,7 +181,7 @@ func GetErrorType(err error) ErrorType {
 	if err == nil {
 		return ErrorTypeUnknown
 	}
-	if pe, ok := err.(*PricingError); ok {
+	if pe, ok := err.(*Error); ok {
 		return pe.Type
 	}
 	return ErrorTypeUnknown

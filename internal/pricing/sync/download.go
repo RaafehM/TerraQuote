@@ -21,12 +21,12 @@ import (
 // a pre-synced pricing cache without running a full sync operation.
 type CacheDownloader struct {
 	// backend is the storage backend where the cache will be downloaded from.
-	backend storage.StorageBackend
+	backend storage.Backend
 }
 
 // NewCacheDownloader creates a new cache downloader with the given storage backend.
 // The downloader can download specific versions or the latest available cache.
-func NewCacheDownloader(backend storage.StorageBackend) *CacheDownloader {
+func NewCacheDownloader(backend storage.Backend) *CacheDownloader {
 	return &CacheDownloader{
 		backend: backend,
 	}

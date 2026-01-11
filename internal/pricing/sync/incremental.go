@@ -168,9 +168,9 @@ func (is *IncrementalSync) RecordSyncCompletion(ctx context.Context, provider pr
 	return err
 }
 
-// SyncStatistics provides statistics about sync operations for a provider.
+// Statistics provides statistics about sync operations for a provider.
 // This is useful for monitoring sync health and understanding sync patterns.
-type SyncStatistics struct {
+type Statistics struct {
 	// Provider is the cloud provider these statistics apply to.
 	Provider pricing.Provider
 
@@ -194,14 +194,14 @@ type SyncStatistics struct {
 //
 // Returns an empty statistics struct (with zero LastSyncTime) if no syncs have.
 // been performed for the provider yet.
-func (is *IncrementalSync) GetSyncStatistics(ctx context.Context, provider pricing.Provider) (*SyncStatistics, error) {
+func (is *IncrementalSync) GetSyncStatistics(ctx context.Context, provider pricing.Provider) (*Statistics, error) {
 	version, err := is.db.GetLatestVersion(string(provider))
 	if err != nil {
 		return nil, fmt.Errorf("failed to get latest version: %w", err)
 	}
 	if version == nil {
 		// No version found - return empty statistics.
-		return &SyncStatistics{
+		return &Statistics{
 			Provider: provider,
 		}, nil
 	}
@@ -214,7 +214,7 @@ func (is *IncrementalSync) GetSyncStatistics(ctx context.Context, provider prici
 		return nil, fmt.Errorf("failed to count entries: %w", err)
 	}
 
-	stats := &SyncStatistics{
+	stats := &Statistics{
 		Provider:        provider,
 		LastSyncTime:    lastSyncTime,
 		LastSyncVersion: version.Version,
