@@ -55,16 +55,17 @@ This epic enables automated cost visibility in CI/CD pipelines. It includes GitH
 
 ### Epic 5: Pricing Data Management
 
-**Status:** In Progress  
-**Progress:** 1/3 stories  
+**Status:** Complete  
+**Progress:** 3/3 stories  
+**Completed:** 2026-01-11  
 **Priority:** High (foundational)
 
 This epic provides pricing data synchronization and management. It includes automated sync from cloud provider APIs, custom pricing support, and offline operation capabilities.
 
 **Stories:**
-- [US-5.1: Pricing Data Sync](epic-5-pricing-data-management/US-5.1-pricing-data-sync.md) - Automated sync from cloud provider pricing APIs
-- [US-5.2: Custom Pricing](epic-5-pricing-data-management/US-5.2-custom-pricing.md) - Support for negotiated rates and custom pricing
-- [US-5.3: Offline Operation](epic-5-pricing-data-management/US-5.3-offline-operation.md) - Offline operation with bundled pricing data
+- [x] [US-5.1: Pricing Data Sync](epic-5-pricing-data-management/US-5.1-pricing-data-sync.md) - Automated sync from cloud provider pricing APIs - **Complete**
+- [x] [US-5.2: Custom Pricing](epic-5-pricing-data-management/US-5.2-custom-pricing.md) - Support for negotiated rates and custom pricing - **Complete (2026-01-11)**
+- [x] [US-5.3: Offline Operation](epic-5-pricing-data-management/US-5.3-offline-operation.md) - Offline operation with bundled pricing data - **Complete**
 
 **Dependencies:**
 - None (foundational epic)
@@ -98,8 +99,8 @@ graph TD
     style US21 fill:#e1f5e1
     style US22 fill:#e1f5e1
     style US23 fill:#e1f5e1
-    style US52 fill:#ffe1e1
-    style US53 fill:#ffe1e1
+    style US52 fill:#e1f5e1
+    style US53 fill:#e1f5e1
 ```
 
 **Legend:**
@@ -131,8 +132,8 @@ graph TD
 | Story ID | Title | Priority | Status | Links |
 |----------|-------|----------|--------|-------|
 | US-5.1 | Pricing Data Sync | High | Complete | [View Story](epic-5-pricing-data-management/US-5.1-pricing-data-sync.md) |
-| US-5.2 | Custom Pricing | Low | Draft | [View Story](epic-5-pricing-data-management/US-5.2-custom-pricing.md) |
-| US-5.3 | Offline Operation | Low | Draft | [View Story](epic-5-pricing-data-management/US-5.3-offline-operation.md) |
+| US-5.2 | Custom Pricing | Low | Complete | [View Story](epic-5-pricing-data-management/US-5.2-custom-pricing.md) |
+| US-5.3 | Offline Operation | Low | Complete | [View Story](epic-5-pricing-data-management/US-5.3-offline-operation.md) |
 
 ## Development Sequence
 

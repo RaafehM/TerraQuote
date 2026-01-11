@@ -75,14 +75,13 @@ func (h *StorageHandler) EstimateCost(ctx context.Context, resourceConfig map[st
 			Cost:       0,
 			Confidence: handlers.ConfidenceUnknown,
 			Source:     lookup.SourceUnknown,
-			Details:    fmt.Sprintf("Azure Storage pricing requires usage-based modeling (not yet implemented). Tier: %s, Replication: %s, Region: %s", accountTier, replicationType, location),
+			Details:    fmt.Sprintf("Azure Storage pricing requires usage-based modeling. Tier: %s, Replication: %s, Region: %s. Provide a usage profile with --usage-profile or --usage-file", accountTier, replicationType, location),
 		}, nil
 	}
 
-	// For MVP, return a placeholder estimate.
-	// Actual cost calculation requires storage size and transaction volume.
-	// This will be implemented in Phase 1.4 (Usage-Based Cost Modeling)
-	details := fmt.Sprintf("Azure Storage Account - Tier: %s, Replication: %s, Region: %s. Note: Actual costs depend on storage size and transactions (usage-based modeling required)", accountTier, replicationType, location)
+	// Return a placeholder estimate.
+	// Actual cost calculation requires storage size and transaction volume via usage profile.
+	details := fmt.Sprintf("Azure Storage Account - Tier: %s, Replication: %s, Region: %s. Note: Actual costs depend on storage size and transactions. Provide a usage profile with --usage-profile or --usage-file to estimate usage costs", accountTier, replicationType, location)
 
 	return &handlers.Estimate{
 		Cost:       0, // Placeholder - requires usage data

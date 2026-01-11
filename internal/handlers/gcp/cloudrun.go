@@ -75,9 +75,9 @@ func (h *CloudRunHandler) EstimateCost(ctx context.Context, resourceConfig map[s
 	if !result.Found {
 		// Cloud Run costs are mostly usage-based (CPU-seconds, memory-seconds, requests).
 		// For MVP, return placeholder estimate.
-		details := fmt.Sprintf("Cloud Run Service - CPU: %s, Memory: %s, Location: %s. Note: Cloud Run costs are usage-based (CPU-seconds, memory-seconds, requests) and require usage-based modeling (not yet implemented).", cpu, memory, location)
+		details := fmt.Sprintf("Cloud Run Service - CPU: %s, Memory: %s, Location: %s. Note: Cloud Run costs are usage-based (CPU-seconds, memory-seconds, requests). Provide a usage profile with --usage-profile or --usage-file to estimate usage costs", cpu, memory, location)
 		if cpu == "" {
-			details = fmt.Sprintf("Cloud Run Service - Memory: %s, Location: %s. Note: Cloud Run costs are usage-based and require usage-based modeling (not yet implemented).", memory, location)
+			details = fmt.Sprintf("Cloud Run Service - Memory: %s, Location: %s. Note: Cloud Run costs are usage-based. Provide a usage profile with --usage-profile or --usage-file to estimate usage costs", memory, location)
 		}
 
 		return &handlers.Estimate{
@@ -97,7 +97,7 @@ func (h *CloudRunHandler) EstimateCost(ctx context.Context, resourceConfig map[s
 		confidence = handlers.ConfidenceUnknown
 	}
 
-	details := fmt.Sprintf("Cloud Run Service - CPU: %s, Memory: %s, Location: %s. Base cost only - usage costs (CPU-seconds, memory-seconds, requests) require usage-based modeling.", cpu, memory, location)
+	details := fmt.Sprintf("Cloud Run Service - CPU: %s, Memory: %s, Location: %s. Base cost only - usage costs (CPU-seconds, memory-seconds, requests) require a usage profile. Use --usage-profile or --usage-file to estimate usage costs", cpu, memory, location)
 
 	return &handlers.Estimate{
 		Cost:       monthlyCost,
