@@ -7,6 +7,11 @@ import (
 	"github.com/raafeh/terraquote/internal/pricing/lookup"
 )
 
+const (
+	// ContributionURL is the URL where users can contribute new resource handlers.
+	ContributionURL = "https://github.com/raafeh/terraquote"
+)
+
 // UnknownHandler handles resources that don't have a specific handler.
 // It returns an estimate with ConfidenceUnknown and Cost 0, allowing.
 // the estimation process to continue for other resources.
@@ -24,6 +29,7 @@ func NewUnknownHandler() *UnknownHandler {
 
 // EstimateCost returns an estimate with unknown confidence for resources without handlers.
 // This allows the estimation process to continue gracefully without failing.
+// The Details field includes a clear warning message and contribution link.
 func (h *UnknownHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*Estimate, error) {
 	// Extract resource type from config if available.
 	resourceType := "unknown"
@@ -31,10 +37,15 @@ func (h *UnknownHandler) EstimateCost(ctx context.Context, resourceConfig map[st
 		resourceType = resType
 	}
 
+	// Create a clear warning message with contribution information.
+	details := fmt.Sprintf("No handler available for resource type: %s. "+
+		"To add support for this resource type, please contribute a handler at %s",
+		resourceType, ContributionURL)
+
 	return &Estimate{
 		Cost:       0,
 		Confidence: ConfidenceUnknown,
 		Source:     lookup.SourceUnknown,
-		Details:    fmt.Sprintf("no handler available for resource type: %s", resourceType),
+		Details:    details,
 	}, nil
 }
