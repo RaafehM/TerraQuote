@@ -375,60 +375,95 @@ Rationale:
 ```
 terraquote/
 ├── cmd/
-│   └── terraquote/
-│       └── main.go               # CLI entry point
+│   ├── terraquote/              # Main CLI application
+│   │   ├── main.go
+│   │   ├── root.go
+│   │   ├── estimate.go
+│   │   ├── check.go
+│   │   └── pricing.go
+│   └── terraquote-action/        # GitHub Actions binary
+│       └── main.go
 ├── internal/
-│   ├── parser/
+│   ├── parser/                   # Terraform plan and HCL file parsing
 │   │   ├── plan.go               # Terraform plan JSON parsing
-│   │   └── hcl.go                # Direct HCL parsing
-│   ├── handlers/
+│   │   ├── hcl.go                # Direct HCL parsing
+│   │   ├── variables.go          # Variable resolution
+│   │   ├── eval.go               # Expression evaluation
+│   │   ├── modules.go            # Module parsing
+│   │   └── convert.go            # HCL to ResourceChange conversion
+│   ├── handlers/                 # Resource cost estimation handlers
 │   │   ├── registry.go           # Handler registry
-│   │   ├── aws/
+│   │   ├── interface.go          # Handler interface
+│   │   ├── metadata.go           # Handler metadata
+│   │   ├── unknown.go            # Unknown resource handler
+│   │   ├── aws/                  # AWS resource handlers
 │   │   │   ├── ec2.go
 │   │   │   ├── rds.go
 │   │   │   ├── s3.go
-│   │   │   ├── eks.go
-│   │   │   └── ...
-│   │   ├── azure/
+│   │   │   ├── ebs.go
+│   │   │   ├── lambda.go
+│   │   │   ├── dynamodb.go
+│   │   │   ├── elb.go
+│   │   │   ├── cloudfront.go
+│   │   │   └── eks.go
+│   │   ├── azure/                # Azure resource handlers
 │   │   │   ├── vm.go
+│   │   │   ├── storage.go
 │   │   │   ├── aks.go
-│   │   │   └── ...
-│   │   └── gcp/
+│   │   │   ├── appservice.go
+│   │   │   ├── sql.go
+│   │   │   └── cosmosdb.go
+│   │   └── gcp/                  # GCP resource handlers
 │   │       ├── compute.go
+│   │       ├── storage.go
 │   │       ├── gke.go
-│   │       └── ...
-│   ├── pricing/
-│   │   ├── cache.go              # SQLite cache
-│   │   ├── aws.go                # AWS Pricing API client
-│   │   ├── azure.go              # Azure Retail Prices client
-│   │   ├── gcp.go                # GCP Cloud Billing client
-│   │   └── override.go           # Custom pricing
-│   ├── estimate/
-│   │   ├── calculator.go         # Cost calculation engine
-│   │   ├── usage.go              # Usage profile handling
-│   │   └── types.go              # Domain types
-│   ├── output/
-│   │   ├── console.go
-│   │   ├── json.go
-│   │   ├── github.go
-│   │   └── gitlab.go
-│   └── config/
-│       └── config.go             # Configuration loading
-├── pkg/
-│   └── terraquote/              # Public API for library use
-│       └── client.go
-├── data/
-│   └── pricing/                  # Bundled pricing snapshots
-│       ├── aws.db
-│       ├── azure.db
-│       └── gcp.db
-├── test/
+│   │       ├── cloudrun.go
+│   │       ├── cloudsql.go
+│   │       └── bigquery.go
+│   ├── pricing/                  # Pricing data management
+│   │   ├── aws/                  # AWS Pricing API integration
+│   │   ├── azure/                # Azure Retail Prices API integration
+│   │   ├── gcp/                  # GCP Cloud Billing API integration
+│   │   ├── bundled/              # Bundled pricing data (embedded in binary)
+│   │   ├── cache/                # SQLite cache implementation
+│   │   ├── lookup/               # Pricing lookup engine
+│   │   ├── offline/              # Offline operation support
+│   │   ├── sync/                 # Sync orchestration
+│   │   ├── storage/              # Artifact storage backends
+│   │   ├── ondemand/             # On-demand API queries
+│   │   └── pricing.go           # Core pricing types
+│   ├── estimate/                 # Cost calculation and aggregation
+│   │   ├── calculator.go        # Cost calculation engine
+│   │   ├── confidence.go        # Confidence level calculation
+│   │   └── types.go             # Domain types
+│   ├── output/                   # Output formatters
+│   │   ├── formatters.go        # Base formatter interface
+│   │   ├── unified.go           # Unified formatter
+│   │   ├── github.go           # GitHub PR comment formatter
+│   │   ├── gitlab.go            # GitLab MR comment formatter
+│   │   ├── azuredevops.go       # Azure DevOps PR comment formatter
+│   │   ├── bitbucket.go         # Bitbucket PR comment formatter
+│   │   └── jenkins.go           # Jenkins console output formatter
+│   ├── github/                   # GitHub API integration
+│   ├── gitlab/                   # GitLab API integration
+│   ├── azuredevops/              # Azure DevOps API integration
+│   ├── bitbucket/                # Bitbucket API integration
+│   ├── jenkins/                  # Jenkins integration
+│   ├── threshold/                # Cost threshold enforcement
+│   ├── usage/                    # Usage-based cost modeling
+│   └── config/                   # Configuration management
+├── scripts/                      # Build and utility scripts
+│   ├── bundle-pricing.go        # Script to bundle pricing data
+│   └── check-docs.sh            # Documentation checker
+├── test/                         # Test fixtures and integration tests
 │   ├── fixtures/
-│   │   └── plans/               # Sample Terraform plans
-│   └── integration/
+│   │   ├── plans/               # Sample Terraform plan JSON files
+│   │   └── hcl/                 # Sample HCL files
+│   └── integration/             # Integration tests
 ├── .github/
 │   └── workflows/
-│       └── release.yml
+│       └── lint.yml            # CI/CD workflows
+├── docs/                         # Documentation
 ├── go.mod
 ├── go.sum
 ├── Makefile

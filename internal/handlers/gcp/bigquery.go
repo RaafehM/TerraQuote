@@ -66,7 +66,7 @@ func (h *BigQueryHandler) EstimateCost(ctx context.Context, resourceConfig map[s
 		if datasetID != "" {
 			details = fmt.Sprintf("BigQuery Dataset: %s, Location: %s", datasetID, location)
 		}
-		details += ". Note: Most BigQuery costs are usage-based (storage, queries, streaming inserts) and require usage-based modeling (not yet implemented)."
+		details += ". Note: Most BigQuery costs are usage-based (storage, queries, streaming inserts). Provide a usage profile with --usage-profile or --usage-file to estimate usage costs"
 
 		return &handlers.Estimate{
 			Cost:       0, // Placeholder - requires usage data
@@ -85,9 +85,9 @@ func (h *BigQueryHandler) EstimateCost(ctx context.Context, resourceConfig map[s
 		confidence = handlers.ConfidenceUnknown
 	}
 
-	details := fmt.Sprintf("BigQuery Dataset - Location: %s. Base cost only - usage costs (storage, queries, streaming inserts) require usage-based modeling.", location)
+	details := fmt.Sprintf("BigQuery Dataset - Location: %s. Base cost only - usage costs (storage, queries, streaming inserts) require a usage profile. Use --usage-profile or --usage-file to estimate usage costs", location)
 	if datasetID != "" {
-		details = fmt.Sprintf("BigQuery Dataset: %s, Location: %s. Base cost only - usage costs (storage, queries, streaming inserts) require usage-based modeling.", datasetID, location)
+		details = fmt.Sprintf("BigQuery Dataset: %s, Location: %s. Base cost only - usage costs (storage, queries, streaming inserts) require a usage profile. Use --usage-profile or --usage-file to estimate usage costs", datasetID, location)
 	}
 
 	return &handlers.Estimate{

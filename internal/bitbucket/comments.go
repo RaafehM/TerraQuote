@@ -53,6 +53,7 @@ func (s *CommentService) CreateComment(ctx context.Context, pullRequestID int, b
 	// Note: The go-bitbucket library API may vary. This is a placeholder implementation.
 	// The actual API call needs to be verified against the library version being used.
 	// For now, return an error indicating this needs to be implemented.
+	_ = opts
 	return nil, fmt.Errorf("Bitbucket comment creation not yet fully implemented - API method needs verification")
 }
 
