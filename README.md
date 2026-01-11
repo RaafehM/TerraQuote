@@ -45,11 +45,40 @@ terraquote is a CLI tool that parses Terraform plans and estimates cloud infrast
 - Confidence level calculation based on variable resolution
 - CLI command: `check [path]` with `--var-file`, `--var`, `--include-modules`, `--format`, `--output` flags
 
+✅ **Resource Type Coverage (US-1.3)** - Complete
+- Handler registry extensibility with metadata support
+- AWS handlers: EBS, Lambda, DynamoDB, ELB (ALB/NLB/CLB), CloudFront, EKS
+- Azure handlers: AKS, App Service, SQL Database (MSSQL and legacy), Cosmos DB
+- GCP handlers: GKE, Cloud Run, Cloud SQL, BigQuery
+- Enhanced unknown resource handling with contribution links
+- Coverage reporting with CLI command
+- Handler development guide
+
+✅ **Usage-Based Cost Modeling (US-1.4)** - Complete
+- YAML/JSON usage profile parsing with validation
+- Preset profiles (low, medium, high) with reasonable defaults
+- Usage cost calculation engine integrated with pricing lookup
+- Handler interface extended with `UsageCostKeys()` method
+- Four AWS handlers support usage keys (S3, Lambda, DynamoDB, RDS)
+- Calculator integrates usage costs with fixed costs
+- All output formatters show fixed vs usage cost breakdown
+- CLI commands support usage modeling with preset and custom profiles
+- Scenario comparison functionality
+
+✅ **GitHub PR Comment (US-2.1)** - Complete
+- GitHub Actions composite action for automated PR comments
+- GitHub API client with OAuth2 authentication
+- Comment creation, update, and duplicate prevention
+- GitHub-flavored markdown formatting with collapsible sections
+- Significant change detection (> $50/month or > 10%)
+- Error handling with exponential backoff retry
+- Rate limiting with automatic retry
+- CLI command: `terraquote-action` for GitHub Actions integration
+
 ### In Progress
 
-- Resource type coverage expansion (US-1.3)
-- Usage-based cost modeling (US-1.4)
-- CI/CD integration (Epic 2)
+- Cost threshold enforcement (US-2.2)
+- Multi-platform CI/CD support (US-2.3)
 
 ## Quick Start
 
@@ -97,13 +126,21 @@ terraquote check . --var="instance_type=t3.large" --var="region=us-west-2"
 # Check with different output formats
 terraquote check . --format json
 terraquote check . --format detailed --output costs.txt
+
+# GitHub Actions integration (automatically posts PR comments)
+# See .github/actions/terraquote-action/README.md for usage
 ```
 
 ## Project Structure
 
 ```
 terraquote/
-├── cmd/terraquote/          # CLI application
+├── .github/
+│   └── actions/
+│       └── terraquote-action/ # GitHub Action for PR comments
+├── cmd/
+│   ├── terraquote/          # CLI application
+│   └── terraquote-action/   # GitHub Action entry point
 ├── internal/
 │   ├── pricing/             # Pricing data management
 │   │   ├── aws/             # AWS Pricing API integration
@@ -116,12 +153,14 @@ terraquote/
 │   │   └── ondemand/        # On-demand API queries
 │   ├── parser/              # Terraform plan and HCL file parsing
 │   ├── handlers/            # Resource cost estimation handlers
-│   │   ├── aws/             # AWS resource handlers (EC2, S3, RDS)
-│   │   ├── azure/           # Azure resource handlers (VM, Storage)
-│   │   ├── gcp/             # GCP resource handlers (Compute, Storage)
+│   │   ├── aws/             # AWS resource handlers (EC2, S3, RDS, EBS, Lambda, DynamoDB, ELB, CloudFront, EKS)
+│   │   ├── azure/           # Azure resource handlers (VM, Storage, AKS, App Service, SQL, Cosmos DB)
+│   │   ├── gcp/             # GCP resource handlers (Compute, Storage, GKE, Cloud Run, Cloud SQL, BigQuery)
 │   │   └── unknown.go       # Unknown resource handler
 │   ├── estimate/            # Cost calculation and aggregation
-│   └── output/              # Output formatters (table, JSON, detailed)
+│   ├── output/              # Output formatters (table, JSON, detailed, GitHub)
+│   ├── github/              # GitHub API integration for PR comments
+│   └── usage/               # Usage-based cost modeling
 ├── pkg/                      # Public API (planned)
 ├── test/                     # Test fixtures and integration tests
 └── docs/                     # Documentation

@@ -169,14 +169,16 @@ Completed plans remain in the directory as historical reference. Do not delete t
 ## Current Plans
 
 ### Active (In Progress)
+- Epic 2: CI/CD Integration (US-2.1 complete, US-2.2 and US-2.3 pending)
 - Epic 5: Pricing Data Management (US-5.1 complete, US-5.2 and US-5.3 pending)
 
 ### Planned (Not Started)
-- Epic 2: CI/CD Integration (US-2.1, US-2.2, US-2.3)
+- Epic 2: Remaining stories (US-2.2, US-2.3)
 - Epic 5: Remaining stories (US-5.2, US-5.3)
 
 ### Completed
 - Epic 1: Core Cost Estimation (US-1.1, US-1.2, US-1.3, US-1.4) - Completed 2025-01-11
+- Epic 2: US-2.1 GitHub PR Comment - Completed 2025-01-11
 
 ## Quick Reference
 
