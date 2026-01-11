@@ -26,25 +26,39 @@ func (m *mockHandler) EstimateCost(ctx context.Context, resourceConfig map[strin
 
 func TestBaseHandler(t *testing.T) {
 	tests := []struct {
-		name         string
-		resourceType string
-		usageKeys    []string
+		name          string
+		resourceType  string
+		usageKeys     []string
+		usageCostKeys []string
 	}{
 		{
-			name:         "EC2 handler",
-			resourceType: "aws_instance",
-			usageKeys:    []string{"instance_type", "region"},
+			name:          "EC2 handler",
+			resourceType:  "aws_instance",
+			usageKeys:     []string{"instance_type", "region"},
+			usageCostKeys: []string{},
 		},
 		{
-			name:         "handler with no usage keys",
-			resourceType: "aws_s3_bucket",
-			usageKeys:    []string{},
+			name:          "handler with no usage keys",
+			resourceType:  "aws_s3_bucket",
+			usageKeys:     []string{},
+			usageCostKeys: []string{},
+		},
+		{
+			name:          "handler with usage cost keys",
+			resourceType:  "aws_s3_bucket",
+			usageKeys:     []string{"region"},
+			usageCostKeys: []string{"storage_gb", "put_requests"},
 		},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			handler := NewBaseHandler(tt.resourceType, tt.usageKeys)
+			var handler *BaseHandler
+			if len(tt.usageCostKeys) > 0 {
+				handler = NewBaseHandlerWithUsageCostKeys(tt.resourceType, tt.usageKeys, tt.usageCostKeys)
+			} else {
+				handler = NewBaseHandler(tt.resourceType, tt.usageKeys)
+			}
 
 			if handler.ResourceType() != tt.resourceType {
 				t.Errorf("ResourceType() = %v, want %v", handler.ResourceType(), tt.resourceType)
@@ -58,6 +72,17 @@ func TestBaseHandler(t *testing.T) {
 			for i, key := range keys {
 				if key != tt.usageKeys[i] {
 					t.Errorf("UsageKeys()[%d] = %v, want %v", i, key, tt.usageKeys[i])
+				}
+			}
+
+			usageCostKeys := handler.UsageCostKeys()
+			if len(usageCostKeys) != len(tt.usageCostKeys) {
+				t.Errorf("UsageCostKeys() length = %v, want %v", len(usageCostKeys), len(tt.usageCostKeys))
+			}
+
+			for i, key := range usageCostKeys {
+				if key != tt.usageCostKeys[i] {
+					t.Errorf("UsageCostKeys()[%d] = %v, want %v", i, key, tt.usageCostKeys[i])
 				}
 			}
 		})
@@ -88,6 +113,12 @@ func TestResourceHandlerInterface(t *testing.T) {
 	keys := handler.UsageKeys()
 	if len(keys) != 2 {
 		t.Errorf("UsageKeys() length = %v, want 2", len(keys))
+	}
+
+	// Test UsageCostKeys (should return empty slice for mock handler).
+	usageCostKeys := handler.UsageCostKeys()
+	if len(usageCostKeys) != 0 {
+		t.Errorf("UsageCostKeys() length = %v, want 0 (mock handler has no usage cost keys)", len(usageCostKeys))
 	}
 
 	// Test EstimateCost.

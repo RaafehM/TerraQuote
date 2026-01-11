@@ -1,8 +1,8 @@
 # Epic 1: Core Cost Estimation
 
-**Status:** In Progress  
+**Status:** Complete  
 **Priority:** High  
-**Progress:** 2/4 stories (US-1.1, US-1.2 complete), US-1.3 in progress
+**Progress:** 4/4 stories complete
 
 ## Overview
 
@@ -56,28 +56,26 @@ This epic provides the core functionality for estimating infrastructure costs fr
 
 ---
 
-**US-1.3 (Resource Type Coverage):** 🚧 In Progress
-- ✅ Phase 1: Handler Registry Extensibility - Complete
-  - Handler metadata support with version, description, and coverage info
-  - RegisterWithMetadata and GetMetadata methods
-  - Comprehensive test suite
-- ✅ Phase 2: AWS Comprehensive Handlers - Complete
-  - EBS handler (all volume types)
-  - Lambda handler (base costs)
-  - DynamoDB handler (provisioned capacity)
-  - ELB handlers (ALB, NLB, CLB)
-  - CloudFront handler (usage-based only)
-  - EKS handler (cluster and node groups)
-- All new handlers registered and functional
-- All tests passing
+**US-1.3 (Resource Type Coverage):** ✅ Complete (2025-01-11)
 
-**Status:** Phase 1 and Phase 2 complete. 6 new AWS handlers implemented, significantly increasing resource coverage. All handlers follow existing patterns with comprehensive error handling and documentation.
+**US-1.4 (Usage-Based Cost Modeling):** ✅ Complete (2025-01-11)
+- ✅ Phase 1: Usage Profile Format and Parser - Complete
+- ✅ Phase 2: Preset Usage Profiles - Complete (low, medium, high)
+- ✅ Phase 3: Usage Cost Calculation Engine - Complete
+- ✅ Phase 4: Handler Integration for Usage Keys - Complete (S3, Lambda, DynamoDB, RDS)
+- ✅ Phase 5: Calculator Integration - Complete
+- ✅ Phase 6: Usage Breakdown Output - Complete
+- ✅ Phase 7: CLI Commands - Complete (--usage-profile, --usage-file, --compare-usage)
+- ✅ Phase 8: Scenario Comparison - Complete
+
+**Status:** All phases complete. Usage-based cost modeling fully implemented with preset profiles, custom profiles, and scenario comparison.
 
 **Implementation Notes:**
-- Handler metadata system allows tracking version and coverage information
-- All new handlers have comprehensive test suites
-- All exported functions/types have godoc comments
-- Handlers registered in both estimate.go and check.go commands
+- Usage profile parser supports YAML and JSON formats
+- Handler interface extended with `UsageCostKeys()` method
+- Calculator integrates usage costs with fixed costs
+- Output formatters show fixed vs usage cost breakdown
+- All tests passing with comprehensive coverage
 
 ---
 

@@ -33,6 +33,13 @@ type ResourceHandler interface {
 	// This is used by the estimation engine to determine which pricing data to look up.
 	// Returns an empty slice if the resource doesn't use usage-based pricing.
 	UsageKeys() []string
+
+	// UsageCostKeys returns the list of usage cost keys that this resource supports.
+	// These keys identify which usage-based cost components can be modeled (e.g., "storage_gb", "put_requests").
+	// This is separate from UsageKeys() which are for pricing lookup dimensions.
+	//
+	// Returns an empty slice if the resource doesn't support usage-based cost modeling.
+	UsageCostKeys() []string
 }
 
 // Estimate represents a cost estimate for a resource.
@@ -79,13 +86,26 @@ type BaseHandler struct {
 
 	// usageKeys are the pricing keys used by this resource.
 	usageKeys []string
+
+	// usageCostKeys are the usage cost keys supported by this resource.
+	usageCostKeys []string
 }
 
 // NewBaseHandler creates a new base handler with the given resource type and usage keys.
 func NewBaseHandler(resourceType string, usageKeys []string) *BaseHandler {
 	return &BaseHandler{
-		resourceType: resourceType,
-		usageKeys:    usageKeys,
+		resourceType:  resourceType,
+		usageKeys:     usageKeys,
+		usageCostKeys: []string{}, // Default: no usage cost keys
+	}
+}
+
+// NewBaseHandlerWithUsageCostKeys creates a new base handler with usage cost keys.
+func NewBaseHandlerWithUsageCostKeys(resourceType string, usageKeys []string, usageCostKeys []string) *BaseHandler {
+	return &BaseHandler{
+		resourceType:  resourceType,
+		usageKeys:     usageKeys,
+		usageCostKeys: usageCostKeys,
 	}
 }
 
@@ -97,4 +117,9 @@ func (h *BaseHandler) ResourceType() string {
 // UsageKeys returns the list of usage-based pricing keys.
 func (h *BaseHandler) UsageKeys() []string {
 	return h.usageKeys
+}
+
+// UsageCostKeys returns the list of usage cost keys supported by this resource.
+func (h *BaseHandler) UsageCostKeys() []string {
+	return h.usageCostKeys
 }

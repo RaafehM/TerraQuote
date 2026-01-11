@@ -25,6 +25,19 @@ func TestNewLambdaHandler(t *testing.T) {
 	if len(keys) != len(expectedKeys) {
 		t.Errorf("UsageKeys() length = %v, want %v", len(keys), len(expectedKeys))
 	}
+
+	// Test UsageCostKeys
+	usageCostKeys := handler.UsageCostKeys()
+	expectedUsageCostKeys := []string{"invocations", "duration_gb_seconds"}
+	if len(usageCostKeys) != len(expectedUsageCostKeys) {
+		t.Errorf("UsageCostKeys() length = %v, want %v", len(usageCostKeys), len(expectedUsageCostKeys))
+	}
+
+	for i, key := range usageCostKeys {
+		if key != expectedUsageCostKeys[i] {
+			t.Errorf("UsageCostKeys()[%d] = %v, want %v", i, key, expectedUsageCostKeys[i])
+		}
+	}
 }
 
 func TestLambdaHandler_EstimateCost(t *testing.T) {

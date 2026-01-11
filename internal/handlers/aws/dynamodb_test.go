@@ -19,6 +19,19 @@ func TestNewDynamoDBHandler(t *testing.T) {
 	if handler.ResourceType() != "aws_dynamodb_table" {
 		t.Errorf("ResourceType() = %v, want aws_dynamodb_table", handler.ResourceType())
 	}
+
+	// Test UsageCostKeys
+	keys := handler.UsageCostKeys()
+	expectedKeys := []string{"read_requests", "write_requests", "storage_gb"}
+	if len(keys) != len(expectedKeys) {
+		t.Errorf("UsageCostKeys() length = %v, want %v", len(keys), len(expectedKeys))
+	}
+
+	for i, key := range keys {
+		if key != expectedKeys[i] {
+			t.Errorf("UsageCostKeys()[%d] = %v, want %v", i, key, expectedKeys[i])
+		}
+	}
 }
 
 func TestDynamoDBHandler_EstimateCost(t *testing.T) {
