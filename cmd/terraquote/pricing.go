@@ -7,14 +7,14 @@ import (
 	"strings"
 	"time"
 
-	"github.com/spf13/cobra"
 	"github.com/raafeh/terraquote/internal/pricing"
 	"github.com/raafeh/terraquote/internal/pricing/aws"
 	"github.com/raafeh/terraquote/internal/pricing/azure"
 	"github.com/raafeh/terraquote/internal/pricing/cache"
 	"github.com/raafeh/terraquote/internal/pricing/gcp"
-	"github.com/raafeh/terraquote/internal/pricing/sync"
 	"github.com/raafeh/terraquote/internal/pricing/storage"
+	"github.com/raafeh/terraquote/internal/pricing/sync"
+	"github.com/spf13/cobra"
 )
 
 var (
@@ -54,38 +54,38 @@ var (
 )
 
 var (
-	providersFlag    string
-	regionFlag       string
-	verboseFlag      bool
-	incrementalFlag  bool
-	forceFullFlag    bool
-	storageTypeFlag  string
+	providersFlag     string
+	regionFlag        string
+	verboseFlag       bool
+	incrementalFlag   bool
+	forceFullFlag     bool
+	storageTypeFlag   string
 	storageConfigFlag string
-	versionFlag      string
+	versionFlag       string
 )
 
 func init() {
-	// Add pricing commands to root
+	// Add pricing commands to root.
 	rootCmd.AddCommand(pricingCmd)
 	pricingCmd.AddCommand(syncCmd)
 	pricingCmd.AddCommand(statusCmd)
 	pricingCmd.AddCommand(downloadCmd)
 	pricingCmd.AddCommand(uploadCmd)
 
-	// Sync command flags
+	// Sync command flags.
 	syncCmd.Flags().StringVar(&providersFlag, "providers", "", "Comma-separated list of providers to sync (aws,azure,gcp). If empty, syncs all configured providers.")
 	syncCmd.Flags().StringVar(&regionFlag, "region", "", "Region to sync (optional, syncs all regions if not specified)")
 	syncCmd.Flags().BoolVar(&verboseFlag, "verbose", false, "Enable verbose output")
 	syncCmd.Flags().BoolVar(&incrementalFlag, "incremental", false, "Perform incremental sync (only fetch changes since last sync)")
 	syncCmd.Flags().BoolVar(&forceFullFlag, "force-full", false, "Force full sync even if incremental is available")
 
-	// Download command flags
+	// Download command flags.
 	downloadCmd.Flags().StringVar(&storageTypeFlag, "storage-type", "local", "Storage backend type (local, s3, github)")
 	downloadCmd.Flags().StringVar(&storageConfigFlag, "storage-config", "", "Storage backend configuration (JSON or path)")
 	downloadCmd.Flags().StringVar(&versionFlag, "version", "", "Version to download (optional, downloads latest if not specified)")
 	downloadCmd.Flags().StringVar(&providersFlag, "provider", "", "Provider to download (optional)")
 
-	// Upload command flags
+	// Upload command flags.
 	uploadCmd.Flags().StringVar(&storageTypeFlag, "storage-type", "local", "Storage backend type (local, s3, github)")
 	uploadCmd.Flags().StringVar(&storageConfigFlag, "storage-config", "", "Storage backend configuration (JSON or path)")
 	uploadCmd.Flags().StringVar(&versionFlag, "version", "", "Version identifier for upload (optional, uses timestamp if not specified)")
@@ -97,11 +97,11 @@ func init() {
 // It supports syncing all providers or specific providers, with optional region filtering.
 //
 // The function:
-//   1. Initializes the local SQLite cache database
-//   2. Parses provider flags to determine which providers to sync
-//   3. Creates API clients for each provider (with credential detection)
-//   4. Uses the sync coordinator to perform parallel syncs
-//   5. Displays results with progress information
+//  1. Initializes the local SQLite cache database
+//  2. Parses provider flags to determine which providers to sync
+//  3. Creates API clients for each provider (with credential detection)
+//  4. Uses the sync coordinator to perform parallel syncs
+//  5. Displays results with progress information
 //
 // GCP requires GCP_PROJECT_ID environment variable. If not set, GCP sync is skipped
 // (with a warning if verbose mode is enabled).
@@ -134,10 +134,10 @@ func runSync(cmd *cobra.Command, args []string) error {
 				return fmt.Errorf("unknown provider: %s", p)
 			}
 		}
-		} else {
-			// Default to all providers if --providers flag is not specified.
-			providers = []pricing.Provider{pricing.ProviderAWS, pricing.ProviderAzure, pricing.ProviderGCP}
-		}
+	} else {
+		// Default to all providers if --providers flag is not specified.
+		providers = []pricing.Provider{pricing.ProviderAWS, pricing.ProviderAzure, pricing.ProviderGCP}
+	}
 
 	// Create API clients for requested providers.
 	// Each provider uses its own authentication mechanism:
@@ -235,11 +235,11 @@ func runSync(cmd *cobra.Command, args []string) error {
 				return result.Error
 			}
 		}
-		} else {
-			// Sync all providers in parallel for optimal performance.
-			// Each provider syncs in its own goroutine, allowing AWS, Azure, and GCP
-			// to sync simultaneously rather than sequentially.
-			results, err := coordinator.SyncAllProviders(ctx, regionFlag)
+	} else {
+		// Sync all providers in parallel for optimal performance.
+		// Each provider syncs in its own goroutine, allowing AWS, Azure, and GCP.
+		// to sync simultaneously rather than sequentially.
+		results, err := coordinator.SyncAllProviders(ctx, regionFlag)
 		if err != nil {
 			return fmt.Errorf("sync failed: %w", err)
 		}
@@ -271,7 +271,7 @@ func runSync(cmd *cobra.Command, args []string) error {
 //   - Version information
 //   - Total number of pricing entries per provider
 //
-// This is useful for checking cache freshness and understanding what pricing data
+// This is useful for checking cache freshness and understanding what pricing data.
 // is available locally before running cost estimation.
 func runStatus(cmd *cobra.Command, args []string) error {
 	// Initialize database connection to read cache status.
@@ -314,7 +314,7 @@ func runStatus(cmd *cobra.Command, args []string) error {
 
 // runDownload executes the pricing download command.
 // This command downloads a pricing cache from artifact storage (S3, GitHub Releases, or local).
-// This is useful in CI/CD pipelines where you want to use a pre-synced cache rather than
+// This is useful in CI/CD pipelines where you want to use a pre-synced cache rather than.
 // running a full sync (which takes 5-10 minutes).
 //
 // The downloaded cache is verified using checksum and size validation to ensure data integrity.
@@ -331,7 +331,7 @@ func runDownload(cmd *cobra.Command, args []string) error {
 	// Create downloader to handle cache download and verification.
 	downloader := sync.NewCacheDownloader(backend)
 
-	// Determine provider
+	// Determine provider.
 	var provider pricing.Provider
 	if providersFlag != "" {
 		switch strings.ToLower(providersFlag) {
@@ -346,17 +346,17 @@ func runDownload(cmd *cobra.Command, args []string) error {
 		}
 	}
 
-	// Download
+	// Download.
 	var cachePath string
 	if versionFlag != "" {
-		// Download specific version
+		// Download specific version.
 		cachePath, err = downloader.Download(ctx, sync.DownloadConfig{
 			Version:        versionFlag,
 			Provider:       provider,
 			VerifyChecksum: true,
 		})
 	} else {
-		// Download latest
+		// Download latest.
 		cachePath, err = downloader.DownloadLatest(ctx, provider, "")
 	}
 
@@ -393,7 +393,7 @@ func runUpload(cmd *cobra.Command, args []string) error {
 	// Create uploader to handle cache upload with checksum calculation and metadata.
 	uploader := sync.NewCacheUploader(db, backend)
 
-	// Determine provider
+	// Determine provider.
 	var provider pricing.Provider
 	if providersFlag != "" {
 		switch strings.ToLower(providersFlag) {
@@ -408,7 +408,7 @@ func runUpload(cmd *cobra.Command, args []string) error {
 		}
 	}
 
-	// Upload
+	// Upload.
 	var path string
 	if versionFlag != "" {
 		path, err = uploader.Upload(ctx, sync.UploadConfig{
@@ -429,7 +429,7 @@ func runUpload(cmd *cobra.Command, args []string) error {
 }
 
 // createStorageBackend creates a storage backend based on type and config.
-// This is a helper function that instantiates the appropriate storage backend
+// This is a helper function that instantiates the appropriate storage backend.
 // implementation based on the storage type. Currently supports:
 //   - "local": Local filesystem storage
 //   - "s3": AWS S3 storage (requires configuration, not yet fully implemented)
@@ -438,7 +438,7 @@ func runUpload(cmd *cobra.Command, args []string) error {
 // The config parameter is interpreted differently based on storage type:
 //   - For "local": config is the base path (defaults to "./artifacts" if empty)
 //   - For "s3" and "github": config would be JSON configuration (not yet implemented)
-func createStorageBackend(storageType, config string) (storage.StorageBackend, error) {
+func createStorageBackend(storageType, config string) (storage.Backend, error) {
 	switch storageType {
 	case "local":
 		basePath := config
@@ -447,12 +447,12 @@ func createStorageBackend(storageType, config string) (storage.StorageBackend, e
 		}
 		return storage.NewLocalBackend(storage.LocalConfig{BasePath: basePath})
 	case "s3":
-		// S3 config would need to be parsed from JSON or env vars
-		// For now, return error indicating it needs configuration
+		// S3 config would need to be parsed from JSON or env vars.
+		// For now, return error indicating it needs configuration.
 		return nil, fmt.Errorf("S3 storage requires configuration (not yet implemented)")
 	case "github":
-		// GitHub config would need to be parsed from JSON or env vars
-		// For now, return error indicating it needs configuration
+		// GitHub config would need to be parsed from JSON or env vars.
+		// For now, return error indicating it needs configuration.
 		return nil, fmt.Errorf("GitHub storage requires configuration (not yet implemented)")
 	default:
 		return nil, fmt.Errorf("unknown storage type: %s", storageType)

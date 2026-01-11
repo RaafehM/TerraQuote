@@ -10,12 +10,12 @@ import (
 func TestNewClientWithDefaultConfig(t *testing.T) {
 	ctx := context.Background()
 
-	// This test will use the default credential chain
-	// In CI/CD or environments without AWS credentials, this may fail
+	// This test will use the default credential chain.
+	// In CI/CD or environments without AWS credentials, this may fail.
 	// but that's expected behavior
 	client, err := NewClient(ctx, Config{})
 	if err != nil {
-		// If credentials are not available, skip the test
+		// If credentials are not available, skip the test.
 		if isCredentialError(err) {
 			t.Skip("AWS credentials not available, skipping test")
 		}
@@ -58,14 +58,14 @@ func TestNewClientWithRegion(t *testing.T) {
 func TestNewClientWithStaticCredentials(t *testing.T) {
 	ctx := context.Background()
 
-	// Use invalid credentials - should still create client (validation happens on API call)
+	// Use invalid credentials - should still create client (validation happens on API call).
 	client, err := NewClient(ctx, Config{
 		AccessKeyID:     "test-key",
 		SecretAccessKey: "test-secret",
 		Region:          "us-east-1",
 	})
 
-	// Client creation should succeed even with invalid credentials
+	// Client creation should succeed even with invalid credentials.
 	// (credentials are validated on actual API calls)
 	if err != nil {
 		t.Fatalf("Failed to create client with static credentials: %v", err)
@@ -84,24 +84,24 @@ func TestNewClientWithStaticCredentials(t *testing.T) {
 func TestNewClientWithProfile(t *testing.T) {
 	ctx := context.Background()
 
-	// Test with a non-existent profile - should fail to load config
-	// This is expected behavior when profile doesn't exist
+	// Test with a non-existent profile - should fail to load config.
+	// This is expected behavior when profile doesn't exist.
 	client, err := NewClient(ctx, Config{
 		Profile: "test-profile",
 		Region:  "us-east-1",
 	})
 
-	// Client creation should fail for non-existent profile
+	// Client creation should fail for non-existent profile.
 	if err != nil {
-		// This is expected - profile doesn't exist
+		// This is expected - profile doesn't exist.
 		if isCredentialError(err) || contains(err.Error(), "profile") {
 			t.Skip("AWS profile not available (expected for test-profile), skipping test")
 		}
-		// If it's a different error, fail the test
+		// If it's a different error, fail the test.
 		t.Fatalf("Unexpected error creating client with profile: %v", err)
 	}
 
-	// If client was created (profile exists), verify it's valid
+	// If client was created (profile exists), verify it's valid.
 	if client != nil {
 		if client.GetPricingClient() == nil {
 			t.Fatal("Pricing client is nil")
@@ -113,15 +113,15 @@ func TestNewClientWithProfile(t *testing.T) {
 func TestNewClientWithEnvironmentVariables(t *testing.T) {
 	ctx := context.Background()
 
-	// Save original values
+	// Save original values.
 	originalAccessKey := os.Getenv("AWS_ACCESS_KEY_ID")
 	originalSecretKey := os.Getenv("AWS_SECRET_ACCESS_KEY")
 
-	// Set test environment variables
+	// Set test environment variables.
 	os.Setenv("AWS_ACCESS_KEY_ID", "test-env-key")
 	os.Setenv("AWS_SECRET_ACCESS_KEY", "test-env-secret")
 	defer func() {
-		// Restore original values
+		// Restore original values.
 		if originalAccessKey != "" {
 			os.Setenv("AWS_ACCESS_KEY_ID", originalAccessKey)
 		} else {
@@ -138,7 +138,7 @@ func TestNewClientWithEnvironmentVariables(t *testing.T) {
 		Region: "us-east-1",
 	})
 
-	// Client creation should succeed
+	// Client creation should succeed.
 	if err != nil {
 		t.Fatalf("Failed to create client with environment variables: %v", err)
 	}

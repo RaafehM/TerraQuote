@@ -185,7 +185,7 @@ func TestExtractPricingDataZeroPrice(t *testing.T) {
 		t.Fatalf("Failed to extract pricing data: %v", err)
 	}
 
-	// Zero prices should be skipped
+	// Zero prices should be skipped.
 	if len(prices) != 0 {
 		t.Errorf("Expected 0 prices (zero price should be skipped), got %d", len(prices))
 	}
@@ -228,7 +228,7 @@ func TestExtractPricingDataMultipleDimensions(t *testing.T) {
 		t.Fatalf("Failed to extract pricing data: %v", err)
 	}
 
-	// Should extract both price dimensions
+	// Should extract both price dimensions.
 	if len(prices) != 2 {
 		t.Errorf("Expected 2 prices, got %d", len(prices))
 	}
@@ -466,13 +466,13 @@ func TestExtractPricingDataBatchWithErrors(t *testing.T) {
 		}`,
 	}
 
-	// Should continue processing even with errors
+	// Should continue processing even with errors.
 	prices, err := ExtractPricingDataBatch(productJSONs)
 	if err != nil {
 		t.Fatalf("Unexpected error: %v", err)
 	}
 
-	// Should have extracted 2 valid prices (skipping the invalid one)
+	// Should have extracted 2 valid prices (skipping the invalid one).
 	if len(prices) != 2 {
 		t.Errorf("Expected 2 prices (skipping invalid JSON), got %d", len(prices))
 	}
@@ -537,7 +537,7 @@ func TestExtractPricingDataPriceFormat(t *testing.T) {
 			}
 
 			if tt.want == 0 {
-				// Zero prices should be skipped
+				// Zero prices should be skipped.
 				if len(prices) != 0 {
 					t.Errorf("Expected 0 prices for zero price, got %d", len(prices))
 				}

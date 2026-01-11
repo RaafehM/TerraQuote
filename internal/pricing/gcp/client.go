@@ -52,21 +52,23 @@ func NewClient(ctx context.Context, cfg Config) (*Client, error) {
 
 	var opts []option.ClientOption
 
-	// Use service account key if provided
+	// Use service account key if provided.
+	// NOTE: WithCredentialsJSON and WithCredentialsFile are deprecated but still functional.
+	// They will be replaced with a more secure alternative in a future version.
 	if len(cfg.ServiceAccountKeyJSON) > 0 {
-		opts = append(opts, option.WithCredentialsJSON(cfg.ServiceAccountKeyJSON))
+		opts = append(opts, option.WithCredentialsJSON(cfg.ServiceAccountKeyJSON)) //nolint:staticcheck // SA1019: deprecated but still functional
 	} else if cfg.ServiceAccountKeyPath != "" {
-		opts = append(opts, option.WithCredentialsFile(cfg.ServiceAccountKeyPath))
+		opts = append(opts, option.WithCredentialsFile(cfg.ServiceAccountKeyPath)) //nolint:staticcheck // SA1019: deprecated but still functional
 	} else {
-		// Try environment variable
+		// Try environment variable.
 		if credPath := os.Getenv("GOOGLE_APPLICATION_CREDENTIALS"); credPath != "" {
-			opts = append(opts, option.WithCredentialsFile(credPath))
+			opts = append(opts, option.WithCredentialsFile(credPath)) //nolint:staticcheck // SA1019: deprecated but still functional
 		}
-		// Otherwise, use Application Default Credentials (ADC)
-		// No explicit option needed - ADC is the default
+		// Otherwise, use Application Default Credentials (ADC).
+		// No explicit option needed - ADC is the default.
 	}
 
-	// Create Cloud Catalog client
+	// Create Cloud Catalog client.
 	client, err := billing.NewCloudCatalogClient(ctx, opts...)
 	if err != nil {
 		return nil, fmt.Errorf("failed to create Cloud Catalog client: %w", err)
@@ -80,7 +82,7 @@ func NewClient(ctx context.Context, cfg Config) (*Client, error) {
 }
 
 // Close closes the Cloud Catalog client and releases all resources.
-// This should be called when the client is no longer needed to properly
+// This should be called when the client is no longer needed to properly.
 // clean up connections and resources.
 func (c *Client) Close() error {
 	if c.cloudCatalogClient != nil {
@@ -90,7 +92,7 @@ func (c *Client) Close() error {
 }
 
 // GetCloudCatalogClient returns the underlying Cloud Catalog client.
-// This provides direct access to the GCP SDK client for advanced use cases
+// This provides direct access to the GCP SDK client for advanced use cases.
 // that require functionality not exposed by the Client wrapper.
 func (c *Client) GetCloudCatalogClient() *billing.CloudCatalogClient {
 	return c.cloudCatalogClient
@@ -165,7 +167,7 @@ func (c *Client) ListAllSKUs(ctx context.Context) ([]*billingpb.Sku, error) {
 	for _, service := range services {
 		skus, err := c.ListSKUs(ctx, service.ServiceId)
 		if err != nil {
-			// Log error but continue with other services
+			// Log error but continue with other services.
 			continue
 		}
 		allSKUs = append(allSKUs, skus...)

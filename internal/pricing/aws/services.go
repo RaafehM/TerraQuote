@@ -28,12 +28,12 @@ type ServiceSyncConfig struct {
 
 // SyncService syncs pricing data for a specific AWS service.
 // This is the core method for syncing AWS pricing data. It:
-//   1. Fetches all products matching the filter using the AWS Pricing API
-//   2. Handles pagination automatically to retrieve all products
-//   3. Extracts pricing data from the JSON product responses
-//   4. Returns normalized Price structs ready for storage in the cache
+//  1. Fetches all products matching the filter using the AWS Pricing API
+//  2. Handles pagination automatically to retrieve all products
+//  3. Extracts pricing data from the JSON product responses
+//  4. Returns normalized Price structs ready for storage in the cache
 //
-// The function applies rate limiting automatically and uses exponential backoff
+// The function applies rate limiting automatically and uses exponential backoff.
 // for retries on rate limit errors. This ensures reliable syncing even when
 // fetching large amounts of pricing data.
 //
@@ -59,7 +59,7 @@ func (c *Client) SyncService(ctx context.Context, config ServiceSyncConfig) ([]p
 	}
 
 	// Extract pricing data from all product JSON responses.
-	// This parses the complex AWS Pricing API JSON structure and normalizes
+	// This parses the complex AWS Pricing API JSON structure and normalizes.
 	// it into our standard Price format.
 	prices, err := ExtractPricingDataBatch(productJSONs)
 	if err != nil {
@@ -141,11 +141,11 @@ func (c *Client) SyncDynamoDB(ctx context.Context, region string) ([]pricing.Pri
 // EC2, RDS, S3, EBS, ELB, Lambda, and DynamoDB. This provides comprehensive
 // pricing coverage for typical infrastructure deployments.
 //
-// Services are synced sequentially (not in parallel) to avoid overwhelming
+// Services are synced sequentially (not in parallel) to avoid overwhelming.
 // the AWS API with too many concurrent requests. The region parameter applies
 // to all services - if empty, all regions are synced for each service.
 //
-// Returns all pricing entries from all services combined, or an error if any
+// Returns all pricing entries from all services combined, or an error if any.
 // service sync fails. Partial results are still returned even if some services fail.
 func (c *Client) SyncAllServices(ctx context.Context, region string) ([]pricing.Price, error) {
 	var allPrices []pricing.Price
@@ -164,7 +164,7 @@ func (c *Client) SyncAllServices(ctx context.Context, region string) ([]pricing.
 	}
 
 	// Sync each service sequentially and collect all prices.
-	// If a service fails, we continue with other services to maximize
+	// If a service fails, we continue with other services to maximize.
 	// the amount of pricing data we can collect. In production, you might
 	// want to collect errors and return them for visibility.
 	for _, svc := range services {

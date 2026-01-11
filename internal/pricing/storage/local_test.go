@@ -61,7 +61,7 @@ func TestLocalBackend_Upload(t *testing.T) {
 		t.Errorf("Upload() path = %q, want 'test/artifact'", path)
 	}
 
-	// Verify file exists
+	// Verify file exists.
 	filePath := filepath.Join(tmpDir, "test/artifact")
 	if _, err := os.Stat(filePath); os.IsNotExist(err) {
 		t.Error("Upload() file does not exist")
@@ -78,7 +78,7 @@ func TestLocalBackend_Download(t *testing.T) {
 
 	ctx := context.Background()
 
-	// Upload first
+	// Upload first.
 	content := "test content"
 	reader := strings.NewReader(content)
 	metadata := Metadata{
@@ -92,14 +92,14 @@ func TestLocalBackend_Download(t *testing.T) {
 		t.Fatalf("Upload() error = %v", err)
 	}
 
-	// Download
+	// Download.
 	downloadReader, downloadMetadata, err := backend.Download(ctx, "test/artifact")
 	if err != nil {
 		t.Fatalf("Download() error = %v", err)
 	}
 	defer downloadReader.Close()
 
-	// Read content
+	// Read content.
 	downloadedContent, err := io.ReadAll(downloadReader)
 	if err != nil {
 		t.Fatalf("ReadAll() error = %v", err)
@@ -140,7 +140,7 @@ func TestLocalBackend_List(t *testing.T) {
 
 	ctx := context.Background()
 
-	// Upload multiple artifacts
+	// Upload multiple artifacts.
 	artifacts := []string{"test/artifact1", "test/artifact2", "other/artifact3"}
 	for _, artifact := range artifacts {
 		reader := strings.NewReader("content")
@@ -154,7 +154,7 @@ func TestLocalBackend_List(t *testing.T) {
 		}
 	}
 
-	// List with prefix
+	// List with prefix.
 	list, err := backend.List(ctx, "test")
 	if err != nil {
 		t.Fatalf("List() error = %v", err)
@@ -175,7 +175,7 @@ func TestLocalBackend_Delete(t *testing.T) {
 
 	ctx := context.Background()
 
-	// Upload first
+	// Upload first.
 	reader := strings.NewReader("content")
 	metadata := Metadata{
 		Version: "v1.0.0",
@@ -187,13 +187,13 @@ func TestLocalBackend_Delete(t *testing.T) {
 		t.Fatalf("Upload() error = %v", err)
 	}
 
-	// Delete
+	// Delete.
 	err = backend.Delete(ctx, "test/artifact")
 	if err != nil {
 		t.Fatalf("Delete() error = %v", err)
 	}
 
-	// Verify file doesn't exist
+	// Verify file doesn't exist.
 	filePath := filepath.Join(tmpDir, "test/artifact")
 	if _, err := os.Stat(filePath); !os.IsNotExist(err) {
 		t.Error("Delete() file still exists")
@@ -210,7 +210,7 @@ func TestLocalBackend_Exists(t *testing.T) {
 
 	ctx := context.Background()
 
-	// Upload first
+	// Upload first.
 	reader := strings.NewReader("content")
 	metadata := Metadata{
 		Version: "v1.0.0",
@@ -222,7 +222,7 @@ func TestLocalBackend_Exists(t *testing.T) {
 		t.Fatalf("Upload() error = %v", err)
 	}
 
-	// Check exists
+	// Check exists.
 	exists, err := backend.Exists(ctx, "test/artifact")
 	if err != nil {
 		t.Fatalf("Exists() error = %v", err)
@@ -231,7 +231,7 @@ func TestLocalBackend_Exists(t *testing.T) {
 		t.Error("Exists() = false, want true")
 	}
 
-	// Check nonexistent
+	// Check nonexistent.
 	exists, err = backend.Exists(ctx, "nonexistent")
 	if err != nil {
 		t.Fatalf("Exists() error = %v", err)
@@ -245,7 +245,7 @@ func TestNewStorageBackend_Local(t *testing.T) {
 	tmpDir := t.TempDir()
 
 	cfg := Config{
-		Type:       "local",
+		Type:        "local",
 		LocalConfig: LocalConfig{BasePath: tmpDir},
 	}
 

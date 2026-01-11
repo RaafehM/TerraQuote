@@ -13,7 +13,7 @@ import (
 )
 
 // AzureBackend implements QueryBackend for Azure.
-// This backend queries the Azure Retail Prices API on-demand for specific resources
+// This backend queries the Azure Retail Prices API on-demand for specific resources.
 // when pricing data is not available in the local cache.
 type AzureBackend struct {
 	// client is the Azure Retail Prices API client used to query pricing data.
@@ -29,11 +29,11 @@ func NewAzureBackend(client *azure.Client) *AzureBackend {
 }
 
 // Query queries pricing information for a specific Azure resource.
-// This performs an on-demand query to the Azure Retail Prices API for the exact resource
+// This performs an on-demand query to the Azure Retail Prices API for the exact resource.
 // specified in the request (service, SKU, region). This is slower than cache lookups
 // but ensures we get the latest pricing data when the cache is unavailable.
 //
-// The function builds an OData query with filters for service, SKU, and region,
+// The function builds an OData query with filters for service, SKU, and region,.
 // makes an HTTP request to the Azure API, and extracts the matching price from the response.
 func (b *AzureBackend) Query(ctx context.Context, req QueryRequest) (*QueryResult, error) {
 	if req.Provider != pricing.ProviderAzure {
@@ -44,7 +44,7 @@ func (b *AzureBackend) Query(ctx context.Context, req QueryRequest) (*QueryResul
 		return nil, fmt.Errorf("service, SKU, and region are required for Azure queries")
 	}
 
-	// Build query for specific resource
+	// Build query for specific resource.
 	qb := azure.NewQueryBuilder().
 		WithService(req.Service).
 		WithType("Consumption")
@@ -53,19 +53,19 @@ func (b *AzureBackend) Query(ctx context.Context, req QueryRequest) (*QueryResul
 		qb.WithRegion(req.Region)
 	}
 
-	// Build query URL
+	// Build query URL.
 	queryURL, err := qb.BuildQuery(b.client.GetBaseURL())
 	if err != nil {
 		return nil, fmt.Errorf("failed to build query: %w", err)
 	}
 
-	// Make HTTP request
+	// Make HTTP request.
 	httpReq, err := http.NewRequestWithContext(ctx, "GET", queryURL, nil)
 	if err != nil {
 		return nil, fmt.Errorf("failed to create request: %w", err)
 	}
 
-	// Add authentication if available
+	// Add authentication if available.
 	if b.client.GetCredential() != nil {
 		token, err := b.client.GetToken(ctx, nil)
 		if err == nil {
@@ -84,19 +84,19 @@ func (b *AzureBackend) Query(ctx context.Context, req QueryRequest) (*QueryResul
 		return nil, fmt.Errorf("API returned status %d: %s", resp.StatusCode, string(body))
 	}
 
-	// Read response
+	// Read response.
 	body, err := io.ReadAll(resp.Body)
 	if err != nil {
 		return nil, fmt.Errorf("failed to read response: %w", err)
 	}
 
-	// Extract pricing data
+	// Extract pricing data.
 	prices, err := azure.ExtractPricingData(string(body))
 	if err != nil {
 		return nil, fmt.Errorf("failed to extract pricing data: %w", err)
 	}
 
-	// Find matching SKU
+	// Find matching SKU.
 	for _, price := range prices {
 		if price.SKU == req.SKU && price.Region == req.Region {
 			return &QueryResult{

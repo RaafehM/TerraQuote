@@ -17,16 +17,16 @@ import (
 )
 
 // CacheDownloader handles downloading pricing cache from artifact storage.
-// This enables CI/CD pipelines and other environments to quickly obtain
+// This enables CI/CD pipelines and other environments to quickly obtain.
 // a pre-synced pricing cache without running a full sync operation.
 type CacheDownloader struct {
 	// backend is the storage backend where the cache will be downloaded from.
-	backend storage.StorageBackend
+	backend storage.Backend
 }
 
 // NewCacheDownloader creates a new cache downloader with the given storage backend.
 // The downloader can download specific versions or the latest available cache.
-func NewCacheDownloader(backend storage.StorageBackend) *CacheDownloader {
+func NewCacheDownloader(backend storage.Backend) *CacheDownloader {
 	return &CacheDownloader{
 		backend: backend,
 	}
@@ -51,21 +51,21 @@ type DownloadConfig struct {
 	TargetPath string
 
 	// VerifyChecksum verifies the SHA256 checksum after download.
-	// If enabled, the downloaded file's checksum is calculated and compared
+	// If enabled, the downloaded file's checksum is calculated and compared.
 	// against the checksum stored in metadata. Download fails if they don't match.
 	VerifyChecksum bool
 }
 
 // Download downloads the pricing cache from storage.
-// The cache file is downloaded to the target path, with optional checksum verification
+// The cache file is downloaded to the target path, with optional checksum verification.
 // to ensure data integrity. The file size is also verified against metadata if available.
 //
-// If verification fails (checksum mismatch or size mismatch), the downloaded file
+// If verification fails (checksum mismatch or size mismatch), the downloaded file.
 // is automatically cleaned up and an error is returned.
 //
 // Returns the path where the cache file was saved, or an error if the download fails.
 func (d *CacheDownloader) Download(ctx context.Context, cfg DownloadConfig) (string, error) {
-	// Determine artifact path
+	// Determine artifact path.
 	path := cfg.Path
 	if path == "" && cfg.Version != "" {
 		artifactName := fmt.Sprintf("pricing-cache-%s.db", cfg.Version)
@@ -79,17 +79,17 @@ func (d *CacheDownloader) Download(ctx context.Context, cfg DownloadConfig) (str
 		return "", fmt.Errorf("path or version must be specified")
 	}
 
-	// Download from storage
+	// Download from storage.
 	reader, metadata, err := d.backend.Download(ctx, path)
 	if err != nil {
 		return "", fmt.Errorf("failed to download from storage: %w", err)
 	}
 	defer reader.Close()
 
-	// Determine target path
+	// Determine target path.
 	targetPath := cfg.TargetPath
 	if targetPath == "" {
-		// Use default cache location
+		// Use default cache location.
 		cacheDir := filepath.Join(os.TempDir(), "terraquote-cache")
 		if err := os.MkdirAll(cacheDir, 0755); err != nil {
 			return "", fmt.Errorf("failed to create cache directory: %w", err)
@@ -97,13 +97,13 @@ func (d *CacheDownloader) Download(ctx context.Context, cfg DownloadConfig) (str
 		targetPath = filepath.Join(cacheDir, filepath.Base(path))
 	}
 
-	// Create target directory if needed
+	// Create target directory if needed.
 	dir := filepath.Dir(targetPath)
 	if err := os.MkdirAll(dir, 0755); err != nil {
 		return "", fmt.Errorf("failed to create target directory: %w", err)
 	}
 
-	// Create target file
+	// Create target file.
 	file, err := os.Create(targetPath)
 	if err != nil {
 		return "", fmt.Errorf("failed to create target file: %w", err)
@@ -111,7 +111,7 @@ func (d *CacheDownloader) Download(ctx context.Context, cfg DownloadConfig) (str
 	defer file.Close()
 
 	// Copy data from storage to local file, calculating checksum in parallel if verification is enabled.
-	// Using MultiWriter allows us to write to both the file and the hash calculator simultaneously,
+	// Using MultiWriter allows us to write to both the file and the hash calculator simultaneously,.
 	// avoiding the need to read the file twice (once for download, once for checksum).
 	var hasher hash.Hash
 	if cfg.VerifyChecksum && metadata.Checksum != "" {
@@ -140,7 +140,7 @@ func (d *CacheDownloader) Download(ctx context.Context, cfg DownloadConfig) (str
 	}
 
 	// Verify file size matches metadata if available.
-	// Size verification provides an additional integrity check and helps catch
+	// Size verification provides an additional integrity check and helps catch.
 	// incomplete downloads or truncation issues.
 	if metadata.Size > 0 && written != metadata.Size {
 		os.Remove(targetPath) // Clean up incomplete file
@@ -151,7 +151,7 @@ func (d *CacheDownloader) Download(ctx context.Context, cfg DownloadConfig) (str
 }
 
 // DownloadLatest downloads the latest cache for a provider.
-// This is a convenience method that lists available artifacts, finds the one
+// This is a convenience method that lists available artifacts, finds the one.
 // with the most recent date, and downloads it.
 //
 // The provider parameter is used to filter artifacts by provider-specific prefix.
@@ -159,7 +159,7 @@ func (d *CacheDownloader) Download(ctx context.Context, cfg DownloadConfig) (str
 //
 // Checksum verification is enabled by default to ensure data integrity.
 func (d *CacheDownloader) DownloadLatest(ctx context.Context, provider pricing.Provider, targetPath string) (string, error) {
-	// List artifacts to find latest
+	// List artifacts to find latest.
 	prefix := ""
 	if provider != "" {
 		prefix = fmt.Sprintf("pricing-cache-%s-", string(provider))
@@ -186,32 +186,32 @@ func (d *CacheDownloader) DownloadLatest(ctx context.Context, provider pricing.P
 		}
 	}
 
-	// Download latest
+	// Download latest.
 	return d.Download(ctx, DownloadConfig{
-		Path:          latest.Path,
-		TargetPath:    targetPath,
+		Path:           latest.Path,
+		TargetPath:     targetPath,
 		VerifyChecksum: true,
 	})
 }
 
 // LoadCache loads a downloaded cache file into a database instance.
-// This opens an existing SQLite database file and returns a DB instance
+// This opens an existing SQLite database file and returns a DB instance.
 // that can be used to query the cached pricing data.
 //
 // The cache file must already exist at the given path. This function does not
 // create a new database - it opens an existing one that was downloaded from storage.
 //
-// This is useful in CI/CD scenarios where a cache is downloaded and then used
+// This is useful in CI/CD scenarios where a cache is downloaded and then used.
 // for cost estimation without needing to run a full sync.
 func LoadCache(cachePath string) (*cache.DB, error) {
-	// Verify file exists
+	// Verify file exists.
 	if _, err := os.Stat(cachePath); os.IsNotExist(err) {
 		return nil, fmt.Errorf("cache file does not exist: %s", cachePath)
 	}
 
 	// Create database instance pointing to the existing cache file.
 	// The database file must already exist at this path (downloaded from storage).
-	// We open it directly rather than creating a new one, so all the cached data
+	// We open it directly rather than creating a new one, so all the cached data.
 	// is immediately available for queries.
 	db, err := cache.NewDB(cache.Config{
 		DBPath: cachePath,

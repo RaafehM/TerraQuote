@@ -1,3 +1,4 @@
+//go:build integration
 // +build integration
 
 package integration
@@ -9,20 +10,20 @@ import (
 	"github.com/raafeh/terraquote/internal/pricing"
 	"github.com/raafeh/terraquote/internal/pricing/cache"
 	"github.com/raafeh/terraquote/internal/pricing/ondemand"
-	"github.com/raafeh/terraquote/internal/pricing/sync"
 	"github.com/raafeh/terraquote/internal/pricing/storage"
+	"github.com/raafeh/terraquote/internal/pricing/sync"
 )
 
 // TestPricingSyncWorkflow tests the full pricing sync workflow.
 func TestPricingSyncWorkflow(t *testing.T) {
-	// Initialize database
+	// Initialize database.
 	db, err := cache.NewDB(cache.Config{})
 	if err != nil {
 		t.Fatalf("Failed to initialize database: %v", err)
 	}
 	defer db.Close()
 
-	// Create coordinator (without actual clients - would require credentials)
+	// Create coordinator (without actual clients - would require credentials).
 	coordinator, err := sync.NewCoordinator(sync.Config{
 		DB: db,
 	})
@@ -30,12 +31,12 @@ func TestPricingSyncWorkflow(t *testing.T) {
 		t.Fatalf("Failed to create coordinator: %v", err)
 	}
 
-	// Test that coordinator is created
+	// Test that coordinator is created.
 	if coordinator == nil {
 		t.Fatal("Coordinator is nil")
 	}
 
-	// Test progress tracking
+	// Test progress tracking.
 	progress := coordinator.GetProgress()
 	if progress == nil {
 		t.Fatal("Progress tracker is nil")
@@ -46,7 +47,7 @@ func TestPricingSyncWorkflow(t *testing.T) {
 func TestCacheUploadDownload(t *testing.T) {
 	ctx := context.Background()
 
-	// Initialize database with a real file path
+	// Initialize database with a real file path.
 	tmpDB := t.TempDir() + "/test.db"
 	db, err := cache.NewDB(cache.Config{DBPath: tmpDB})
 	if err != nil {
@@ -54,7 +55,7 @@ func TestCacheUploadDownload(t *testing.T) {
 	}
 	defer db.Close()
 
-	// Add some test entries
+	// Add some test entries.
 	testEntries := []pricing.Price{
 		{Provider: "aws", Service: "ec2", SKU: "t3.medium", Region: "us-east-1", Amount: 0.0416, Unit: "per hour"},
 		{Provider: "aws", Service: "ec2", SKU: "t3.large", Region: "us-east-1", Amount: 0.0832, Unit: "per hour"},
@@ -64,14 +65,14 @@ func TestCacheUploadDownload(t *testing.T) {
 		t.Fatalf("Failed to insert test entries: %v", err)
 	}
 
-	// Create local storage backend
+	// Create local storage backend.
 	tmpDir := t.TempDir()
 	backend, err := storage.NewLocalBackend(storage.LocalConfig{BasePath: tmpDir})
 	if err != nil {
 		t.Fatalf("Failed to create storage backend: %v", err)
 	}
 
-	// Test upload
+	// Test upload.
 	uploader := sync.NewCacheUploader(db, backend)
 	path, err := uploader.Upload(ctx, sync.UploadConfig{
 		Provider: pricing.ProviderAWS,
@@ -86,10 +87,10 @@ func TestCacheUploadDownload(t *testing.T) {
 		t.Error("Upload returned empty path")
 	}
 
-	// Test download
+	// Test download.
 	downloader := sync.NewCacheDownloader(backend)
 	downloadPath, err := downloader.Download(ctx, sync.DownloadConfig{
-		Path:          path,
+		Path:           path,
 		VerifyChecksum: true,
 	})
 	if err != nil {
@@ -105,23 +106,23 @@ func TestCacheUploadDownload(t *testing.T) {
 func TestOnDemandQueryFallback(t *testing.T) {
 	ctx := context.Background()
 
-	// Initialize database
+	// Initialize database.
 	db, err := cache.NewDB(cache.Config{})
 	if err != nil {
 		t.Fatalf("Failed to initialize database: %v", err)
 	}
 	defer db.Close()
 
-	// Create cache backend
+	// Create cache backend.
 	cacheBackend := ondemand.NewCacheBackend(db)
 
-	// Create query engine with empty backends (would require actual API clients)
+	// Create query engine with empty backends (would require actual API clients).
 	engine := ondemand.NewQueryEngine([]ondemand.QueryBackend{}, cacheBackend)
 	if engine == nil {
 		t.Fatal("Query engine is nil")
 	}
 
-	// Test query with unsupported provider
+	// Test query with unsupported provider.
 	req := ondemand.QueryRequest{
 		Provider: pricing.ProviderAWS,
 		Service:  "ec2",
@@ -137,14 +138,14 @@ func TestOnDemandQueryFallback(t *testing.T) {
 
 // TestSyncProgressTracking tests progress tracking during sync.
 func TestSyncProgressTracking(t *testing.T) {
-	// Initialize database
+	// Initialize database.
 	db, err := cache.NewDB(cache.Config{})
 	if err != nil {
 		t.Fatalf("Failed to initialize database: %v", err)
 	}
 	defer db.Close()
 
-	// Create coordinator
+	// Create coordinator.
 	coordinator, err := sync.NewCoordinator(sync.Config{
 		DB: db,
 	})
@@ -152,7 +153,7 @@ func TestSyncProgressTracking(t *testing.T) {
 		t.Fatalf("Failed to create coordinator: %v", err)
 	}
 
-	// Test progress tracking
+	// Test progress tracking.
 	progress := coordinator.GetProgress()
 	progress.StartProvider(pricing.ProviderAWS)
 
@@ -174,7 +175,7 @@ func TestSyncProgressTracking(t *testing.T) {
 
 // TestDataValidation tests data validation during sync.
 func TestDataValidation(t *testing.T) {
-	// Test valid price
+	// Test valid price.
 	validPrice := pricing.Price{
 		Provider: "aws",
 		Service:  "ec2",
@@ -189,7 +190,7 @@ func TestDataValidation(t *testing.T) {
 		t.Errorf("ValidatePrice() returned %d errors for valid price: %v", len(errors), errors)
 	}
 
-	// Test invalid price (missing provider)
+	// Test invalid price (missing provider).
 	invalidPrice := pricing.Price{
 		Service: "ec2",
 		SKU:     "t3.medium",

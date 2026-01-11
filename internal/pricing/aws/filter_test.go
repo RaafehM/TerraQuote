@@ -57,7 +57,7 @@ func TestBuildFilterExpression(t *testing.T) {
 				t.Errorf("BuildFilterExpression() returned %d filters, want %d", len(filters), tt.want)
 			}
 
-			// Verify service code filter is always present
+			// Verify service code filter is always present.
 			if tt.filter.ServiceCode != "" {
 				found := false
 				for _, f := range filters {
@@ -83,12 +83,12 @@ func TestBuildFilterExpressionServiceCodeRequired(t *testing.T) {
 
 	filters := BuildFilterExpression(filter)
 
-	// Should have at least service code filter
+	// Should have at least service code filter.
 	if len(filters) < 1 {
 		t.Fatal("Expected at least one filter (service code)")
 	}
 
-	// Verify service code filter
+	// Verify service code filter.
 	serviceCodeFound := false
 	for _, f := range filters {
 		if f.Type == types.FilterType("TERM_MATCH") && f.Field != nil && *f.Field == "ServiceCode" {
@@ -117,9 +117,9 @@ func TestGetProductsPaginated(t *testing.T) {
 		t.Fatalf("Failed to create client: %v", err)
 	}
 
-	// This test requires actual AWS API access
-	// In a real scenario, we'd mock the API calls
-	// For now, we'll test that the function can be called
+	// This test requires actual AWS API access.
+	// In a real scenario, we'd mock the API calls.
+	// For now, we'll test that the function can be called.
 	// but skip if credentials aren't available
 
 	filter := ServiceFilter{
@@ -128,10 +128,10 @@ func TestGetProductsPaginated(t *testing.T) {
 	}
 
 	// Note: This will make an actual API call if credentials are available
-	// In production, this should be mocked
+	// In production, this should be mocked.
 	products, err := client.GetProductsPaginated(ctx, filter)
 	if err != nil {
-		// If it's a credential error, skip
+		// If it's a credential error, skip.
 		if isCredentialError(err) || contains(err.Error(), "credential") {
 			t.Skip("AWS credentials not available or invalid, skipping test")
 		}
@@ -139,7 +139,7 @@ func TestGetProductsPaginated(t *testing.T) {
 		t.Skipf("AWS API call failed (may be rate limiting or other issue): %v", err)
 	}
 
-	// If we got here, we have products
+	// If we got here, we have products.
 	_ = products // Use products to avoid unused variable
 }
 
@@ -155,7 +155,7 @@ func TestGetProductsByService(t *testing.T) {
 		t.Fatalf("Failed to create client: %v", err)
 	}
 
-	// This test requires actual AWS API access
+	// This test requires actual AWS API access.
 	products, err := client.GetProductsByService(ctx, "AmazonEC2")
 	if err != nil {
 		if isCredentialError(err) || contains(err.Error(), "credential") {
@@ -179,7 +179,7 @@ func TestGetProductsByServiceAndRegion(t *testing.T) {
 		t.Fatalf("Failed to create client: %v", err)
 	}
 
-	// This test requires actual AWS API access
+	// This test requires actual AWS API access.
 	products, err := client.GetProductsByServiceAndRegion(ctx, "AmazonEC2", "us-east-1")
 	if err != nil {
 		if isCredentialError(err) || contains(err.Error(), "credential") {
@@ -220,7 +220,7 @@ func TestGetProductsSinglePage(t *testing.T) {
 		t.Fatal("GetProducts returned nil output")
 	}
 
-	// Verify we got some results (or empty if no products match)
+	// Verify we got some results (or empty if no products match).
 	_ = output.PriceList
 	_ = output.NextToken
 }

@@ -23,7 +23,7 @@ func TestRecordPriceChange(t *testing.T) {
 		t.Fatalf("Failed to record price change: %v", err)
 	}
 
-	// Verify change was recorded
+	// Verify change was recorded.
 	changes, err := db.GetPriceChanges("aws", "ec2", "t3.medium", "us-east-1")
 	if err != nil {
 		t.Fatalf("Failed to get price changes: %v", err)
@@ -65,7 +65,7 @@ func TestRecordPriceChangeNewEntry(t *testing.T) {
 		t.Fatalf("Failed to record price change: %v", err)
 	}
 
-	// Verify change was recorded
+	// Verify change was recorded.
 	changes, err := db.GetPriceChanges("aws", "ec2", "t3.medium", "us-east-1")
 	if err != nil {
 		t.Fatalf("Failed to get price changes: %v", err)
@@ -95,7 +95,7 @@ func TestGetPriceChanges(t *testing.T) {
 	}
 	defer db.Close()
 
-	// Record multiple changes with delay to ensure different timestamps
+	// Record multiple changes with delay to ensure different timestamps.
 	oldPrice1 := 0.0416
 	newPrice1 := 0.0500
 	err = db.RecordPriceChange("aws", "ec2", "t3.medium", "us-east-1", &oldPrice1, newPrice1)
@@ -103,7 +103,7 @@ func TestGetPriceChanges(t *testing.T) {
 		t.Fatalf("Failed to record price change: %v", err)
 	}
 
-	// Add delay to ensure different timestamp
+	// Add delay to ensure different timestamp.
 	time.Sleep(50 * time.Millisecond)
 
 	oldPrice2 := 0.0500
@@ -113,7 +113,7 @@ func TestGetPriceChanges(t *testing.T) {
 		t.Fatalf("Failed to record price change: %v", err)
 	}
 
-	// Get changes
+	// Get changes.
 	changes, err := db.GetPriceChanges("aws", "ec2", "t3.medium", "us-east-1")
 	if err != nil {
 		t.Fatalf("Failed to get price changes: %v", err)
@@ -123,7 +123,7 @@ func TestGetPriceChanges(t *testing.T) {
 		t.Fatalf("Expected 2 changes, got %d", len(changes))
 	}
 
-	// Verify order (newest first)
+	// Verify order (newest first).
 	if changes[0].NewPrice != 0.0600 {
 		t.Errorf("Expected first change to have new price 0.0600, got %f", changes[0].NewPrice)
 	}
@@ -158,7 +158,7 @@ func TestListPriceChanges(t *testing.T) {
 	}
 	defer db.Close()
 
-	// Record changes for different services
+	// Record changes for different services.
 	oldPrice1 := 0.0416
 	newPrice1 := 0.0500
 	err = db.RecordPriceChange("aws", "ec2", "t3.medium", "us-east-1", &oldPrice1, newPrice1)
@@ -173,7 +173,7 @@ func TestListPriceChanges(t *testing.T) {
 		t.Fatalf("Failed to record price change: %v", err)
 	}
 
-	// List all changes
+	// List all changes.
 	all, err := db.ListPriceChanges("", "", "", "", 0)
 	if err != nil {
 		t.Fatalf("Failed to list price changes: %v", err)
@@ -182,7 +182,7 @@ func TestListPriceChanges(t *testing.T) {
 		t.Errorf("Expected 2 changes, got %d", len(all))
 	}
 
-	// List changes for EC2 only
+	// List changes for EC2 only.
 	ec2Changes, err := db.ListPriceChanges("aws", "ec2", "", "", 0)
 	if err != nil {
 		t.Fatalf("Failed to list price changes: %v", err)
@@ -191,7 +191,7 @@ func TestListPriceChanges(t *testing.T) {
 		t.Errorf("Expected 1 EC2 change, got %d", len(ec2Changes))
 	}
 
-	// List changes with limit
+	// List changes with limit.
 	limited, err := db.ListPriceChanges("", "", "", "", 1)
 	if err != nil {
 		t.Fatalf("Failed to list price changes: %v", err)
@@ -209,7 +209,7 @@ func TestCountPriceChanges(t *testing.T) {
 	}
 	defer db.Close()
 
-	// Record multiple changes
+	// Record multiple changes.
 	for i := 0; i < 5; i++ {
 		oldPrice := 0.0416 + float64(i)*0.001
 		newPrice := 0.0500 + float64(i)*0.001
@@ -228,7 +228,7 @@ func TestCountPriceChanges(t *testing.T) {
 		t.Errorf("Expected 5 changes, got %d", count)
 	}
 
-	// Count with filters
+	// Count with filters.
 	allCount, err := db.CountPriceChanges("", "", "", "")
 	if err != nil {
 		t.Fatalf("Failed to count price changes: %v", err)
@@ -317,7 +317,7 @@ func TestPriceChangeIntegrationWithEntries(t *testing.T) {
 	}
 	defer db.Close()
 
-	// Insert initial entry
+	// Insert initial entry.
 	entry1 := pricing.Price{
 		Provider: "aws",
 		Service:  "ec2",
@@ -332,13 +332,13 @@ func TestPriceChangeIntegrationWithEntries(t *testing.T) {
 		t.Fatalf("Failed to insert pricing entry: %v", err)
 	}
 
-	// Get the entry to record old price
+	// Get the entry to record old price.
 	oldEntry, err := db.GetPricingEntry("aws", "ec2", "t3.medium", "us-east-1")
 	if err != nil {
 		t.Fatalf("Failed to get pricing entry: %v", err)
 	}
 
-	// Update entry
+	// Update entry.
 	entry2 := pricing.Price{
 		Provider: "aws",
 		Service:  "ec2",
@@ -353,14 +353,14 @@ func TestPriceChangeIntegrationWithEntries(t *testing.T) {
 		t.Fatalf("Failed to update pricing entry: %v", err)
 	}
 
-	// Record the price change
+	// Record the price change.
 	oldPrice := oldEntry.Price
 	err = db.RecordPriceChange("aws", "ec2", "t3.medium", "us-east-1", &oldPrice, entry2.Amount)
 	if err != nil {
 		t.Fatalf("Failed to record price change: %v", err)
 	}
 
-	// Verify change was recorded
+	// Verify change was recorded.
 	changes, err := db.GetPriceChanges("aws", "ec2", "t3.medium", "us-east-1")
 	if err != nil {
 		t.Fatalf("Failed to get price changes: %v", err)

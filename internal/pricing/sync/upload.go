@@ -23,13 +23,13 @@ type CacheUploader struct {
 	db *cache.DB
 
 	// backend is the storage backend where the cache will be uploaded.
-	backend storage.StorageBackend
+	backend storage.Backend
 }
 
 // NewCacheUploader creates a new cache uploader with the given database and storage backend.
-// The uploader uses the database to locate the cache file and retrieve version information
+// The uploader uses the database to locate the cache file and retrieve version information.
 // for metadata in the uploaded artifact.
-func NewCacheUploader(db *cache.DB, backend storage.StorageBackend) *CacheUploader {
+func NewCacheUploader(db *cache.DB, backend storage.Backend) *CacheUploader {
 	return &CacheUploader{
 		db:      db,
 		backend: backend,
@@ -39,7 +39,7 @@ func NewCacheUploader(db *cache.DB, backend storage.StorageBackend) *CacheUpload
 // UploadConfig holds configuration for cache upload operations.
 type UploadConfig struct {
 	// Provider is the cloud provider to upload (empty for all providers).
-	// This is used in the artifact name and metadata to identify which provider's
+	// This is used in the artifact name and metadata to identify which provider's.
 	// data is contained in the uploaded cache.
 	Provider pricing.Provider
 
@@ -53,23 +53,23 @@ type UploadConfig struct {
 }
 
 // Upload uploads the pricing cache to the configured storage backend.
-// The cache file is read from the database path, a SHA256 checksum is calculated,
+// The cache file is read from the database path, a SHA256 checksum is calculated,.
 // and the file is uploaded with metadata including version, checksum, size, and timestamp.
 //
 // The artifact name is automatically generated based on the version and provider.
 // Format: "pricing-cache-{provider}-{version}.db" or "pricing-cache-{version}.db" for all providers.
 //
-// Returns the storage path/identifier where the cache was uploaded, or an error
+// Returns the storage path/identifier where the cache was uploaded, or an error.
 // if the upload fails. The upload fails if the database is in-memory (no file path)
 // or if the storage backend operation fails.
 func (u *CacheUploader) Upload(ctx context.Context, cfg UploadConfig) (string, error) {
-	// Get cache file path from database
+	// Get cache file path from database.
 	cachePath := u.db.DBPath()
 	if cachePath == "" || cachePath == ":memory:" {
 		return "", fmt.Errorf("database path not available or in-memory database")
 	}
 
-	// Open cache file
+	// Open cache file.
 	file, err := os.Open(cachePath)
 	if err != nil {
 		return "", fmt.Errorf("failed to open cache file: %w", err)
@@ -77,7 +77,7 @@ func (u *CacheUploader) Upload(ctx context.Context, cfg UploadConfig) (string, e
 	defer file.Close()
 
 	// Calculate SHA256 checksum for integrity verification.
-	// The checksum is stored in metadata and can be used by downloaders to verify
+	// The checksum is stored in metadata and can be used by downloaders to verify.
 	// the cache file wasn't corrupted during upload or storage.
 	hasher := sha256.New()
 	if _, err := io.Copy(hasher, file); err != nil {
@@ -91,13 +91,13 @@ func (u *CacheUploader) Upload(ctx context.Context, cfg UploadConfig) (string, e
 		return "", fmt.Errorf("failed to seek file: %w", err)
 	}
 
-	// Get file info for size
+	// Get file info for size.
 	fileInfo, err := file.Stat()
 	if err != nil {
 		return "", fmt.Errorf("failed to stat file: %w", err)
 	}
 
-	// Determine artifact name
+	// Determine artifact name.
 	version := cfg.Version
 	if version == "" {
 		version = fmt.Sprintf("%d", time.Now().Unix())
@@ -108,7 +108,7 @@ func (u *CacheUploader) Upload(ctx context.Context, cfg UploadConfig) (string, e
 		artifactName = fmt.Sprintf("pricing-cache-%s-%s.db", string(cfg.Provider), version)
 	}
 
-	// Prepare metadata
+	// Prepare metadata.
 	metadata := storage.Metadata{
 		Version:  version,
 		Checksum: checksum,
@@ -120,7 +120,7 @@ func (u *CacheUploader) Upload(ctx context.Context, cfg UploadConfig) (string, e
 		},
 	}
 
-	// Upload to storage
+	// Upload to storage.
 	path, err := u.backend.Upload(ctx, artifactName, file, metadata)
 	if err != nil {
 		return "", fmt.Errorf("failed to upload to storage: %w", err)
@@ -130,13 +130,13 @@ func (u *CacheUploader) Upload(ctx context.Context, cfg UploadConfig) (string, e
 }
 
 // UploadWithVersion uploads the cache using version from database.
-// This is a convenience method that automatically retrieves the latest version
+// This is a convenience method that automatically retrieves the latest version.
 // for the provider from the database and uses it for the upload.
 //
 // If no version exists for the provider, a timestamp-based version is generated.
 // Compression is enabled by default for optimal storage efficiency.
 func (u *CacheUploader) UploadWithVersion(ctx context.Context, provider pricing.Provider) (string, error) {
-	// Get latest version for provider
+	// Get latest version for provider.
 	version, err := u.db.GetLatestVersion(string(provider))
 	if err != nil {
 		return "", fmt.Errorf("failed to get latest version: %w", err)

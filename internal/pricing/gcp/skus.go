@@ -28,14 +28,14 @@ func (c *Client) ListSKUsWithFilter(ctx context.Context, filter SKUFilter) ([]*b
 	var allSKUs []*billingpb.Sku
 
 	if filter.ServiceID != "" {
-		// List SKUs for specific service
+		// List SKUs for specific service.
 		skus, err := c.ListSKUs(ctx, filter.ServiceID)
 		if err != nil {
 			return nil, fmt.Errorf("failed to list SKUs for service %s: %w", filter.ServiceID, err)
 		}
 		allSKUs = skus
 	} else {
-		// List SKUs for all services
+		// List SKUs for all services.
 		skus, err := c.ListAllSKUs(ctx)
 		if err != nil {
 			return nil, fmt.Errorf("failed to list all SKUs: %w", err)
@@ -43,7 +43,7 @@ func (c *Client) ListSKUsWithFilter(ctx context.Context, filter SKUFilter) ([]*b
 		allSKUs = skus
 	}
 
-	// Apply filters
+	// Apply filters.
 	var filteredSKUs []*billingpb.Sku
 	for _, sku := range allSKUs {
 		if matchesFilter(sku, filter) {
@@ -56,17 +56,17 @@ func (c *Client) ListSKUsWithFilter(ctx context.Context, filter SKUFilter) ([]*b
 
 // matchesFilter checks if a SKU matches the filter criteria.
 func matchesFilter(sku *billingpb.Sku, filter SKUFilter) bool {
-	// Filter by category
+	// Filter by category.
 	if filter.Category != "" {
 		if sku.Category == nil || sku.Category.ServiceDisplayName != filter.Category {
-			// Also check service family
+			// Also check service family.
 			if sku.Category == nil || sku.Category.ResourceFamily != filter.Category {
 				return false
 			}
 		}
 	}
 
-	// Filter by region
+	// Filter by region.
 	if filter.Region != "" {
 		regionMatch := false
 		for _, region := range sku.ServiceRegions {
@@ -80,15 +80,15 @@ func matchesFilter(sku *billingpb.Sku, filter SKUFilter) bool {
 		}
 	}
 
-	// Filter by usage type
+	// Filter by usage type.
 	if filter.UsageType != "" {
 		usageTypeMatch := false
 		for _, pricingInfo := range sku.PricingInfo {
 			if pricingInfo.PricingExpression != nil {
 				for _, tier := range pricingInfo.PricingExpression.TieredRates {
 					if tier.UnitPrice != nil {
-						// Check usage unit for usage type hints
-						// This is a simplified check - actual usage type might be in other fields
+						// Check usage unit for usage type hints.
+						// This is a simplified check - actual usage type might be in other fields.
 						if pricingInfo.PricingExpression.UsageUnit == filter.UsageType {
 							usageTypeMatch = true
 							break
@@ -97,9 +97,9 @@ func matchesFilter(sku *billingpb.Sku, filter SKUFilter) bool {
 				}
 			}
 		}
-		// Also check SKU description for usage type keywords
+		// Also check SKU description for usage type keywords.
 		if !usageTypeMatch && filter.UsageType != "" {
-			// Check if description contains usage type keywords
+			// Check if description contains usage type keywords.
 			if containsUsageType(sku.Description, filter.UsageType) {
 				usageTypeMatch = true
 			}
@@ -114,7 +114,7 @@ func matchesFilter(sku *billingpb.Sku, filter SKUFilter) bool {
 
 // containsUsageType checks if the description contains usage type keywords.
 func containsUsageType(description, usageType string) bool {
-	// Simple keyword matching
+	// Simple keyword matching.
 	keywords := map[string][]string{
 		"OnDemand":     {"on-demand", "on demand", "standard"},
 		"Preemptible":  {"preemptible", "preempt", "spot"},
@@ -152,28 +152,28 @@ func ExtractTieredPricing(sku *billingpb.Sku) ([]TieredPrice, error) {
 				continue
 			}
 
-			// Extract price
+			// Extract price.
 			price := float64(tier.UnitPrice.Units)
 			currency := "USD"
 			if tier.UnitPrice.CurrencyCode != "" {
 				currency = tier.UnitPrice.CurrencyCode
 			}
-			// Add nanos (nanoseconds as decimal part)
+			// Add nanos (nanoseconds as decimal part).
 			if tier.UnitPrice.Nanos != 0 {
 				price += float64(tier.UnitPrice.Nanos) / 1e9
 			}
 
-			// Extract tier start amount
+			// Extract tier start amount.
 			startAmount := 0.0
 			if tier.StartUsageAmount != 0 {
 				startAmount = tier.StartUsageAmount
 			}
 
 			tieredPrices = append(tieredPrices, TieredPrice{
-				StartUsageAmount: startAmount,
-				Price:            price,
-				Currency:         currency,
-				UsageUnit:        usageUnit,
+				StartUsageAmount:     startAmount,
+				Price:                price,
+				Currency:             currency,
+				UsageUnit:            usageUnit,
 				UsageUnitDescription: usageUnitDescription,
 			})
 		}
@@ -212,7 +212,7 @@ func GetBasePrice(sku *billingpb.Sku) (float64, string, error) {
 		return 0, "", fmt.Errorf("no pricing information found")
 	}
 
-	// Return the first tier price (base price)
+	// Return the first tier price (base price).
 	basePrice := tieredPrices[0]
 	return basePrice.Price, basePrice.Currency, nil
 }
@@ -220,7 +220,7 @@ func GetBasePrice(sku *billingpb.Sku) (float64, string, error) {
 // GetRegionalPricing extracts pricing for a specific region.
 // GCP SKUs can have different pricing in different regions.
 func GetRegionalPricing(sku *billingpb.Sku, region string) ([]TieredPrice, error) {
-	// Check if SKU is available in the specified region
+	// Check if SKU is available in the specified region.
 	regionMatch := false
 	for _, skuRegion := range sku.ServiceRegions {
 		if skuRegion == region {
@@ -233,14 +233,14 @@ func GetRegionalPricing(sku *billingpb.Sku, region string) ([]TieredPrice, error
 		return nil, fmt.Errorf("SKU %s is not available in region %s", sku.SkuId, region)
 	}
 
-	// Extract tiered pricing (pricing is the same across regions for most SKUs,
+	// Extract tiered pricing (pricing is the same across regions for most SKUs,.
 	// but some SKUs may have region-specific pricing)
 	return ExtractTieredPricing(sku)
 }
 
-// Helper functions for string operations
+// Helper functions for string operations.
 func toLower(s string) string {
-	// Simple lowercase conversion
+	// Simple lowercase conversion.
 	result := make([]byte, len(s))
 	for i := 0; i < len(s); i++ {
 		c := s[i]

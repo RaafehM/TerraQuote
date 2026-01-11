@@ -47,22 +47,22 @@ func ExtractPricingData(productJSON string) ([]pricing.Price, error) {
 
 	var prices []pricing.Price
 
-	// Extract service code
+	// Extract service code.
 	serviceCode := product.Product.Attributes["servicecode"]
 	if serviceCode == "" {
 		return nil, fmt.Errorf("missing servicecode in product attributes")
 	}
 
-	// Extract region/location
+	// Extract region/location.
 	region := product.Product.Attributes["location"]
 	if region == "" {
 		region = product.Product.Attributes["regionCode"]
 	}
 
-	// Extract SKU
+	// Extract SKU.
 	sku := product.Product.Attributes["sku"]
 	if sku == "" {
-		// Try to construct SKU from other attributes
+		// Try to construct SKU from other attributes.
 		sku = constructSKU(product.Product.Attributes)
 	}
 
@@ -92,8 +92,8 @@ func ExtractPricingData(productJSON string) ([]pricing.Price, error) {
 	}
 
 	// Extract Reserved pricing (if needed in future).
-	// Reserved instances have different pricing models (upfront + hourly) and
-	// would require additional logic to extract. For now, we focus on OnDemand pricing
+	// Reserved instances have different pricing models (upfront + hourly) and.
+	// would require additional logic to extract. For now, we focus on OnDemand pricing,
 	// which is the most commonly used for cost estimation.
 
 	return prices, nil
@@ -105,7 +105,7 @@ func extractPriceFromDimension(
 	dimension PriceDimension,
 	termKey, dimKey string,
 ) (*pricing.Price, error) {
-	// Parse USD price
+	// Parse USD price.
 	if dimension.PricePerUnit.USD == "" {
 		return nil, nil // No price available
 	}
@@ -121,7 +121,7 @@ func extractPriceFromDimension(
 	}
 
 	// Skip zero prices (often used for free tiers or included services).
-	// Zero prices don't contribute to cost estimation and can clutter the cache
+	// Zero prices don't contribute to cost estimation and can clutter the cache.
 	// with entries that aren't useful for cost calculations.
 	if priceAmount == 0 {
 		return nil, nil
@@ -163,7 +163,7 @@ func constructSKU(attrs ProductAttributes) string {
 	if productFamily := attrs["productFamily"]; productFamily != "" {
 		return productFamily
 	}
-	// Fallback to sku attribute if available
+	// Fallback to sku attribute if available.
 	return attrs["sku"]
 }
 
@@ -220,7 +220,7 @@ func normalizeRegion(region string) string {
 	}
 
 	// If it's already a region code (starts with common prefixes), return as-is.
-	// This handles cases where the API already returns a region code rather than
+	// This handles cases where the API already returns a region code rather than.
 	// a location description.
 	if len(region) > 0 && (region[0] == 'u' || region[0] == 'e' || region[0] == 'a' || region[0] == 'c' || region[0] == 's') {
 		// Check if it looks like a region code (e.g., us-east-1).
@@ -239,7 +239,7 @@ func ExtractPricingDataBatch(productJSONs []string) ([]pricing.Price, error) {
 	var allPrices []pricing.Price
 
 	// Process each product JSON, collecting all prices.
-	// Individual product extraction errors don't stop batch processing,
+	// Individual product extraction errors don't stop batch processing,.
 	// allowing us to extract as much pricing data as possible even if some
 	// products have malformed or unexpected JSON structures.
 	for _, jsonStr := range productJSONs {
