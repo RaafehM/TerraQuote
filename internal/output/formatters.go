@@ -78,6 +78,8 @@ func (f *TableFormatter) Format(w io.Writer, result *estimate.Result) error {
 		for _, resourceType := range result.UnknownResources {
 			fmt.Fprintf(w, "  - %s\n", resourceType)
 		}
+		fmt.Fprintf(w, "\n  To add support for these resource types, please contribute handlers at:\n")
+		fmt.Fprintf(w, "  %s\n", "https://github.com/raafeh/terraquote")
 	}
 
 	return nil
@@ -214,6 +216,8 @@ func (f *DetailedFormatter) Format(w io.Writer, result *estimate.Result) error {
 		for _, resourceType := range result.UnknownResources {
 			fmt.Fprintf(w, "  - %s\n", resourceType)
 		}
+		fmt.Fprintf(w, "\n  To add support for these resource types, please contribute handlers at:\n")
+		fmt.Fprintf(w, "  %s\n", "https://github.com/raafeh/terraquote")
 	}
 
 	return nil
