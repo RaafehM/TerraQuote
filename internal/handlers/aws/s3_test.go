@@ -19,6 +19,19 @@ func TestNewS3Handler(t *testing.T) {
 	if handler.ResourceType() != "aws_s3_bucket" {
 		t.Errorf("ResourceType() = %v, want aws_s3_bucket", handler.ResourceType())
 	}
+
+	// Test UsageCostKeys
+	keys := handler.UsageCostKeys()
+	expectedKeys := []string{"storage_gb", "put_requests", "get_requests", "data_transfer_gb"}
+	if len(keys) != len(expectedKeys) {
+		t.Errorf("UsageCostKeys() length = %v, want %v", len(keys), len(expectedKeys))
+	}
+
+	for i, key := range keys {
+		if key != expectedKeys[i] {
+			t.Errorf("UsageCostKeys()[%d] = %v, want %v", i, key, expectedKeys[i])
+		}
+	}
 }
 
 func TestS3Handler_EstimateCost(t *testing.T) {
