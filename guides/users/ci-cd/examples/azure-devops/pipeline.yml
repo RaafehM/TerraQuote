@@ -1,0 +1,22 @@
+trigger:
+  - main
+
+pool:
+  vmImage: ubuntu-latest
+
+steps:
+  - task: GoTool@0
+    inputs:
+      version: '1.21'
+
+  - script: go build -o bin/terraquote ./cmd/terraquote
+    displayName: Build terraquote
+
+  - script: |
+      terraform init
+      terraform plan -out=plan.out
+      terraform show -json plan.out > plan.json
+    displayName: Terraform plan
+
+  - script: ./bin/terraquote estimate plan.json --format azure-devops --threshold-monthly 500
+    displayName: Estimate costs

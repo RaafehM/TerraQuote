@@ -29,14 +29,28 @@ var (
 This command parses .tf files, resolves variables, and estimates costs for resources defined in the configuration.
 The path can be a directory or a single .tf file.`,
 		Args: cobra.MaximumNArgs(1),
+		Example: `  # Estimate costs from the current directory (recursive)
+  terraquote check .
+
+  # Provide variable files for higher confidence
+  terraquote check ./infra --var-file=prod.tfvars --var-file=shared.tfvars
+
+  # Override variables inline
+  terraquote check . --var="instance_type=t3.medium" --var="region=us-west-2"
+
+  # Exclude local modules and output JSON
+  terraquote check ./modules/network --include-modules=false --format json
+
+  # Produce detailed output to a file
+  terraquote check . --format detailed --output costs.txt`,
 		RunE: runCheck,
 	}
 
-	checkVarFilesFlag  []string
-	checkVarsFlag      []string
+	checkVarFilesFlag       []string
+	checkVarsFlag           []string
 	checkIncludeModulesFlag bool
-	checkFormatFlag    string
-	checkOutputFlag    string
+	checkFormatFlag         string
+	checkOutputFlag         string
 )
 
 func init() {
@@ -209,7 +223,7 @@ func runCheck(cmd *cobra.Command, args []string) error {
 
 	// Calculate confidence.
 	confidence := parser.CalculateHCLConfidence(resourceChanges, unresolvedVars)
-	
+
 	// Update result confidence if needed.
 	if result.Confidence < confidence {
 		result.Confidence = confidence

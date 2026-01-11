@@ -18,8 +18,8 @@ import (
 	"github.com/raafeh/terraquote/internal/pricing/offline"
 	"github.com/raafeh/terraquote/internal/pricing/storage"
 	"github.com/raafeh/terraquote/internal/pricing/sync"
-	"gopkg.in/yaml.v3"
 	"github.com/spf13/cobra"
+	"gopkg.in/yaml.v3"
 )
 
 var (
@@ -27,100 +27,160 @@ var (
 		Use:   "pricing",
 		Short: "Manage pricing data synchronization",
 		Long:  "Commands for syncing, managing, and downloading cloud provider pricing data.",
+		Example: `  # Sync pricing for all providers
+  terraquote pricing sync --providers aws,azure,gcp --verbose
+
+  # Check cache status and freshness
+  terraquote pricing status
+
+  # Download/upload cache via artifact storage
+  terraquote pricing download --storage-type s3 --storage-config s3-config.json
+  terraquote pricing upload --storage-type github --version v1.2.3
+
+  # Export/import for air-gapped environments
+  terraquote pricing export --file cache.tar.gz --compress
+  terraquote pricing import --file cache.tar.gz --force`,
 	}
 
 	syncCmd = &cobra.Command{
 		Use:   "sync",
 		Short: "Sync pricing data from cloud provider APIs",
 		Long:  "Sync pricing data from AWS, Azure, and/or GCP APIs and store in local cache.",
-		RunE:  runSync,
+		Example: `  # Sync all providers with verbose output
+  terraquote pricing sync --providers aws,azure,gcp --verbose
+
+  # Sync a single provider and region incrementally
+  terraquote pricing sync --providers aws --region us-east-1 --incremental
+
+  # Force a full sync for GCP
+  terraquote pricing sync --providers gcp --force-full
+
+  # Prepare cache for offline environments
+  terraquote pricing sync --providers azure --offline`,
+		RunE: runSync,
 	}
 
 	statusCmd = &cobra.Command{
 		Use:   "status",
 		Short: "Show pricing cache status",
 		Long:  "Display information about the local pricing cache, including entry counts and last sync times.",
-		RunE:  runStatus,
+		Example: `  # Show cache status with default freshness tolerance
+  terraquote pricing status
+
+  # Increase tolerance to 45 days for offline-heavy workflows
+  terraquote pricing status --freshness-tolerance-days 45`,
+		RunE: runStatus,
 	}
 
 	downloadCmd = &cobra.Command{
 		Use:   "download",
 		Short: "Download pricing cache from artifact storage",
 		Long:  "Download a pricing cache file from configured artifact storage (S3, GitHub Releases, or local).",
-		RunE:  runDownload,
+		Example: `  # Download latest cache from local artifacts directory
+  terraquote pricing download --storage-type local --storage-config ./artifacts
+
+  # Download a specific version from S3 for AWS only
+  terraquote pricing download --storage-type s3 --storage-config s3-config.json --version v2025-01-15 --provider aws
+
+  # Download latest cache from GitHub Releases
+  terraquote pricing download --storage-type github --storage-config github-config.json`,
+		RunE: runDownload,
 	}
 
 	uploadCmd = &cobra.Command{
 		Use:   "upload",
 		Short: "Upload pricing cache to artifact storage",
 		Long:  "Upload the local pricing cache to configured artifact storage.",
-		RunE:  runUpload,
+		Example: `  # Upload cache to local artifacts directory
+  terraquote pricing upload --storage-type local --storage-config ./artifacts
+
+  # Upload cache to S3 with an explicit version
+  terraquote pricing upload --storage-type s3 --storage-config s3-config.json --version v2025-01-15
+
+  # Upload only Azure pricing data to GitHub Releases
+  terraquote pricing upload --storage-type github --storage-config github-config.json --provider azure`,
+		RunE: runUpload,
 	}
 
 	exportCmd = &cobra.Command{
 		Use:   "export",
 		Short: "Export pricing cache to file",
 		Long:  "Export the local pricing cache to a file for transfer to air-gapped environments.",
-		RunE:  runExport,
+		Example: `  # Export cache without compression
+  terraquote pricing export --file pricing-cache.db
+
+  # Export compressed cache with a version tag
+  terraquote pricing export --file pricing-cache.tar.gz --compress --version v2025-01-15`,
+		RunE: runExport,
 	}
 
 	importCmd = &cobra.Command{
 		Use:   "import",
 		Short: "Import pricing data from file",
 		Long:  "Import pricing data from a file (typically from an internet-connected machine).",
-		RunE:  runImport,
+		Example: `  # Import cache file and overwrite existing cache
+  terraquote pricing import --file pricing-cache.tar.gz --force`,
+		RunE: runImport,
 	}
 
 	infoCmd = &cobra.Command{
 		Use:   "info",
 		Short: "Show bundled pricing data information",
 		Long:  "Display information about bundled pricing data embedded in the binary.",
-		RunE:  runInfo,
+		Example: `  # Show embedded bundle version and freshness
+  terraquote pricing info`,
+		RunE: runInfo,
 	}
 
 	importCurCmd = &cobra.Command{
 		Use:   "import-cur",
 		Short: "Import pricing from AWS Cost and Usage Report (CUR)",
 		Long:  "Import pricing data from an AWS Cost and Usage Report CSV file and generate a custom pricing file.",
-		RunE:  runImportCUR,
+		Example: `  # Generate custom pricing from CUR CSV
+  terraquote pricing import-cur --file cur.csv --output custom-pricing.yaml`,
+		RunE: runImportCUR,
 	}
 
 	importAzureCmd = &cobra.Command{
 		Use:   "import-azure",
 		Short: "Import pricing from Azure billing export",
 		Long:  "Import pricing data from an Azure billing export file (CSV or JSON) and generate a custom pricing file.",
-		RunE:  runImportAzure,
+		Example: `  # Generate custom pricing from Azure billing export
+  terraquote pricing import-azure --file azure-billing.csv --output custom-pricing.yaml`,
+		RunE: runImportAzure,
 	}
 
 	importGCPCmd = &cobra.Command{
 		Use:   "import-gcp",
 		Short: "Import pricing from GCP billing export",
 		Long:  "Import pricing data from a GCP billing export file (CSV or BigQuery) and generate a custom pricing file.",
-		RunE:  runImportGCP,
+		Example: `  # Generate custom pricing from GCP billing export CSV
+  terraquote pricing import-gcp --file gcp-billing.csv --output custom-pricing.yaml`,
+		RunE: runImportGCP,
 	}
 )
 
 var (
-	providersFlag       string
-	regionFlag          string
-	verboseFlag         bool
-	incrementalFlag     bool
-	forceFullFlag       bool
-	storageTypeFlag     string
-	storageConfigFlag   string
-	versionFlag         string
-	exportFileFlag      string
-	exportCompressFlag  bool
-	importFileFlag      string
-	importForceFlag     bool
-	offlineFlag         bool
+	providersFlag          string
+	regionFlag             string
+	verboseFlag            bool
+	incrementalFlag        bool
+	forceFullFlag          bool
+	storageTypeFlag        string
+	storageConfigFlag      string
+	versionFlag            string
+	exportFileFlag         string
+	exportCompressFlag     bool
+	importFileFlag         string
+	importForceFlag        bool
+	offlineFlag            bool
 	freshnessToleranceFlag int
-	importCurFileFlag  string
-	importCurOutputFlag string
-	importAzureFileFlag string
-	importAzureOutputFlag string
-	importGCPFileFlag  string
-	importGCPOutputFlag string
+	importCurFileFlag      string
+	importCurOutputFlag    string
+	importAzureFileFlag    string
+	importAzureOutputFlag  string
+	importGCPFileFlag      string
+	importGCPOutputFlag    string
 )
 
 func init() {
@@ -895,7 +955,7 @@ func runImportCUR(cmd *cobra.Command, args []string) error {
 	}
 
 	fmt.Printf("Custom pricing file generated: %s\n", importCurOutputFlag)
-	
+
 	// Count overrides.
 	totalOverrides := 0
 	for _, services := range pricingFile.Overrides {
@@ -939,7 +999,7 @@ func runImportAzure(cmd *cobra.Command, args []string) error {
 	}
 
 	fmt.Printf("Custom pricing file generated: %s\n", importAzureOutputFlag)
-	
+
 	// Count overrides.
 	totalOverrides := 0
 	for _, services := range pricingFile.Overrides {
@@ -983,7 +1043,7 @@ func runImportGCP(cmd *cobra.Command, args []string) error {
 	}
 
 	fmt.Printf("Custom pricing file generated: %s\n", importGCPOutputFlag)
-	
+
 	// Count overrides.
 	totalOverrides := 0
 	for _, services := range pricingFile.Overrides {

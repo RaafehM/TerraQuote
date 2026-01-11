@@ -1,0 +1,26 @@
+name: terraquote-cost-check
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+jobs:
+  estimate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.21"
+      - name: Build terraquote
+        run: go build -o bin/terraquote ./cmd/terraquote
+      - name: Terraform plan
+        run: |
+          terraform init
+          terraform plan -out=plan.out
+          terraform show -json plan.out > plan.json
+      - name: Estimate costs
+        run: ./bin/terraquote estimate plan.json --format github --threshold-monthly 500 >> $GITHUB_STEP_SUMMARY

@@ -1,0 +1,5 @@
+{
+  "bucket": "my-pricing-cache",
+  "region": "us-east-1",
+  "prefix": "terraquote/"
+}
