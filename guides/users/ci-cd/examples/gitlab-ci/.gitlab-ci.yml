@@ -1,0 +1,18 @@
+stages:
+  - test
+
+terraquote:
+  image: golang:1.21
+  stage: test
+  script:
+    - go build -o bin/terraquote ./cmd/terraquote
+    - terraform init
+    - terraform plan -out=plan.out
+    - terraform show -json plan.out > plan.json
+    - ./bin/terraquote estimate plan.json --format gitlab --threshold-percentage 10 --threshold-action fail
+  artifacts:
+    when: always
+    paths:
+      - plan.out
+      - plan.json
+      - estimate.txt

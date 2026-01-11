@@ -43,6 +43,9 @@ func init() {
 func runCoverage(cmd *cobra.Command, args []string) error {
 	planFile := args[0]
 
+	// Apply config defaults.
+	applyOutputDefaults(cmd, &coverageFormatFlag, &coverageOutputFlag)
+
 	// Validate plan file exists.
 	if _, err := os.Stat(planFile); os.IsNotExist(err) {
 		return fmt.Errorf("plan file not found: %s", planFile)
