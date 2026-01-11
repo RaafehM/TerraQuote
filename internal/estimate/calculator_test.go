@@ -72,13 +72,13 @@ func TestNewCalculator(t *testing.T) {
 func TestCalculator_Calculate(t *testing.T) {
 	ctx := context.Background()
 
-	// Create test database and lookup engine
+	// Create test database and lookup engine.
 	db, err := cache.NewDB(cache.Config{})
 	if err != nil {
 		t.Fatalf("failed to create test database: %v", err)
 	}
 
-	// Insert test pricing data
+	// Insert test pricing data.
 	testPrice := pricing.Price{
 		Provider: "aws",
 		Service:  "ec2",
@@ -96,14 +96,14 @@ func TestCalculator_Calculate(t *testing.T) {
 		t.Fatalf("failed to create lookup engine: %v", err)
 	}
 
-	// Create registry and register handlers
+	// Create registry and register handlers.
 	registry := handlers.NewRegistry()
 	ec2Handler := aws.NewEC2Handler()
 	if err := registry.Register(ec2Handler); err != nil {
 		t.Fatalf("failed to register EC2 handler: %v", err)
 	}
 
-	// Create calculator
+	// Create calculator.
 	calculator, err := NewCalculator(Config{
 		Registry:     registry,
 		LookupEngine: lookupEngine,
@@ -113,11 +113,11 @@ func TestCalculator_Calculate(t *testing.T) {
 	}
 
 	tests := []struct {
-		name             string
-		resourceChanges  []parser.ResourceChange
-		wantTotalCost    float64
+		name              string
+		resourceChanges   []parser.ResourceChange
+		wantTotalCost     float64
 		wantProviderCount int
-		wantUnknownCount int
+		wantUnknownCount  int
 	}{
 		{
 			name: "single create operation",
@@ -219,7 +219,7 @@ func TestCalculator_Calculate(t *testing.T) {
 				t.Errorf("ResourceEstimates length = %v, want %v", len(result.ResourceEstimates), len(tt.resourceChanges))
 			}
 
-			// Allow small floating point differences
+			// Allow small floating point differences.
 			if result.TotalCost < tt.wantTotalCost*0.99 || result.TotalCost > tt.wantTotalCost*1.01 {
 				t.Errorf("TotalCost = %v, want approximately %v", result.TotalCost, tt.wantTotalCost)
 			}

@@ -1,5 +1,5 @@
 // Package main provides the CLI entry point for the terraquote application.
-// This package uses the Cobra CLI framework to provide a structured command-line interface
+// This package uses the Cobra CLI framework to provide a structured command-line interface.
 // with subcommands for pricing data management and (future) cost estimation.
 package main
 
@@ -13,9 +13,9 @@ import (
 // rootCmd is the root command for the terraquote CLI.
 // All subcommands are registered under this root command.
 var rootCmd = &cobra.Command{
-	Use:   "terraquote",
-	Short: "Terraform cost estimation tool",
-	Long:  "terraquote is a CLI tool that parses Terraform plans and estimates cloud infrastructure costs across AWS, Azure, and GCP.",
+	Use:     "terraquote",
+	Short:   "Terraform cost estimation tool",
+	Long:    "terraquote is a CLI tool that parses Terraform plans and estimates cloud infrastructure costs across AWS, Azure, and GCP.",
 	Version: "0.1.0",
 }
 

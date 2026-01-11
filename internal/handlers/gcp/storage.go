@@ -31,21 +31,21 @@ func NewStorageHandler() *StorageHandler {
 // For MVP, this provides a simplified estimate based on storage class and location.
 // More detailed estimation (storage size, requests, data transfer) will be added in future phases.
 func (h *StorageHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
-	// Extract location (region)
+	// Extract location (region).
 	location := h.extractLocation(resourceConfig)
 	if location == "" {
 		location = "us-central1" // Default region
 	}
 
-	// Extract storage class (optional, defaults to STANDARD)
+	// Extract storage class (optional, defaults to STANDARD).
 	storageClass := h.extractStorageClass(resourceConfig)
 
-	// For MVP, we estimate based on storage class and location
-	// Actual storage costs depend on usage (GB stored, requests, data transfer)
+	// For MVP, we estimate based on storage class and location.
+	// Actual storage costs depend on usage (GB stored, requests, data transfer).
 	// which requires usage-based modeling (Phase 1.4)
 
-	// Build lookup request for GCP Storage pricing
-	// GCP Storage pricing uses service="storage", SKU=storageClass, Region=location
+	// Build lookup request for GCP Storage pricing.
+	// GCP Storage pricing uses service="storage", SKU=storageClass, Region=location.
 	req := lookup.Request{
 		Provider: pricing.ProviderGCP,
 		Service:  "storage",
@@ -53,7 +53,7 @@ func (h *StorageHandler) EstimateCost(ctx context.Context, resourceConfig map[st
 		Region:   location,
 	}
 
-	// Look up pricing
+	// Look up pricing.
 	result, err := lookupEngine.Lookup(ctx, req)
 	if err != nil {
 		return &handlers.Estimate{
@@ -65,8 +65,8 @@ func (h *StorageHandler) EstimateCost(ctx context.Context, resourceConfig map[st
 	}
 
 	if !result.Found {
-		// GCP Storage pricing not found - return unknown estimate
-		// In MVP, we can't estimate without usage data anyway
+		// GCP Storage pricing not found - return unknown estimate.
+		// In MVP, we can't estimate without usage data anyway.
 		return &handlers.Estimate{
 			Cost:       0,
 			Confidence: handlers.ConfidenceUnknown,
@@ -75,8 +75,8 @@ func (h *StorageHandler) EstimateCost(ctx context.Context, resourceConfig map[st
 		}, nil
 	}
 
-	// For MVP, return a placeholder estimate
-	// Actual cost calculation requires storage size and request volume
+	// For MVP, return a placeholder estimate.
+	// Actual cost calculation requires storage size and request volume.
 	// This will be implemented in Phase 1.4 (Usage-Based Cost Modeling)
 	details := fmt.Sprintf("GCP Cloud Storage bucket - Storage class: %s, Location: %s. Note: Actual costs depend on storage size and requests (usage-based modeling required)", storageClass, location)
 
@@ -90,12 +90,12 @@ func (h *StorageHandler) EstimateCost(ctx context.Context, resourceConfig map[st
 
 // extractLocation extracts the GCP location (region) from the resource configuration.
 func (h *StorageHandler) extractLocation(resourceConfig map[string]interface{}) string {
-	// Try location attribute first
+	// Try location attribute first.
 	if location, ok := getStringValue(resourceConfig, "location"); ok && location != "" {
 		return normalizeRegion(location)
 	}
 
-	// Try provider config (nested structure)
+	// Try provider config (nested structure).
 	if provider, ok := resourceConfig["provider"].(map[string]interface{}); ok {
 		if location, ok := getStringValue(provider, "location"); ok && location != "" {
 			return normalizeRegion(location)
@@ -112,11 +112,11 @@ func (h *StorageHandler) extractLocation(resourceConfig map[string]interface{}) 
 // Defaults to "STANDARD" if not specified.
 func (h *StorageHandler) extractStorageClass(resourceConfig map[string]interface{}) string {
 	if storageClass, ok := getStringValue(resourceConfig, "storage_class"); ok && storageClass != "" {
-		// Normalize to uppercase
+		// Normalize to uppercase.
 		return strings.ToUpper(storageClass)
 	}
 
-	// Check for lifecycle rules which might specify storage class transitions
+	// Check for lifecycle rules which might specify storage class transitions.
 	if lifecycleRules, ok := resourceConfig["lifecycle_rule"].([]interface{}); ok {
 		for _, rule := range lifecycleRules {
 			if ruleMap, ok := rule.(map[string]interface{}); ok {
@@ -133,6 +133,6 @@ func (h *StorageHandler) extractStorageClass(resourceConfig map[string]interface
 		}
 	}
 
-	// Default to STANDARD storage class
+	// Default to STANDARD storage class.
 	return "STANDARD"
 }

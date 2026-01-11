@@ -38,7 +38,7 @@ func TestDatabaseInitializationWithFile(t *testing.T) {
 		t.Errorf("Expected DBPath to be %s, got %s", dbPath, db.DBPath())
 	}
 
-	// Verify file was created
+	// Verify file was created.
 	if _, err := os.Stat(dbPath); os.IsNotExist(err) {
 		t.Errorf("Database file was not created at %s", dbPath)
 	}
@@ -55,13 +55,13 @@ func TestDatabaseInitializationCreatesDirectory(t *testing.T) {
 	}
 	defer db.Close()
 
-	// Verify directory was created
+	// Verify directory was created.
 	dir := filepath.Dir(dbPath)
 	if _, err := os.Stat(dir); os.IsNotExist(err) {
 		t.Errorf("Parent directory was not created: %s", dir)
 	}
 
-	// Verify file was created
+	// Verify file was created.
 	if _, err := os.Stat(dbPath); os.IsNotExist(err) {
 		t.Errorf("Database file was not created at %s", dbPath)
 	}
@@ -75,7 +75,7 @@ func TestSchemaCreation(t *testing.T) {
 	}
 	defer db.Close()
 
-	// Verify tables exist
+	// Verify tables exist.
 	sqlDB := db.GetDB()
 	var count int
 	err = sqlDB.QueryRow(`
@@ -105,8 +105,8 @@ func TestConnectionPooling(t *testing.T) {
 		t.Fatal("GetDB() returned nil")
 	}
 
-	// SQLite connection pool settings should be set
-	// MaxOpenConns should be 1 for SQLite
+	// SQLite connection pool settings should be set.
+	// MaxOpenConns should be 1 for SQLite.
 	maxOpen := sqlDB.Stats().MaxOpenConnections
 	if maxOpen != 1 {
 		t.Errorf("Expected MaxOpenConnections to be 1, got %d", maxOpen)
@@ -124,13 +124,13 @@ func TestDatabaseClose(t *testing.T) {
 		t.Errorf("Failed to close database: %v", err)
 	}
 
-	// Attempting to use the database after close should fail
+	// Attempting to use the database after close should fail.
 	sqlDB := db.GetDB()
 	if sqlDB == nil {
 		return // This is expected after close
 	}
 
-	// Try to query - should fail or return error
+	// Try to query - should fail or return error.
 	err = sqlDB.Ping()
 	if err == nil {
 		t.Error("Expected error when pinging closed database, got nil")
@@ -142,14 +142,14 @@ func TestDatabaseIdempotency(t *testing.T) {
 	tmpDir := t.TempDir()
 	dbPath := filepath.Join(tmpDir, "test.db")
 
-	// Create database first time
+	// Create database first time.
 	db1, err := NewDB(Config{DBPath: dbPath})
 	if err != nil {
 		t.Fatalf("Failed to create database (first time): %v", err)
 	}
 	defer db1.Close()
 
-	// Insert some test data
+	// Insert some test data.
 	sqlDB1 := db1.GetDB()
 	_, err = sqlDB1.Exec(`
 		INSERT INTO pricing_entries (provider, service, sku, region, price, unit, updated_at)
@@ -160,14 +160,14 @@ func TestDatabaseIdempotency(t *testing.T) {
 	}
 	db1.Close()
 
-	// Create database second time - should work and preserve data
+	// Create database second time - should work and preserve data.
 	db2, err := NewDB(Config{DBPath: dbPath})
 	if err != nil {
 		t.Fatalf("Failed to create database (second time): %v", err)
 	}
 	defer db2.Close()
 
-	// Verify data still exists
+	// Verify data still exists.
 	sqlDB2 := db2.GetDB()
 	var count int
 	err = sqlDB2.QueryRow("SELECT COUNT(*) FROM pricing_entries").Scan(&count)

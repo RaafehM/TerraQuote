@@ -24,7 +24,7 @@ func TestNewS3Backend_Valid(t *testing.T) {
 
 	backend, err := NewS3Backend(cfg)
 	if err != nil {
-		// If AWS credentials are not available, skip the test
+		// If AWS credentials are not available, skip the test.
 		if strings.Contains(err.Error(), "credentials") || strings.Contains(err.Error(), "NoCredentialProviders") {
 			t.Skip("AWS credentials not available, skipping test")
 		}
@@ -78,11 +78,11 @@ func TestS3Backend_Upload_RequiresCredentials(t *testing.T) {
 		Provider: "aws",
 	}
 
-	// This will fail without valid credentials and bucket, but we test the interface
+	// This will fail without valid credentials and bucket, but we test the interface.
 	_, err = backend.Upload(ctx, "test/artifact", reader, metadata)
 	if err != nil {
-		// Expected to fail without valid S3 access
-		// Just verify it's an S3-related error, not a nil pointer or similar
+		// Expected to fail without valid S3 access.
+		// Just verify it's an S3-related error, not a nil pointer or similar.
 		if !strings.Contains(err.Error(), "S3") && !strings.Contains(err.Error(), "bucket") && !strings.Contains(err.Error(), "credentials") {
 			t.Errorf("Upload() error = %v, want S3-related error", err)
 		}

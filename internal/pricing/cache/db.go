@@ -12,7 +12,7 @@ import (
 )
 
 // DB represents a connection to the pricing cache database.
-// It provides thread-safe access to SQLite operations and manages
+// It provides thread-safe access to SQLite operations and manages.
 // the database connection lifecycle. All database operations should
 // go through this struct rather than accessing the underlying sql.DB directly.
 type DB struct {
@@ -43,7 +43,7 @@ type Config struct {
 // The config parameter specifies the database path. If DBPath is empty,
 // an in-memory database is created (useful for testing).
 //
-// SQLite connection pooling is configured with MaxOpenConns=1 and MaxIdleConns=1
+// SQLite connection pooling is configured with MaxOpenConns=1 and MaxIdleConns=1.
 // because SQLite doesn't handle concurrent writes well. This ensures thread safety
 // at the application level.
 //
@@ -51,10 +51,10 @@ type Config struct {
 func NewDB(config Config) (*DB, error) {
 	dbPath := config.DBPath
 	if dbPath == "" {
-		// Default to in-memory database for testing
+		// Default to in-memory database for testing.
 		dbPath = ":memory:"
 	} else {
-		// Ensure the directory exists
+		// Ensure the directory exists.
 		dir := filepath.Dir(dbPath)
 		if err := os.MkdirAll(dir, 0755); err != nil {
 			return nil, fmt.Errorf("failed to create database directory: %w", err)
@@ -73,7 +73,7 @@ func NewDB(config Config) (*DB, error) {
 	db.SetMaxOpenConns(1)
 	db.SetMaxIdleConns(1)
 
-	// Test the connection
+	// Test the connection.
 	if err := db.Ping(); err != nil {
 		return nil, fmt.Errorf("failed to ping database: %w", err)
 	}
@@ -83,7 +83,7 @@ func NewDB(config Config) (*DB, error) {
 		dbPath: dbPath,
 	}
 
-	// Initialize schema
+	// Initialize schema.
 	if err := cacheDB.initSchema(); err != nil {
 		db.Close()
 		return nil, fmt.Errorf("failed to initialize schema: %w", err)
@@ -126,7 +126,7 @@ func (d *DB) Close() error {
 }
 
 // GetDB returns the underlying sql.DB connection.
-// This should be used carefully and only when necessary, as it bypasses
+// This should be used carefully and only when necessary, as it bypasses.
 // the thread-safety guarantees provided by the DB wrapper. Most operations
 // should use the methods provided by DB rather than accessing the raw connection.
 //
@@ -134,7 +134,7 @@ func (d *DB) Close() error {
 //   - Running custom SQL queries not covered by DB methods
 //   - Integration with third-party libraries that require *sql.DB
 //
-// The returned connection is protected by the DB's mutex, so operations
+// The returned connection is protected by the DB's mutex, so operations.
 // should still coordinate with other DB operations.
 func (d *DB) GetDB() *sql.DB {
 	d.mu.RLock()

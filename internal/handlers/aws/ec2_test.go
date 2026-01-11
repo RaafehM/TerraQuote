@@ -31,13 +31,13 @@ func TestNewEC2Handler(t *testing.T) {
 func TestEC2Handler_EstimateCost(t *testing.T) {
 	ctx := context.Background()
 
-	// Create test database and lookup engine
+	// Create test database and lookup engine.
 	db, err := cache.NewDB(cache.Config{})
 	if err != nil {
 		t.Fatalf("failed to create test database: %v", err)
 	}
 
-	// Insert test pricing data
+	// Insert test pricing data.
 	testPrice := pricing.Price{
 		Provider: "aws",
 		Service:  "ec2",
@@ -130,7 +130,7 @@ func TestEC2Handler_EstimateCost(t *testing.T) {
 			}
 
 			if tt.wantFound {
-				// Allow small floating point differences
+				// Allow small floating point differences.
 				if estimate.Cost < tt.wantCost*0.99 || estimate.Cost > tt.wantCost*1.01 {
 					t.Errorf("EstimateCost() Cost = %v, want approximately %v", estimate.Cost, tt.wantCost)
 				}
@@ -197,11 +197,11 @@ func TestEC2Handler_calculateMonthlyCost(t *testing.T) {
 	handler := NewEC2Handler()
 
 	tests := []struct {
-		name         string
-		amount       float64
-		unit         string
-		want         float64
-		description  string
+		name        string
+		amount      float64
+		unit        string
+		want        float64
+		description string
 	}{
 		{
 			name:        "hourly pricing",
@@ -236,7 +236,7 @@ func TestEC2Handler_calculateMonthlyCost(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			got := handler.calculateMonthlyCost(tt.amount, tt.unit)
-			// Allow small floating point differences
+			// Allow small floating point differences.
 			if got < tt.want*0.99 || got > tt.want*1.01 {
 				t.Errorf("calculateMonthlyCost(%v, %v) = %v, want approximately %v", tt.amount, tt.unit, got, tt.want)
 			}

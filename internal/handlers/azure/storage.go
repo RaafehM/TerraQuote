@@ -31,24 +31,24 @@ func NewStorageHandler() *StorageHandler {
 // For MVP, this provides a simplified estimate based on account tier, replication type, and region.
 // More detailed estimation (storage size, transactions, data transfer) will be added in future phases.
 func (h *StorageHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
-	// Extract location (region)
+	// Extract location (region).
 	location := h.extractLocation(resourceConfig)
 	if location == "" {
 		location = "eastus" // Default region
 	}
 
-	// Extract account tier (Standard or Premium)
+	// Extract account tier (Standard or Premium).
 	accountTier := h.extractAccountTier(resourceConfig)
 
-	// Extract replication type (LRS, GRS, RAGRS, ZRS)
+	// Extract replication type (LRS, GRS, RAGRS, ZRS).
 	replicationType := h.extractReplicationType(resourceConfig)
 
-	// For MVP, we estimate based on account tier, replication type, and region
-	// Actual storage costs depend on usage (GB stored, transactions, data transfer)
+	// For MVP, we estimate based on account tier, replication type, and region.
+	// Actual storage costs depend on usage (GB stored, transactions, data transfer).
 	// which requires usage-based modeling (Phase 1.4)
 
-	// Build lookup request for Azure Storage pricing
-	// Azure Storage pricing uses service="storage", SKU=accountTier-replicationType, Region=location
+	// Build lookup request for Azure Storage pricing.
+	// Azure Storage pricing uses service="storage", SKU=accountTier-replicationType, Region=location.
 	sku := fmt.Sprintf("%s-%s", accountTier, replicationType)
 	req := lookup.Request{
 		Provider: pricing.ProviderAzure,
@@ -57,7 +57,7 @@ func (h *StorageHandler) EstimateCost(ctx context.Context, resourceConfig map[st
 		Region:   location,
 	}
 
-	// Look up pricing
+	// Look up pricing.
 	result, err := lookupEngine.Lookup(ctx, req)
 	if err != nil {
 		return &handlers.Estimate{
@@ -69,8 +69,8 @@ func (h *StorageHandler) EstimateCost(ctx context.Context, resourceConfig map[st
 	}
 
 	if !result.Found {
-		// Azure Storage pricing not found - return unknown estimate
-		// In MVP, we can't estimate without usage data anyway
+		// Azure Storage pricing not found - return unknown estimate.
+		// In MVP, we can't estimate without usage data anyway.
 		return &handlers.Estimate{
 			Cost:       0,
 			Confidence: handlers.ConfidenceUnknown,
@@ -79,8 +79,8 @@ func (h *StorageHandler) EstimateCost(ctx context.Context, resourceConfig map[st
 		}, nil
 	}
 
-	// For MVP, return a placeholder estimate
-	// Actual cost calculation requires storage size and transaction volume
+	// For MVP, return a placeholder estimate.
+	// Actual cost calculation requires storage size and transaction volume.
 	// This will be implemented in Phase 1.4 (Usage-Based Cost Modeling)
 	details := fmt.Sprintf("Azure Storage Account - Tier: %s, Replication: %s, Region: %s. Note: Actual costs depend on storage size and transactions (usage-based modeling required)", accountTier, replicationType, location)
 
@@ -94,12 +94,12 @@ func (h *StorageHandler) EstimateCost(ctx context.Context, resourceConfig map[st
 
 // extractLocation extracts the Azure location (region) from the resource configuration.
 func (h *StorageHandler) extractLocation(resourceConfig map[string]interface{}) string {
-	// Try location attribute first
+	// Try location attribute first.
 	if location, ok := getStringValue(resourceConfig, "location"); ok && location != "" {
 		return normalizeLocation(location)
 	}
 
-	// Try provider config (nested structure)
+	// Try provider config (nested structure).
 	if provider, ok := resourceConfig["provider"].(map[string]interface{}); ok {
 		if location, ok := getStringValue(provider, "location"); ok && location != "" {
 			return normalizeLocation(location)
@@ -113,7 +113,7 @@ func (h *StorageHandler) extractLocation(resourceConfig map[string]interface{}) 
 // Defaults to "Standard" if not specified.
 func (h *StorageHandler) extractAccountTier(resourceConfig map[string]interface{}) string {
 	if tier, ok := getStringValue(resourceConfig, "account_tier"); ok && tier != "" {
-		// Normalize to Standard or Premium
+		// Normalize to Standard or Premium.
 		tier = strings.ToLower(tier)
 		if tier == "premium" {
 			return "Premium"
@@ -121,7 +121,7 @@ func (h *StorageHandler) extractAccountTier(resourceConfig map[string]interface{
 		return "Standard"
 	}
 
-	// Default to Standard
+	// Default to Standard.
 	return "Standard"
 }
 
@@ -129,7 +129,7 @@ func (h *StorageHandler) extractAccountTier(resourceConfig map[string]interface{
 // Defaults to "LRS" (Locally Redundant Storage) if not specified.
 func (h *StorageHandler) extractReplicationType(resourceConfig map[string]interface{}) string {
 	if replication, ok := getStringValue(resourceConfig, "account_replication_type"); ok && replication != "" {
-		// Normalize replication type
+		// Normalize replication type.
 		replication = strings.ToUpper(replication)
 		// Valid types: LRS, GRS, RAGRS, ZRS
 		validTypes := map[string]bool{
@@ -143,6 +143,6 @@ func (h *StorageHandler) extractReplicationType(resourceConfig map[string]interf
 		}
 	}
 
-	// Default to LRS
+	// Default to LRS.
 	return "LRS"
 }

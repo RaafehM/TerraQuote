@@ -6,10 +6,10 @@ import (
 
 func TestExtractResourceChanges(t *testing.T) {
 	tests := []struct {
-		name     string
-		plan     *Plan
-		wantLen  int
-		wantErr  bool
+		name      string
+		plan      *Plan
+		wantLen   int
+		wantErr   bool
 		checkFunc func(*testing.T, []ResourceChange)
 	}{
 		{
@@ -19,14 +19,14 @@ func TestExtractResourceChanges(t *testing.T) {
 				ResourceChanges: []ResourceChange{
 					{
 						Address: "aws_instance.example",
-						Type:   "aws_instance",
+						Type:    "aws_instance",
 						Change: Change{
 							Actions: []string{"create"},
 						},
 					},
 					{
 						Address: "aws_s3_bucket.storage",
-						Type:   "aws_s3_bucket",
+						Type:    "aws_s3_bucket",
 						Change: Change{
 							Actions: []string{"create"},
 						},
@@ -47,7 +47,7 @@ func TestExtractResourceChanges(t *testing.T) {
 		{
 			name: "plan with no resource changes",
 			plan: &Plan{
-				FormatVersion:  "0.1",
+				FormatVersion:   "0.1",
 				ResourceChanges: []ResourceChange{},
 			},
 			wantLen: 0,
@@ -78,11 +78,11 @@ func TestExtractResourceChanges(t *testing.T) {
 
 func TestParseResourceAddress(t *testing.T) {
 	tests := []struct {
-		name          string
-		address       string
-		wantProvider  string
-		wantType      string
-		wantErr       bool
+		name         string
+		address      string
+		wantProvider string
+		wantType     string
+		wantErr      bool
 	}{
 		{
 			name:         "simple AWS resource",

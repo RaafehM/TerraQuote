@@ -35,7 +35,11 @@ func CalculateConfidence(estimates []ResourceEstimate) handlers.Confidence {
 			hasEstimate = true
 			allExact = false
 		case handlers.ConfidenceExact:
-			// Continue checking
+			// Continue checking - no action needed.
+		default:
+			// Unknown confidence type - treat as unknown.
+			hasUnknown = true
+			allExact = false
 		}
 	}
 
@@ -72,7 +76,7 @@ func AggregateConfidence(confidences []handlers.Confidence) handlers.Confidence 
 			hasEstimate = true
 			allExact = false
 		case handlers.ConfidenceExact:
-			// Continue checking
+			// Continue checking.
 		}
 	}
 

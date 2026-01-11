@@ -127,7 +127,7 @@ func TestValidatePrice_ZeroAmount(t *testing.T) {
 	}
 
 	errors := ValidatePrice(price)
-	// Zero amount is valid (free tier)
+	// Zero amount is valid (free tier).
 	if len(errors) != 0 {
 		t.Errorf("ValidatePrice() returned errors for zero amount, want none: %v", errors)
 	}
@@ -349,9 +349,9 @@ func TestValidatePriceBatch(t *testing.T) {
 
 func TestHasValidationErrors(t *testing.T) {
 	tests := []struct {
-		name    string
-		errors  map[int][]error
-		want    bool
+		name   string
+		errors map[int][]error
+		want   bool
 	}{
 		{"No errors", map[int][]error{}, false},
 		{"Has errors", map[int][]error{0: {fmt.Errorf("test error")}}, true},

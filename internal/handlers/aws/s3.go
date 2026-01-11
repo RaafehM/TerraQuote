@@ -30,21 +30,21 @@ func NewS3Handler() *S3Handler {
 // For MVP, this provides a simplified estimate based on storage class and region.
 // More detailed estimation (storage size, requests, data transfer) will be added in future phases.
 func (h *S3Handler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
-	// Extract region
+	// Extract region.
 	region := h.extractRegion(resourceConfig)
 	if region == "" {
 		region = "us-east-1" // Default region
 	}
 
-	// Extract storage class (optional, defaults to STANDARD)
+	// Extract storage class (optional, defaults to STANDARD).
 	storageClass := h.extractStorageClass(resourceConfig)
 
-	// For MVP, we estimate based on storage class and region
-	// Actual storage costs depend on usage (GB stored, requests, data transfer)
+	// For MVP, we estimate based on storage class and region.
+	// Actual storage costs depend on usage (GB stored, requests, data transfer).
 	// which requires usage-based modeling (Phase 1.4)
 
-	// Build lookup request for S3 storage pricing
-	// AWS S3 pricing uses service="s3", SKU=storageClass, Region=region
+	// Build lookup request for S3 storage pricing.
+	// AWS S3 pricing uses service="s3", SKU=storageClass, Region=region.
 	req := lookup.Request{
 		Provider: pricing.ProviderAWS,
 		Service:  "s3",
@@ -52,7 +52,7 @@ func (h *S3Handler) EstimateCost(ctx context.Context, resourceConfig map[string]
 		Region:   region,
 	}
 
-	// Look up pricing
+	// Look up pricing.
 	result, err := lookupEngine.Lookup(ctx, req)
 	if err != nil {
 		return &handlers.Estimate{
@@ -64,8 +64,8 @@ func (h *S3Handler) EstimateCost(ctx context.Context, resourceConfig map[string]
 	}
 
 	if !result.Found {
-		// S3 pricing not found - return unknown estimate
-		// In MVP, we can't estimate without usage data anyway
+		// S3 pricing not found - return unknown estimate.
+		// In MVP, we can't estimate without usage data anyway.
 		return &handlers.Estimate{
 			Cost:       0,
 			Confidence: handlers.ConfidenceUnknown,
@@ -74,8 +74,8 @@ func (h *S3Handler) EstimateCost(ctx context.Context, resourceConfig map[string]
 		}, nil
 	}
 
-	// For MVP, return a placeholder estimate
-	// Actual cost calculation requires storage size and request volume
+	// For MVP, return a placeholder estimate.
+	// Actual cost calculation requires storage size and request volume.
 	// This will be implemented in Phase 1.4 (Usage-Based Cost Modeling)
 	details := fmt.Sprintf("S3 bucket - Storage class: %s, Region: %s. Note: Actual costs depend on storage size and requests (usage-based modeling required)", storageClass, region)
 
@@ -89,12 +89,12 @@ func (h *S3Handler) EstimateCost(ctx context.Context, resourceConfig map[string]
 
 // extractRegion extracts the AWS region from the resource configuration.
 func (h *S3Handler) extractRegion(resourceConfig map[string]interface{}) string {
-	// Try region attribute
+	// Try region attribute.
 	if region, ok := getStringValue(resourceConfig, "region"); ok && region != "" {
 		return normalizeRegion(region)
 	}
 
-	// Try provider config
+	// Try provider config.
 	if provider, ok := resourceConfig["provider"].(map[string]interface{}); ok {
 		if region, ok := getStringValue(provider, "region"); ok && region != "" {
 			return normalizeRegion(region)
@@ -107,14 +107,15 @@ func (h *S3Handler) extractRegion(resourceConfig map[string]interface{}) string 
 // extractStorageClass extracts the S3 storage class from the resource configuration.
 // Defaults to "STANDARD" if not specified.
 func (h *S3Handler) extractStorageClass(resourceConfig map[string]interface{}) string {
-	// Check for versioning configuration which might indicate storage class
+	// Check for versioning configuration which might indicate storage class.
 	if versioning, ok := resourceConfig["versioning"].(map[string]interface{}); ok {
-		if enabled, ok := versioning["enabled"].(bool); ok && enabled {
-			// Versioning enabled might affect storage costs
+		if _, ok := versioning["enabled"].(bool); ok {
+			// Versioning enabled might affect storage costs.
+			// For MVP, we don't adjust pricing based on versioning.
 		}
 	}
 
-	// Check for lifecycle rules which might specify storage class transitions
+	// Check for lifecycle rules which might specify storage class transitions.
 	if lifecycleRules, ok := resourceConfig["lifecycle_rule"].([]interface{}); ok {
 		for _, rule := range lifecycleRules {
 			if ruleMap, ok := rule.(map[string]interface{}); ok {
@@ -131,6 +132,6 @@ func (h *S3Handler) extractStorageClass(resourceConfig map[string]interface{}) s
 		}
 	}
 
-	// Default to STANDARD storage class
+	// Default to STANDARD storage class.
 	return "STANDARD"
 }

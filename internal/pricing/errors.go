@@ -1,5 +1,5 @@
 // Package pricing provides error types and utilities for pricing-related operations.
-// This package defines structured error types that help distinguish between different
+// This package defines structured error types that help distinguish between different.
 // kinds of pricing errors (cache errors, API errors, missing data, etc.) and provides
 // utilities for handling these errors gracefully.
 package pricing
@@ -59,7 +59,7 @@ func (e *PricingError) Error() string {
 		return e.Message
 	}
 
-	// Build message from components
+	// Build message from components.
 	parts := []string{string(e.Type) + " error"}
 	if e.Provider != "" {
 		parts = append(parts, fmt.Sprintf("provider=%s", e.Provider))

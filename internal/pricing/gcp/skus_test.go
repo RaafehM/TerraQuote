@@ -14,7 +14,7 @@ func TestExtractTieredPricing_SimpleSKU(t *testing.T) {
 		PricingInfo: []*billingpb.PricingInfo{
 			{
 				PricingExpression: &billingpb.PricingExpression{
-					UsageUnit:        "h",
+					UsageUnit:            "h",
 					UsageUnitDescription: "hour",
 					TieredRates: []*billingpb.PricingExpression_TierRate{
 						{
@@ -59,7 +59,7 @@ func TestExtractTieredPricing_MultipleTiers(t *testing.T) {
 		PricingInfo: []*billingpb.PricingInfo{
 			{
 				PricingExpression: &billingpb.PricingExpression{
-					UsageUnit:        "GiBy",
+					UsageUnit:            "GiBy",
 					UsageUnitDescription: "gibibyte",
 					TieredRates: []*billingpb.PricingExpression_TierRate{
 						{
@@ -172,8 +172,8 @@ func TestGetBasePrice_NoPricing(t *testing.T) {
 
 func TestGetRegionalPricing_ValidRegion(t *testing.T) {
 	sku := &billingpb.Sku{
-		SkuId:       "test-sku",
-		Description: "Test SKU",
+		SkuId:          "test-sku",
+		Description:    "Test SKU",
 		ServiceRegions: []string{"us-central1", "us-east1"},
 		PricingInfo: []*billingpb.PricingInfo{
 			{
@@ -206,10 +206,10 @@ func TestGetRegionalPricing_ValidRegion(t *testing.T) {
 
 func TestGetRegionalPricing_InvalidRegion(t *testing.T) {
 	sku := &billingpb.Sku{
-		SkuId:       "test-sku",
-		Description: "Test SKU",
+		SkuId:          "test-sku",
+		Description:    "Test SKU",
 		ServiceRegions: []string{"us-central1", "us-east1"},
-		PricingInfo: []*billingpb.PricingInfo{},
+		PricingInfo:    []*billingpb.PricingInfo{},
 	}
 
 	_, err := GetRegionalPricing(sku, "invalid-region")
@@ -224,7 +224,7 @@ func TestMatchesFilter_ByCategory(t *testing.T) {
 		Description: "Test SKU",
 		Category: &billingpb.Category{
 			ServiceDisplayName: "Compute Engine",
-			ResourceFamily:      "Compute",
+			ResourceFamily:     "Compute",
 		},
 	}
 

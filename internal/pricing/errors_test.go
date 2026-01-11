@@ -47,7 +47,7 @@ func TestPricingError_Error(t *testing.T) {
 			if got == "" {
 				t.Error("Error() returned empty string")
 			}
-			// Just verify it's not empty and contains expected content
+			// Just verify it's not empty and contains expected content.
 			if tt.err.Message != "" && got != tt.err.Message {
 				t.Errorf("Error() = %v, want %v", got, tt.err.Message)
 			}
@@ -68,7 +68,7 @@ func TestPricingError_Unwrap(t *testing.T) {
 		t.Errorf("Unwrap() = %v, want %v", got, underlying)
 	}
 
-	// Test with no underlying error
+	// Test with no underlying error.
 	err2 := &PricingError{
 		Type:    ErrorTypeNotFound,
 		Message: "not found",

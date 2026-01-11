@@ -8,7 +8,7 @@ import (
 )
 
 // PriceChange represents a price change record in the audit log.
-// This tracks when prices change over time, enabling analysis of pricing trends
+// This tracks when prices change over time, enabling analysis of pricing trends.
 // and notifications for significant changes.
 type PriceChange struct {
 	// ID is the unique database identifier for this change record.
@@ -49,7 +49,7 @@ type PriceChange struct {
 // If oldPrice is nil, this represents a new entry (no previous price).
 // The changed_at timestamp is automatically set to the current time with millisecond precision.
 //
-// This enables tracking pricing trends and identifying significant price changes
+// This enables tracking pricing trends and identifying significant price changes.
 // (e.g., changes greater than 5% for common resources).
 func (d *DB) RecordPriceChange(provider, service, sku, region string, oldPrice *float64, newPrice float64) error {
 	d.mu.Lock()
@@ -81,7 +81,7 @@ func (d *DB) RecordPriceChange(provider, service, sku, region string, oldPrice *
 // GetPriceChanges retrieves price changes for a specific entry (provider, service, sku, region).
 // This provides a complete history of price changes for a particular resource.
 //
-// Results are ordered by changed_at DESC (newest first), so the most recent changes
+// Results are ordered by changed_at DESC (newest first), so the most recent changes.
 // appear first in the returned slice.
 func (d *DB) GetPriceChanges(provider, service, sku, region string) ([]PriceChange, error) {
 	d.mu.RLock()
@@ -128,7 +128,7 @@ func (d *DB) GetPriceChanges(provider, service, sku, region string) ([]PriceChan
 }
 
 // ListPriceChanges retrieves price changes with optional filters.
-// This allows querying price changes across multiple resources, useful for
+// This allows querying price changes across multiple resources, useful for.
 // finding all significant changes in a provider or service.
 //
 // Empty filter parameters match all values for that field.

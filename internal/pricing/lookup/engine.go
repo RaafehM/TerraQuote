@@ -1,5 +1,5 @@
 // Package lookup provides a unified interface for looking up pricing information.
-// It integrates the pricing cache and on-demand query engine to provide
+// It integrates the pricing cache and on-demand query engine to provide.
 // fast lookups with automatic fallback to API queries when needed.
 package lookup
 
@@ -13,7 +13,7 @@ import (
 )
 
 // Engine provides a unified interface for looking up pricing information.
-// It integrates the pricing cache and on-demand query engine to provide
+// It integrates the pricing cache and on-demand query engine to provide.
 // fast lookups with automatic fallback to API queries when needed.
 type Engine struct {
 	// db is the pricing cache database for fast lookups.
@@ -36,7 +36,7 @@ type Config struct {
 }
 
 // NewEngine creates a new pricing lookup engine.
-// The engine uses the cache for fast lookups and optionally falls back
+// The engine uses the cache for fast lookups and optionally falls back.
 // to on-demand API queries when cache data is unavailable.
 func NewEngine(config Config) (*Engine, error) {
 	if config.DB == nil {
@@ -94,28 +94,28 @@ const (
 // It first checks the cache, then falls back to on-demand API queries if available.
 // Returns a Result with Found=false if pricing cannot be found.
 func (e *Engine) Lookup(ctx context.Context, req Request) (*Result, error) {
-	// First, try cache lookup
+	// First, try cache lookup.
 	entry, err := e.db.GetPricingEntry(string(req.Provider), req.Service, req.SKU, req.Region)
 	if err != nil {
 		return nil, fmt.Errorf("failed to query cache: %w", err)
 	}
 
-		if entry != nil {
-			return &Result{
-				Price: pricing.Price{
-					Provider: entry.Provider,
-					Service:  entry.Service,
-					SKU:      entry.SKU,
-					Region:   entry.Region,
-					Amount:   entry.Price,
-					Unit:     entry.Unit,
-				},
-				Source: SourceCache,
-				Found:  true,
-			}, nil
-		}
+	if entry != nil {
+		return &Result{
+			Price: pricing.Price{
+				Provider: entry.Provider,
+				Service:  entry.Service,
+				SKU:      entry.SKU,
+				Region:   entry.Region,
+				Amount:   entry.Price,
+				Unit:     entry.Unit,
+			},
+			Source: SourceCache,
+			Found:  true,
+		}, nil
+	}
 
-	// Cache miss - try on-demand query if available
+	// Cache miss - try on-demand query if available.
 	if e.queryEngine != nil {
 		queryReq := ondemand.QueryRequest{
 			Provider: req.Provider,
@@ -126,7 +126,7 @@ func (e *Engine) Lookup(ctx context.Context, req Request) (*Result, error) {
 
 		result, err := e.queryEngine.Query(ctx, queryReq)
 		if err != nil {
-			// Query failed, but don't return error - just indicate not found
+			// Query failed, but don't return error - just indicate not found.
 			return &Result{
 				Found:  false,
 				Source: SourceUnknown,
@@ -134,7 +134,7 @@ func (e *Engine) Lookup(ctx context.Context, req Request) (*Result, error) {
 		}
 
 		if result != nil {
-			// Convert on-demand result to lookup result
+			// Convert on-demand result to lookup result.
 			source := SourceCache
 			if result.Source == ondemand.SourceAPI {
 				source = SourceAPI
@@ -148,7 +148,7 @@ func (e *Engine) Lookup(ctx context.Context, req Request) (*Result, error) {
 		}
 	}
 
-	// Not found in cache or API
+	// Not found in cache or API.
 	return &Result{
 		Found:  false,
 		Source: SourceUnknown,
@@ -156,17 +156,17 @@ func (e *Engine) Lookup(ctx context.Context, req Request) (*Result, error) {
 }
 
 // LookupBatch retrieves pricing information for multiple resources.
-// This is more efficient than calling Lookup individually, as it can
+// This is more efficient than calling Lookup individually, as it can.
 // batch cache queries and share on-demand query operations.
 func (e *Engine) LookupBatch(ctx context.Context, requests []Request) (map[Request]*Result, error) {
 	results := make(map[Request]*Result)
 
-	// First, try cache lookups for all requests
+	// First, try cache lookups for all requests.
 	var cacheMisses []Request
 	for _, req := range requests {
 		entry, err := e.db.GetPricingEntry(string(req.Provider), req.Service, req.SKU, req.Region)
 		if err != nil {
-			// Cache error - mark as cache miss and try API
+			// Cache error - mark as cache miss and try API.
 			cacheMisses = append(cacheMisses, req)
 			continue
 		}
@@ -189,7 +189,7 @@ func (e *Engine) LookupBatch(ctx context.Context, requests []Request) (map[Reque
 		}
 	}
 
-	// For cache misses, try on-demand queries if available
+	// For cache misses, try on-demand queries if available.
 	if e.queryEngine != nil && len(cacheMisses) > 0 {
 		queryRequests := make([]ondemand.QueryRequest, 0, len(cacheMisses))
 		for _, req := range cacheMisses {
@@ -203,10 +203,10 @@ func (e *Engine) LookupBatch(ctx context.Context, requests []Request) (map[Reque
 
 		queryResults, queryErrors := e.queryEngine.QueryBatch(ctx, queryRequests)
 		if queryErrors != nil {
-			// Some queries may have failed, but continue with successful ones
+			// Some queries may have failed, but continue with successful ones.
 		}
 
-		// Map query results back to lookup requests
+		// Map query results back to lookup requests.
 		for i, req := range cacheMisses {
 			queryReq := queryRequests[i]
 			if result, ok := queryResults[queryReq]; ok && result != nil {
@@ -221,7 +221,7 @@ func (e *Engine) LookupBatch(ctx context.Context, requests []Request) (map[Reque
 					Found:  true,
 				}
 			} else {
-				// Not found
+				// Not found.
 				results[req] = &Result{
 					Found:  false,
 					Source: SourceUnknown,
@@ -229,7 +229,7 @@ func (e *Engine) LookupBatch(ctx context.Context, requests []Request) (map[Reque
 			}
 		}
 	} else {
-		// No query engine - mark cache misses as not found
+		// No query engine - mark cache misses as not found.
 		for _, req := range cacheMisses {
 			results[req] = &Result{
 				Found:  false,

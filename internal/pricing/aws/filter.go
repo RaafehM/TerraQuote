@@ -35,7 +35,7 @@ type ServiceFilter struct {
 func BuildFilterExpression(filter ServiceFilter) []types.Filter {
 	var filters []types.Filter
 
-	// Service code filter (required)
+	// Service code filter (required).
 	if filter.ServiceCode != "" {
 		filters = append(filters, types.Filter{
 			Type:  types.FilterType("TERM_MATCH"),
@@ -44,7 +44,7 @@ func BuildFilterExpression(filter ServiceFilter) []types.Filter {
 		})
 	}
 
-	// Region filter
+	// Region filter.
 	if filter.Region != "" {
 		filters = append(filters, types.Filter{
 			Type:  types.FilterType("TERM_MATCH"),
@@ -53,7 +53,7 @@ func BuildFilterExpression(filter ServiceFilter) []types.Filter {
 		})
 	}
 
-	// Product family filter
+	// Product family filter.
 	if filter.ProductFamily != "" {
 		filters = append(filters, types.Filter{
 			Type:  types.FilterType("TERM_MATCH"),
@@ -62,7 +62,7 @@ func BuildFilterExpression(filter ServiceFilter) []types.Filter {
 		})
 	}
 
-	// Location filter
+	// Location filter.
 	if filter.Location != "" {
 		filters = append(filters, types.Filter{
 			Type:  types.FilterType("TERM_MATCH"),
@@ -75,7 +75,7 @@ func BuildFilterExpression(filter ServiceFilter) []types.Filter {
 }
 
 // GetProductsPaginated retrieves all products matching the filter with automatic pagination.
-// This function handles pagination automatically by following NextToken until all pages
+// This function handles pagination automatically by following NextToken until all pages.
 // are retrieved. This is the recommended method for fetching all pricing data for a service.
 //
 // Products are returned as JSON strings (PriceList from AWS API). Each string contains
@@ -88,7 +88,7 @@ func (c *Client) GetProductsPaginated(ctx context.Context, filter ServiceFilter)
 	var nextToken *string
 
 	// Pagination loop: continue fetching pages until NextToken is nil.
-	// Each iteration fetches up to 100 products (AWS API maximum) and appends
+	// Each iteration fetches up to 100 products (AWS API maximum) and appends.
 	// them to the results. The loop continues until AWS indicates no more pages.
 	for {
 		// Throttle requests proactively to avoid hitting rate limits.
@@ -108,7 +108,7 @@ func (c *Client) GetProductsPaginated(ctx context.Context, filter ServiceFilter)
 		}
 
 		// Execute API call with automatic retry on rate limit errors.
-		// RetryWithBackoff handles exponential backoff and retries automatically
+		// RetryWithBackoff handles exponential backoff and retries automatically.
 		// if the API returns a rate limit error.
 		var output *pricing.GetProductsOutput
 		err := c.rateLimiter.RetryWithBackoff(ctx, func() error {
@@ -157,7 +157,7 @@ func (c *Client) GetProducts(ctx context.Context, filter ServiceFilter, maxResul
 		input.NextToken = nextToken
 	}
 
-	// Throttle requests to avoid rate limits
+	// Throttle requests to avoid rate limits.
 	if err := c.rateLimiter.Throttle(ctx); err != nil {
 		return nil, fmt.Errorf("throttle failed: %w", err)
 	}

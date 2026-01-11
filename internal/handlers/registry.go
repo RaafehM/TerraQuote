@@ -49,7 +49,7 @@ func (r *Registry) Register(handler ResourceHandler) error {
 // This is more efficient than calling Register individually for each handler.
 // If any handler is invalid, the function returns an error and no handlers are registered.
 func (r *Registry) RegisterBatch(handlers []ResourceHandler) error {
-	// Validate all handlers first
+	// Validate all handlers first.
 	for _, handler := range handlers {
 		if handler == nil {
 			return fmt.Errorf("handler cannot be nil")
@@ -59,7 +59,7 @@ func (r *Registry) RegisterBatch(handlers []ResourceHandler) error {
 		}
 	}
 
-	// All handlers are valid, register them
+	// All handlers are valid, register them.
 	r.mu.Lock()
 	defer r.mu.Unlock()
 
@@ -88,7 +88,7 @@ func (r *Registry) Get(resourceType string) (ResourceHandler, bool) {
 // This is useful when a provider has a generic handler that can handle multiple resource types.
 // The fallback logic is provider-specific and may vary.
 func (r *Registry) GetWithFallback(resourceType string) (ResourceHandler, bool) {
-	// First, try exact match
+	// First, try exact match.
 	handler, ok := r.Get(resourceType)
 	if ok {
 		return handler, true
@@ -103,8 +103,8 @@ func (r *Registry) GetWithFallback(resourceType string) (ResourceHandler, bool) 
 
 	provider := parts[0]
 
-	// Try provider-specific fallback patterns
-	// This is a simple implementation - can be extended based on provider conventions
+	// Try provider-specific fallback patterns.
+	// This is a simple implementation - can be extended based on provider conventions.
 	fallbackTypes := []string{
 		fmt.Sprintf("%s_default", provider),
 		fmt.Sprintf("%s_resource", provider),

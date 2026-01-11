@@ -33,17 +33,17 @@ type ServiceSyncConfig struct {
 
 // SyncService syncs pricing data for a specific GCP service.
 // This is the core method for syncing GCP pricing data. It:
-//   1. Lists SKUs from the GCP Cloud Billing Catalog API
-//   2. Filters SKUs based on the configuration (service, region, category, usage type)
-//   3. Extracts pricing data from the filtered SKUs
-//   4. Returns normalized Price structs ready for storage in the cache
+//  1. Lists SKUs from the GCP Cloud Billing Catalog API
+//  2. Filters SKUs based on the configuration (service, region, category, usage type)
+//  3. Extracts pricing data from the filtered SKUs
+//  4. Returns normalized Price structs ready for storage in the cache
 //
 // The function handles GCP's tiered pricing model by extracting the base tier price.
 // Results are automatically normalized to our standard Price format.
 //
 // Returns a slice of Price structs and any error encountered during the sync.
 func (c *Client) SyncService(ctx context.Context, config ServiceSyncConfig) ([]pricing.Price, error) {
-	// Apply filters
+	// Apply filters.
 	filter := SKUFilter{
 		ServiceID: config.ServiceID,
 		Category:  config.Category,
@@ -56,7 +56,7 @@ func (c *Client) SyncService(ctx context.Context, config ServiceSyncConfig) ([]p
 		return nil, fmt.Errorf("failed to filter SKUs: %w", err)
 	}
 
-	// Extract pricing data from all filtered SKUs
+	// Extract pricing data from all filtered SKUs.
 	prices, err := ExtractPricingDataBatch(filteredSKUs)
 	if err != nil {
 		return nil, fmt.Errorf("failed to extract pricing data: %w", err)
@@ -70,8 +70,8 @@ func (c *Client) SyncService(ctx context.Context, config ServiceSyncConfig) ([]p
 func (c *Client) SyncComputeEngine(ctx context.Context, region string) ([]pricing.Price, error) {
 	return c.SyncService(ctx, ServiceSyncConfig{
 		ServiceID: "6F81-5844-456A", // Compute Engine service ID
-		Region:   region,
-		Category: "Compute",
+		Region:    region,
+		Category:  "Compute",
 	})
 }
 
@@ -80,8 +80,8 @@ func (c *Client) SyncComputeEngine(ctx context.Context, region string) ([]pricin
 func (c *Client) SyncCloudStorage(ctx context.Context, region string) ([]pricing.Price, error) {
 	return c.SyncService(ctx, ServiceSyncConfig{
 		ServiceID: "95FF-2EF5-5EA1", // Cloud Storage service ID
-		Region:   region,
-		Category: "Storage",
+		Region:    region,
+		Category:  "Storage",
 	})
 }
 
@@ -90,8 +90,8 @@ func (c *Client) SyncCloudStorage(ctx context.Context, region string) ([]pricing
 func (c *Client) SyncCloudSQL(ctx context.Context, region string) ([]pricing.Price, error) {
 	return c.SyncService(ctx, ServiceSyncConfig{
 		ServiceID: "9662-B71E-5B3F", // Cloud SQL service ID
-		Region:   region,
-		Category: "Database",
+		Region:    region,
+		Category:  "Database",
 	})
 }
 
@@ -100,8 +100,8 @@ func (c *Client) SyncCloudSQL(ctx context.Context, region string) ([]pricing.Pri
 func (c *Client) SyncBigQuery(ctx context.Context, region string) ([]pricing.Price, error) {
 	return c.SyncService(ctx, ServiceSyncConfig{
 		ServiceID: "95FE-1F90-5E9F", // BigQuery service ID
-		Region:   region,
-		Category: "Analytics",
+		Region:    region,
+		Category:  "Analytics",
 	})
 }
 
@@ -110,8 +110,8 @@ func (c *Client) SyncBigQuery(ctx context.Context, region string) ([]pricing.Pri
 func (c *Client) SyncGKE(ctx context.Context, region string) ([]pricing.Price, error) {
 	return c.SyncService(ctx, ServiceSyncConfig{
 		ServiceID: "E2D5-5B97-5E9F", // GKE service ID
-		Region:   region,
-		Category: "Compute",
+		Region:    region,
+		Category:  "Compute",
 	})
 }
 
@@ -120,13 +120,13 @@ func (c *Client) SyncGKE(ctx context.Context, region string) ([]pricing.Price, e
 func (c *Client) SyncCloudRun(ctx context.Context, region string) ([]pricing.Price, error) {
 	return c.SyncService(ctx, ServiceSyncConfig{
 		ServiceID: "E2D5-5B97-5E9E", // Cloud Run service ID
-		Region:   region,
-		Category: "Compute",
+		Region:    region,
+		Category:  "Compute",
 	})
 }
 
 // SyncAllServices syncs pricing for all major GCP services.
-// This is a convenience method that syncs Compute Engine, Cloud Storage, Cloud SQL,
+// This is a convenience method that syncs Compute Engine, Cloud Storage, Cloud SQL,.
 // BigQuery, GKE, and Cloud Run.
 func (c *Client) SyncAllServices(ctx context.Context, region string) ([]pricing.Price, error) {
 	var allPrices []pricing.Price
@@ -146,8 +146,8 @@ func (c *Client) SyncAllServices(ctx context.Context, region string) ([]pricing.
 	for _, svc := range services {
 		prices, err := svc.sync(ctx, region)
 		if err != nil {
-			// Log error but continue with other services
-			// In production, you might want to collect errors and return them
+			// Log error but continue with other services.
+			// In production, you might want to collect errors and return them.
 			continue
 		}
 		allPrices = append(allPrices, prices...)

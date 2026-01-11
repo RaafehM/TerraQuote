@@ -27,19 +27,19 @@ func ParseResourceAddress(address string) (provider string, resourceType string,
 	}
 
 	// Handle module addresses (e.g., "module.vpc.aws_instance.web")
-	// Extract the last resource part
+	// Extract the last resource part.
 	parts := strings.Split(address, ".")
 	if len(parts) < 2 {
 		return "", "", fmt.Errorf("invalid resource address format: %s", address)
 	}
 
-	// Find the provider_resource_type part
-	// It's typically the second-to-last part before the resource name
+	// Find the provider_resource_type part.
+	// It's typically the second-to-last part before the resource name.
 	// For "module.vpc.aws_instance.web", we want "aws_instance"
 	var resourceTypePart string
 	for i := len(parts) - 2; i >= 0; i-- {
 		part := parts[i]
-		// Check if this part looks like a resource type (contains underscore)
+		// Check if this part looks like a resource type (contains underscore).
 		if strings.Contains(part, "_") {
 			resourceTypePart = part
 			break
@@ -50,7 +50,7 @@ func ParseResourceAddress(address string) (provider string, resourceType string,
 		return "", "", fmt.Errorf("could not extract resource type from address: %s", address)
 	}
 
-	// Extract provider from resource type
+	// Extract provider from resource type.
 	// Resource types are in format: "provider_resource_type"
 	// e.g., "aws_instance" -> provider: "aws"
 	// e.g., "azurerm_virtual_machine" -> provider: "azurerm"

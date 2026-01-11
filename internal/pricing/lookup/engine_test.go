@@ -73,13 +73,13 @@ func TestNewEngine(t *testing.T) {
 func TestEngine_Lookup(t *testing.T) {
 	ctx := context.Background()
 
-	// Create test database
+	// Create test database.
 	db, err := cache.NewDB(cache.Config{})
 	if err != nil {
 		t.Fatalf("failed to create test database: %v", err)
 	}
 
-	// Insert test pricing entry
+	// Insert test pricing entry.
 	testPrice := pricing.Price{
 		Provider: "aws",
 		Service:  "ec2",
@@ -93,12 +93,12 @@ func TestEngine_Lookup(t *testing.T) {
 	}
 
 	tests := []struct {
-		name      string
-		config    Config
-		req       Request
-		wantFound bool
+		name       string
+		config     Config
+		req        Request
+		wantFound  bool
 		wantSource Source
-		wantErr   bool
+		wantErr    bool
 	}{
 		{
 			name: "found in cache",
@@ -174,13 +174,13 @@ func TestEngine_Lookup(t *testing.T) {
 func TestEngine_LookupBatch(t *testing.T) {
 	ctx := context.Background()
 
-	// Create test database
+	// Create test database.
 	db, err := cache.NewDB(cache.Config{})
 	if err != nil {
 		t.Fatalf("failed to create test database: %v", err)
 	}
 
-	// Insert test pricing entries
+	// Insert test pricing entries.
 	testPrices := []pricing.Price{
 		{
 			Provider: "aws",
@@ -241,7 +241,7 @@ func TestEngine_LookupBatch(t *testing.T) {
 		t.Errorf("results length = %v, want %v", len(results), len(requests))
 	}
 
-	// Check first request (should be found)
+	// Check first request (should be found).
 	req1 := requests[0]
 	if result, ok := results[req1]; ok {
 		if !result.Found {
@@ -257,7 +257,7 @@ func TestEngine_LookupBatch(t *testing.T) {
 		t.Error("first request not in results")
 	}
 
-	// Check second request (should be found)
+	// Check second request (should be found).
 	req2 := requests[1]
 	if result, ok := results[req2]; ok {
 		if !result.Found {
@@ -270,7 +270,7 @@ func TestEngine_LookupBatch(t *testing.T) {
 		t.Error("second request not in results")
 	}
 
-	// Check third request (should not be found)
+	// Check third request (should not be found).
 	req3 := requests[2]
 	if result, ok := results[req3]; ok {
 		if result.Found {

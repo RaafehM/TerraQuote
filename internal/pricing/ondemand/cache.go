@@ -9,7 +9,7 @@ import (
 )
 
 // CacheBackendImpl implements CacheBackend using the pricing cache database.
-// This provides the cache layer for the on-demand query engine, allowing
+// This provides the cache layer for the on-demand query engine, allowing.
 // query results to be cached locally for fast subsequent lookups.
 type CacheBackendImpl struct {
 	// db is the database connection for storing and retrieving cached pricing data.
@@ -54,7 +54,7 @@ func (c *CacheBackendImpl) Set(ctx context.Context, req QueryRequest, price pric
 }
 
 // Exists checks if a cached price exists for the given request.
-// This is a lightweight check that doesn't retrieve the full price data,
+// This is a lightweight check that doesn't retrieve the full price data,.
 // useful for determining whether to query the API or use cached data.
 func (c *CacheBackendImpl) Exists(ctx context.Context, req QueryRequest) (bool, error) {
 	entry, err := c.db.GetPricingEntry(string(req.Provider), req.Service, req.SKU, req.Region)

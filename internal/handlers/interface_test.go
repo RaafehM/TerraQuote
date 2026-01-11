@@ -26,17 +26,17 @@ func (m *mockHandler) EstimateCost(ctx context.Context, resourceConfig map[strin
 
 func TestBaseHandler(t *testing.T) {
 	tests := []struct {
-		name        string
+		name         string
 		resourceType string
 		usageKeys    []string
 	}{
 		{
-			name:        "EC2 handler",
+			name:         "EC2 handler",
 			resourceType: "aws_instance",
 			usageKeys:    []string{"instance_type", "region"},
 		},
 		{
-			name:        "handler with no usage keys",
+			name:         "handler with no usage keys",
 			resourceType: "aws_s3_bucket",
 			usageKeys:    []string{},
 		},
@@ -72,25 +72,25 @@ func TestResourceHandlerInterface(t *testing.T) {
 		estimateCostFunc: func(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*Estimate, error) {
 			return &Estimate{
 				Cost:       43.80,
-				Confidence:  ConfidenceExact,
+				Confidence: ConfidenceExact,
 				Source:     lookup.SourceCache,
 				Details:    "t3.micro instance in us-east-1",
 			}, nil
 		},
 	}
 
-	// Test ResourceType
+	// Test ResourceType.
 	if handler.ResourceType() != "aws_instance" {
 		t.Errorf("ResourceType() = %v, want aws_instance", handler.ResourceType())
 	}
 
-	// Test UsageKeys
+	// Test UsageKeys.
 	keys := handler.UsageKeys()
 	if len(keys) != 2 {
 		t.Errorf("UsageKeys() length = %v, want 2", len(keys))
 	}
 
-	// Test EstimateCost
+	// Test EstimateCost.
 	resourceConfig := map[string]interface{}{
 		"instance_type": "t3.micro",
 		"region":        "us-east-1",

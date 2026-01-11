@@ -1,5 +1,5 @@
 // Package handlers provides resource handlers for cost estimation.
-// Each cloud provider resource type has a dedicated handler that knows how to
+// Each cloud provider resource type has a dedicated handler that knows how to.
 // extract resource attributes and estimate costs based on pricing data.
 package handlers
 
@@ -10,7 +10,7 @@ import (
 )
 
 // ResourceHandler is the interface that all resource handlers must implement.
-// Each handler is responsible for estimating costs for a specific resource type
+// Each handler is responsible for estimating costs for a specific resource type.
 // (e.g., aws_instance, azurerm_virtual_machine, google_compute_instance).
 type ResourceHandler interface {
 	// ResourceType returns the resource type this handler supports.

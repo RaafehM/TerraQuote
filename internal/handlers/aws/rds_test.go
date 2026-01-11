@@ -25,13 +25,13 @@ func TestNewRDSHandler(t *testing.T) {
 func TestRDSHandler_EstimateCost(t *testing.T) {
 	ctx := context.Background()
 
-	// Create test database and lookup engine
+	// Create test database and lookup engine.
 	db, err := cache.NewDB(cache.Config{})
 	if err != nil {
 		t.Fatalf("failed to create test database: %v", err)
 	}
 
-	// Insert test pricing data
+	// Insert test pricing data.
 	testPrice := pricing.Price{
 		Provider: "aws",
 		Service:  "rds",
@@ -118,7 +118,7 @@ func TestRDSHandler_EstimateCost(t *testing.T) {
 			}
 
 			if tt.wantFound {
-				// Allow small floating point differences
+				// Allow small floating point differences.
 				if estimate.Cost < tt.wantCost*0.99 || estimate.Cost > tt.wantCost*1.01 {
 					t.Errorf("EstimateCost() Cost = %v, want approximately %v", estimate.Cost, tt.wantCost)
 				}

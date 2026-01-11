@@ -31,13 +31,13 @@ func TestNewVMHandler(t *testing.T) {
 func TestVMHandler_EstimateCost(t *testing.T) {
 	ctx := context.Background()
 
-	// Create test database and lookup engine
+	// Create test database and lookup engine.
 	db, err := cache.NewDB(cache.Config{})
 	if err != nil {
 		t.Fatalf("failed to create test database: %v", err)
 	}
 
-	// Insert test pricing data
+	// Insert test pricing data.
 	testPrice := pricing.Price{
 		Provider: "azure",
 		Service:  "vm",
@@ -67,7 +67,7 @@ func TestVMHandler_EstimateCost(t *testing.T) {
 		{
 			name: "valid Azure VM with pricing found",
 			resourceConfig: map[string]interface{}{
-				"vm_size": "Standard_B1s",
+				"vm_size":  "Standard_B1s",
 				"location": "eastus",
 			},
 			wantFound:      true,
@@ -86,7 +86,7 @@ func TestVMHandler_EstimateCost(t *testing.T) {
 		{
 			name: "vm_size with no pricing found",
 			resourceConfig: map[string]interface{}{
-				"vm_size": "Standard_D16s_v3",
+				"vm_size":  "Standard_D16s_v3",
 				"location": "eastus",
 			},
 			wantFound:      false,
@@ -132,7 +132,7 @@ func TestVMHandler_EstimateCost(t *testing.T) {
 			}
 
 			if tt.wantFound {
-				// Allow small floating point differences
+				// Allow small floating point differences.
 				if estimate.Cost < tt.wantCost*0.99 || estimate.Cost > tt.wantCost*1.01 {
 					t.Errorf("EstimateCost() Cost = %v, want approximately %v", estimate.Cost, tt.wantCost)
 				}
@@ -231,7 +231,7 @@ func TestVMHandler_calculateMonthlyCost(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			got := handler.calculateMonthlyCost(tt.amount, tt.unit)
-			// Allow small floating point differences
+			// Allow small floating point differences.
 			if got < tt.want*0.99 || got > tt.want*1.01 {
 				t.Errorf("calculateMonthlyCost(%v, %v) = %v, want approximately %v", tt.amount, tt.unit, got, tt.want)
 			}

@@ -18,7 +18,7 @@ import (
 )
 
 // GitHubConfig holds configuration for GitHub Releases storage.
-// This backend stores pricing cache artifacts as GitHub Release assets,
+// This backend stores pricing cache artifacts as GitHub Release assets,.
 // enabling easy distribution and versioning through GitHub's release system.
 type GitHubConfig struct {
 	// Owner is the GitHub repository owner (username or organization).
@@ -40,7 +40,7 @@ type GitHubConfig struct {
 }
 
 // GitHubBackend implements StorageBackend using GitHub Releases.
-// Artifacts are uploaded as release assets to GitHub Releases, with releases
+// Artifacts are uploaded as release assets to GitHub Releases, with releases.
 // automatically created based on version tags. This provides versioning and
 // easy access through GitHub's web interface and API.
 type GitHubBackend struct {
@@ -58,7 +58,7 @@ type GitHubBackend struct {
 }
 
 // NewGitHubBackend creates a new GitHub Releases storage backend.
-// The backend uses the go-github library and supports authentication via
+// The backend uses the go-github library and supports authentication via.
 // personal access token. If no token is provided, an unauthenticated client
 // is used (which has limited API access).
 //
@@ -71,7 +71,7 @@ func NewGitHubBackend(cfg GitHubConfig) (*GitHubBackend, error) {
 		return nil, ErrInvalidConfig{Message: "Repo is required for GitHub storage backend"}
 	}
 
-	// Create GitHub client
+	// Create GitHub client.
 	var client *github.Client
 	if cfg.Token != "" {
 		ctx := context.Background()
@@ -81,7 +81,7 @@ func NewGitHubBackend(cfg GitHubConfig) (*GitHubBackend, error) {
 		tc := oauth2.NewClient(ctx, ts)
 		client = github.NewClient(tc)
 	} else {
-		// Unauthenticated client (limited API access)
+		// Unauthenticated client (limited API access).
 		client = github.NewClient(nil)
 	}
 
@@ -105,18 +105,18 @@ func (b *GitHubBackend) Upload(ctx context.Context, name string, reader io.Reade
 		return "", fmt.Errorf("version is required for GitHub Releases upload")
 	}
 
-	// Read all data first to calculate checksum and optionally compress
+	// Read all data first to calculate checksum and optionally compress.
 	data, err := io.ReadAll(reader)
 	if err != nil {
 		return "", fmt.Errorf("failed to read data: %w", err)
 	}
 
-	// Calculate checksum
+	// Calculate checksum.
 	hasher := sha256.New()
 	hasher.Write(data)
 	checksum := hex.EncodeToString(hasher.Sum(nil))
 
-	// Compress if enabled
+	// Compress if enabled.
 	var body io.Reader = bytes.NewReader(data)
 	var bodySize int64 = int64(len(data))
 	assetName := name
@@ -134,17 +134,17 @@ func (b *GitHubBackend) Upload(ctx context.Context, name string, reader io.Reade
 		assetName = name + ".gz"
 	}
 
-	// Update metadata
+	// Update metadata.
 	metadata.Checksum = checksum
 	metadata.Size = bodySize
 
-	// Get or create release
+	// Get or create release.
 	release, err := b.getOrCreateRelease(ctx, metadata.Version, metadata)
 	if err != nil {
 		return "", fmt.Errorf("failed to get or create release: %w", err)
 	}
 
-	// Upload asset
+	// Upload asset.
 	// GitHub API requires *os.File, so we write to a temp file first
 	tmpFile, err := os.CreateTemp("", "github-upload-*")
 	if err != nil {
@@ -174,13 +174,13 @@ func (b *GitHubBackend) Upload(ctx context.Context, name string, reader io.Reade
 
 // Download downloads an artifact from GitHub Releases.
 func (b *GitHubBackend) Download(ctx context.Context, path string) (io.ReadCloser, Metadata, error) {
-	// Parse path to extract version and asset name
+	// Parse path to extract version and asset name.
 	// Path format: https://github.com/owner/repo/releases/download/v1.0.0/asset.gz
 	// Or: v1.0.0/asset.gz
 	parts := strings.Split(path, "/")
 	var version, assetName string
 	if strings.Contains(path, "releases/download/") {
-		// Full URL format
+		// Full URL format.
 		idx := -1
 		for i, part := range parts {
 			if part == "download" && i+1 < len(parts) {
@@ -208,13 +208,13 @@ func (b *GitHubBackend) Download(ctx context.Context, path string) (io.ReadClose
 		return nil, Metadata{}, fmt.Errorf("invalid path format: %s", path)
 	}
 
-	// Get release
+	// Get release.
 	release, _, err := b.client.Repositories.GetReleaseByTag(ctx, b.owner, b.repo, version)
 	if err != nil {
 		return nil, Metadata{}, fmt.Errorf("failed to get release: %w", err)
 	}
 
-	// Find asset
+	// Find asset.
 	var asset *github.ReleaseAsset
 	for _, a := range release.Assets {
 		if *a.Name == assetName {
@@ -227,21 +227,21 @@ func (b *GitHubBackend) Download(ctx context.Context, path string) (io.ReadClose
 		return nil, Metadata{}, fmt.Errorf("asset not found: %s", assetName)
 	}
 
-	// Download asset
+	// Download asset.
 	reader, _, err := b.client.Repositories.DownloadReleaseAsset(ctx, b.owner, b.repo, *asset.ID, nil)
 	if err != nil {
 		return nil, Metadata{}, fmt.Errorf("failed to download asset: %w", err)
 	}
 
-	// Extract metadata from release
+	// Extract metadata from release.
 	metadata := Metadata{
-		Version:  version,
-		Size:     int64(*asset.Size),
-		Date:     asset.CreatedAt.Time,
-		Extra:    make(map[string]string),
+		Version: version,
+		Size:    int64(*asset.Size),
+		Date:    asset.CreatedAt.Time,
+		Extra:   make(map[string]string),
 	}
 
-	// Decompress if needed
+	// Decompress if needed.
 	if strings.HasSuffix(assetName, ".gz") {
 		gzReader, err := gzip.NewReader(reader)
 		if err != nil {
@@ -264,7 +264,7 @@ func (b *GitHubBackend) Download(ctx context.Context, path string) (io.ReadClose
 // Returns a list of artifact information including path, metadata, and size.
 // This is useful for finding the latest artifact or listing all available caches.
 func (b *GitHubBackend) List(ctx context.Context, prefix string) ([]ArtifactInfo, error) {
-	// List all releases
+	// List all releases.
 	releases, _, err := b.client.Repositories.ListReleases(ctx, b.owner, b.repo, &github.ListOptions{
 		PerPage: 100,
 	})
@@ -276,11 +276,11 @@ func (b *GitHubBackend) List(ctx context.Context, prefix string) ([]ArtifactInfo
 	for _, release := range releases {
 		version := *release.TagName
 
-		// List assets for this release
+		// List assets for this release.
 		for _, asset := range release.Assets {
 			assetName := *asset.Name
 
-			// Check prefix match
+			// Check prefix match.
 			if prefix != "" && !strings.HasPrefix(assetName, prefix) {
 				continue
 			}
@@ -315,7 +315,7 @@ func (b *GitHubBackend) List(ctx context.Context, prefix string) ([]ArtifactInfo
 // removes the release asset from GitHub. The release itself is not deleted.
 // Returns an error if the asset is not found or deletion fails.
 func (b *GitHubBackend) Delete(ctx context.Context, path string) error {
-	// Parse path to extract version and asset ID
+	// Parse path to extract version and asset ID.
 	parts := strings.Split(path, "/")
 	if len(parts) < 2 {
 		return fmt.Errorf("invalid path format: %s", path)
@@ -324,13 +324,13 @@ func (b *GitHubBackend) Delete(ctx context.Context, path string) error {
 	version := parts[0]
 	assetName := parts[1]
 
-	// Get release
+	// Get release.
 	release, _, err := b.client.Repositories.GetReleaseByTag(ctx, b.owner, b.repo, version)
 	if err != nil {
 		return fmt.Errorf("failed to get release: %w", err)
 	}
 
-	// Find and delete asset
+	// Find and delete asset.
 	for _, asset := range release.Assets {
 		if *asset.Name == assetName || *asset.Name == assetName+".gz" {
 			_, err := b.client.Repositories.DeleteReleaseAsset(ctx, b.owner, b.repo, *asset.ID)
@@ -350,7 +350,7 @@ func (b *GitHubBackend) Delete(ctx context.Context, path string) error {
 // the specified name. Returns true if found, false if not found, and an
 // error only if the check operation fails (not if the artifact is simply missing).
 func (b *GitHubBackend) Exists(ctx context.Context, path string) (bool, error) {
-	// Parse path
+	// Parse path.
 	parts := strings.Split(path, "/")
 	if len(parts) < 2 {
 		return false, nil
@@ -359,13 +359,13 @@ func (b *GitHubBackend) Exists(ctx context.Context, path string) (bool, error) {
 	version := parts[0]
 	assetName := parts[1]
 
-	// Get release
+	// Get release.
 	release, _, err := b.client.Repositories.GetReleaseByTag(ctx, b.owner, b.repo, version)
 	if err != nil {
 		return false, nil // Release doesn't exist
 	}
 
-	// Check if asset exists
+	// Check if asset exists.
 	for _, asset := range release.Assets {
 		if *asset.Name == assetName || *asset.Name == assetName+".gz" {
 			return true, nil
@@ -377,13 +377,13 @@ func (b *GitHubBackend) Exists(ctx context.Context, path string) (bool, error) {
 
 // getOrCreateRelease gets an existing release or creates a new one.
 func (b *GitHubBackend) getOrCreateRelease(ctx context.Context, version string, metadata Metadata) (*github.RepositoryRelease, error) {
-	// Try to get existing release
+	// Try to get existing release.
 	release, _, err := b.client.Repositories.GetReleaseByTag(ctx, b.owner, b.repo, version)
 	if err == nil {
 		return release, nil
 	}
 
-	// Create new release
+	// Create new release.
 	releaseName := fmt.Sprintf("Pricing Data %s", version)
 	releaseBody := fmt.Sprintf("Pricing data snapshot\n\nProvider: %s\nDate: %s\nChecksum: %s",
 		metadata.Provider, metadata.Date.Format(time.RFC3339), metadata.Checksum)
@@ -401,4 +401,3 @@ func (b *GitHubBackend) getOrCreateRelease(ctx context.Context, version string, 
 
 	return release, nil
 }
-

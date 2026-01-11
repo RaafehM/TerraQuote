@@ -1,5 +1,5 @@
 // Package estimate provides cost calculation and aggregation functionality.
-// It processes Terraform resource changes through handlers and aggregates
+// It processes Terraform resource changes through handlers and aggregates.
 // cost estimates across all resources in a plan.
 package estimate
 
@@ -82,19 +82,19 @@ type Result struct {
 }
 
 // Calculate processes resource changes and calculates cost estimates.
-// It iterates through all resource changes, finds appropriate handlers,
+// It iterates through all resource changes, finds appropriate handlers,.
 // and aggregates the results.
 func (c *Calculator) Calculate(ctx context.Context, resourceChanges []parser.ResourceChange) (*Result, error) {
 	result := &Result{
 		ResourceEstimates: make([]ResourceEstimate, 0, len(resourceChanges)),
 		ProviderCosts:     make(map[string]float64),
-		UnknownResources: make([]string, 0),
+		UnknownResources:  make([]string, 0),
 	}
 
-	// Track unknown resource types
+	// Track unknown resource types.
 	unknownTypes := make(map[string]bool)
 
-	// Process each resource change
+	// Process each resource change.
 	for _, change := range resourceChanges {
 		resourceEstimate := ResourceEstimate{
 			Address: change.Address,
@@ -102,7 +102,7 @@ func (c *Calculator) Calculate(ctx context.Context, resourceChanges []parser.Res
 			Actions: change.Change.Actions,
 		}
 
-		// Skip no-op changes
+		// Skip no-op changes.
 		if parser.IsNoOpAction(change.Change.Actions) {
 			resourceEstimate.Estimate = &handlers.Estimate{
 				Cost:       0,
@@ -114,15 +114,15 @@ func (c *Calculator) Calculate(ctx context.Context, resourceChanges []parser.Res
 			continue
 		}
 
-		// Find handler for this resource type
+		// Find handler for this resource type.
 		handler, found := c.registry.Get(change.Type)
 		if !found {
-			// Try fallback
+			// Try fallback.
 			handler, found = c.registry.GetWithFallback(change.Type)
 		}
 
 		if !found {
-			// No handler available
+			// No handler available.
 			resourceEstimate.Estimate = &handlers.Estimate{
 				Cost:       0,
 				Confidence: handlers.ConfidenceUnknown,
@@ -131,7 +131,7 @@ func (c *Calculator) Calculate(ctx context.Context, resourceChanges []parser.Res
 			}
 			result.ResourceEstimates = append(result.ResourceEstimates, resourceEstimate)
 
-			// Track unknown resource type
+			// Track unknown resource type.
 			if !unknownTypes[change.Type] {
 				unknownTypes[change.Type] = true
 				result.UnknownResources = append(result.UnknownResources, change.Type)
@@ -139,10 +139,10 @@ func (c *Calculator) Calculate(ctx context.Context, resourceChanges []parser.Res
 			continue
 		}
 
-		// Determine which resource config to use based on action
+		// Determine which resource config to use based on action.
 		resourceConfig := c.getResourceConfig(change)
 
-		// Estimate cost using the handler
+		// Estimate cost using the handler.
 		estimate, err := handler.EstimateCost(ctx, resourceConfig, c.lookupEngine)
 		if err != nil {
 			resourceEstimate.Error = err
@@ -152,17 +152,19 @@ func (c *Calculator) Calculate(ctx context.Context, resourceChanges []parser.Res
 				Source:     lookup.SourceUnknown,
 				Details:    fmt.Sprintf("estimation error: %v", err),
 			}
+			estimate = resourceEstimate.Estimate
 		} else {
 			resourceEstimate.Estimate = estimate
 		}
 
-		// Adjust cost based on action
+		// Adjust cost based on action.
+		// estimate is guaranteed to be non-nil here (either from handler or error case above).
 		adjustedCost := c.adjustCostForAction(estimate, change.Change.Actions)
 
-		// Aggregate costs
+		// Aggregate costs.
 		result.TotalCost += adjustedCost
 
-		// Extract provider and aggregate by provider
+		// Extract provider and aggregate by provider.
 		provider, _, err := parser.ParseResourceAddress(change.Address)
 		if err != nil {
 			provider = "unknown"
@@ -172,7 +174,7 @@ func (c *Calculator) Calculate(ctx context.Context, resourceChanges []parser.Res
 		result.ResourceEstimates = append(result.ResourceEstimates, resourceEstimate)
 	}
 
-	// Calculate overall confidence
+	// Calculate overall confidence.
 	result.Confidence = c.calculateOverallConfidence(result.ResourceEstimates)
 
 	return result, nil
@@ -183,23 +185,17 @@ func (c *Calculator) Calculate(ctx context.Context, resourceChanges []parser.Res
 // For delete operations, uses the "before" configuration.
 // For update operations, uses the "after" configuration (cost of new state).
 func (c *Calculator) getResourceConfig(change parser.ResourceChange) map[string]interface{} {
-	// For create operations, use "after"
-	if parser.IsCreateAction(change.Change.Actions) {
+	// Determine which config to use based on action type.
+	switch {
+	case parser.IsCreateAction(change.Change.Actions):
 		if change.Change.After != nil {
 			return change.Change.After
 		}
-	}
-
-	// For delete operations, use "before" (to calculate savings)
-	if parser.IsDeleteAction(change.Change.Actions) {
+	case parser.IsDeleteAction(change.Change.Actions):
 		if change.Change.Before != nil {
 			return change.Change.Before
 		}
-	}
-
-	// For update/replace operations, use "after" (cost of new state)
-	// Note: For updates, we might want to calculate delta in the future
-	if parser.IsUpdateAction(change.Change.Actions) || parser.IsReplaceAction(change.Change.Actions) {
+	case parser.IsUpdateAction(change.Change.Actions) || parser.IsReplaceAction(change.Change.Actions):
 		if change.Change.After != nil {
 			return change.Change.After
 		}
@@ -213,7 +209,7 @@ func (c *Calculator) getResourceConfig(change parser.ResourceChange) map[string]
 		return change.Change.Before
 	}
 
-	// No configuration available
+	// No configuration available.
 	return make(map[string]interface{})
 }
 
@@ -229,19 +225,19 @@ func (c *Calculator) adjustCostForAction(estimate *handlers.Estimate, actions []
 
 	cost := estimate.Cost
 
-	// For replace operations, check first (before delete check)
-	// Replace = create + delete, so net cost is new - old
-	// For MVP, we'll use the new cost as an approximation
+	// For replace operations, check first (before delete check).
+	// Replace = create + delete, so net cost is new - old.
+	// For MVP, we'll use the new cost as an approximation.
 	if parser.IsReplaceAction(actions) {
 		return cost
 	}
 
-	// For delete operations, cost is negative (savings)
+	// For delete operations, cost is negative (savings).
 	if parser.IsDeleteAction(actions) {
 		return -cost
 	}
 
-	// For create and update operations, cost is positive
+	// For create and update operations, cost is positive.
 	return cost
 }
 
@@ -252,7 +248,7 @@ func (c *Calculator) calculateOverallConfidence(estimates []ResourceEstimate) ha
 		return handlers.ConfidenceUnknown
 	}
 
-	// Find the lowest confidence level
+	// Find the lowest confidence level.
 	// Order: ConfidenceUnknown < ConfidenceEstimate < ConfidenceExact
 	hasUnknown := false
 	hasEstimate := false
@@ -273,7 +269,11 @@ func (c *Calculator) calculateOverallConfidence(estimates []ResourceEstimate) ha
 			hasEstimate = true
 			allExact = false
 		case handlers.ConfidenceExact:
-			// Continue checking
+			// Continue checking - no action needed.
+		default:
+			// Unknown confidence type - treat as unknown.
+			hasUnknown = true
+			allExact = false
 		}
 	}
 

@@ -35,13 +35,13 @@ func (c *Client) SyncService(ctx context.Context, config ServiceSyncConfig) ([]p
 		return nil, fmt.Errorf("service name is required")
 	}
 
-	// Set default type to Consumption if not specified
+	// Set default type to Consumption if not specified.
 	priceType := config.Type
 	if priceType == "" {
 		priceType = "Consumption"
 	}
 
-	// Build query
+	// Build query.
 	qb := NewQueryBuilder().
 		WithService(config.ServiceName).
 		WithType(priceType)
@@ -54,7 +54,7 @@ func (c *Client) SyncService(ctx context.Context, config ServiceSyncConfig) ([]p
 		qb.WithServiceFamily(config.ServiceFamily)
 	}
 
-	// Fetch all pages
+	// Fetch all pages.
 	var allPrices []pricing.Price
 	nextPageLink := ""
 
@@ -63,23 +63,23 @@ func (c *Client) SyncService(ctx context.Context, config ServiceSyncConfig) ([]p
 		var err error
 
 		if nextPageLink != "" {
-			// Use NextPageLink directly
+			// Use NextPageLink directly.
 			queryURL = nextPageLink
 		} else {
-			// Build initial query
+			// Build initial query.
 			queryURL, err = qb.BuildQuery(c.baseURL)
 			if err != nil {
 				return nil, fmt.Errorf("failed to build query: %w", err)
 			}
 		}
 
-		// Make HTTP request
+		// Make HTTP request.
 		req, err := http.NewRequestWithContext(ctx, "GET", queryURL, nil)
 		if err != nil {
 			return nil, fmt.Errorf("failed to create request: %w", err)
 		}
 
-		// Add authentication header if credential is available
+		// Add authentication header if credential is available.
 		if c.credential != nil {
 			token, err := c.GetToken(ctx, nil)
 			if err == nil {
@@ -98,13 +98,13 @@ func (c *Client) SyncService(ctx context.Context, config ServiceSyncConfig) ([]p
 			return nil, fmt.Errorf("API returned status %d: %s", resp.StatusCode, string(body))
 		}
 
-		// Read response body
+		// Read response body.
 		body, err := io.ReadAll(resp.Body)
 		if err != nil {
 			return nil, fmt.Errorf("failed to read response: %w", err)
 		}
 
-		// Extract pricing data
+		// Extract pricing data.
 		prices, err := ExtractPricingData(string(body))
 		if err != nil {
 			return nil, fmt.Errorf("failed to extract pricing data: %w", err)
@@ -112,7 +112,7 @@ func (c *Client) SyncService(ctx context.Context, config ServiceSyncConfig) ([]p
 
 		allPrices = append(allPrices, prices...)
 
-		// Check for next page
+		// Check for next page.
 		var response PriceResponse
 		if err := json.Unmarshal(body, &response); err != nil {
 			return nil, fmt.Errorf("failed to unmarshal response: %w", err)
@@ -133,8 +133,8 @@ func (c *Client) SyncService(ctx context.Context, config ServiceSyncConfig) ([]p
 func (c *Client) SyncVirtualMachines(ctx context.Context, region string) ([]pricing.Price, error) {
 	return c.SyncService(ctx, ServiceSyncConfig{
 		ServiceName: "Virtual Machines",
-		Region:     region,
-		Type:       "Consumption",
+		Region:      region,
+		Type:        "Consumption",
 	})
 }
 
@@ -143,8 +143,8 @@ func (c *Client) SyncVirtualMachines(ctx context.Context, region string) ([]pric
 func (c *Client) SyncStorage(ctx context.Context, region string) ([]pricing.Price, error) {
 	return c.SyncService(ctx, ServiceSyncConfig{
 		ServiceName: "Storage",
-		Region:     region,
-		Type:       "Consumption",
+		Region:      region,
+		Type:        "Consumption",
 	})
 }
 
@@ -153,8 +153,8 @@ func (c *Client) SyncStorage(ctx context.Context, region string) ([]pricing.Pric
 func (c *Client) SyncSQL(ctx context.Context, region string) ([]pricing.Price, error) {
 	return c.SyncService(ctx, ServiceSyncConfig{
 		ServiceName: "SQL Database",
-		Region:     region,
-		Type:       "Consumption",
+		Region:      region,
+		Type:        "Consumption",
 	})
 }
 
@@ -163,8 +163,8 @@ func (c *Client) SyncSQL(ctx context.Context, region string) ([]pricing.Price, e
 func (c *Client) SyncCosmosDB(ctx context.Context, region string) ([]pricing.Price, error) {
 	return c.SyncService(ctx, ServiceSyncConfig{
 		ServiceName: "Azure Cosmos DB",
-		Region:     region,
-		Type:       "Consumption",
+		Region:      region,
+		Type:        "Consumption",
 	})
 }
 
@@ -173,8 +173,8 @@ func (c *Client) SyncCosmosDB(ctx context.Context, region string) ([]pricing.Pri
 func (c *Client) SyncAKS(ctx context.Context, region string) ([]pricing.Price, error) {
 	return c.SyncService(ctx, ServiceSyncConfig{
 		ServiceName: "Azure Kubernetes Service",
-		Region:     region,
-		Type:       "Consumption",
+		Region:      region,
+		Type:        "Consumption",
 	})
 }
 
@@ -183,13 +183,13 @@ func (c *Client) SyncAKS(ctx context.Context, region string) ([]pricing.Price, e
 func (c *Client) SyncAppService(ctx context.Context, region string) ([]pricing.Price, error) {
 	return c.SyncService(ctx, ServiceSyncConfig{
 		ServiceName: "App Service",
-		Region:     region,
-		Type:       "Consumption",
+		Region:      region,
+		Type:        "Consumption",
 	})
 }
 
 // SyncAllServices syncs pricing for all major Azure services.
-// This is a convenience method that syncs Virtual Machines, Storage, SQL Database,
+// This is a convenience method that syncs Virtual Machines, Storage, SQL Database,.
 // Cosmos DB, AKS, and App Service.
 func (c *Client) SyncAllServices(ctx context.Context, region string) ([]pricing.Price, error) {
 	var allPrices []pricing.Price
@@ -209,8 +209,8 @@ func (c *Client) SyncAllServices(ctx context.Context, region string) ([]pricing.
 	for _, svc := range services {
 		prices, err := svc.sync(ctx, region)
 		if err != nil {
-			// Log error but continue with other services
-			// In production, you might want to collect errors and return them
+			// Log error but continue with other services.
+			// In production, you might want to collect errors and return them.
 			continue
 		}
 		allPrices = append(allPrices, prices...)
