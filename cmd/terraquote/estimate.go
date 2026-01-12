@@ -385,6 +385,9 @@ func runEstimate(cmd *cobra.Command, args []string) error {
 		azure.NewSynapseHandler(),
 		azure.NewHDInsightHandler(),
 		azure.NewStreamAnalyticsHandler(),
+		// Azure Container & Orchestration handlers.
+		azure.NewContainerRegistryHandler(),
+		azure.NewServiceFabricHandler(),
 		// Azure free resource handlers.
 		azure.NewVirtualNetworkHandler(),
 		azure.NewSubnetHandler(),

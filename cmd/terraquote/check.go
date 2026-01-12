@@ -259,6 +259,9 @@ func runCheck(cmd *cobra.Command, args []string) error {
 		azure.NewSynapseHandler(),
 		azure.NewHDInsightHandler(),
 		azure.NewStreamAnalyticsHandler(),
+		// Azure Container & Orchestration handlers.
+		azure.NewContainerRegistryHandler(),
+		azure.NewServiceFabricHandler(),
 		// GCP handlers.
 		gcp.NewComputeHandler(),
 		gcp.NewComputeTemplateHandler(),
