@@ -94,7 +94,7 @@ func (h *FSxWindowsHandler) EstimateCost(ctx context.Context, resourceConfig map
 		throughputReq := lookup.Request{
 			Provider: pricing.ProviderAWS,
 			Service:  "fsx",
-			SKU:      fmt.Sprintf("fsx-windows-throughput-%s", strings.ToLower(deploymentType)),
+			SKU:      fmt.Sprintf("fsx-windows-throughput-%s", strings.ReplaceAll(strings.ToLower(deploymentType), "_", "-")),
 			Region:   region,
 		}
 
