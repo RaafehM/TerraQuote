@@ -253,6 +253,12 @@ func runCheck(cmd *cobra.Command, args []string) error {
 		azure.NewVPNGatewayHandler(),
 		azure.NewExpressRouteHandler(),
 		azure.NewNATGatewayHandler(),
+		// Azure Analytics & Big Data handlers.
+		azure.NewDataFactoryHandler(),
+		azure.NewDatabricksHandler(),
+		azure.NewSynapseHandler(),
+		azure.NewHDInsightHandler(),
+		azure.NewStreamAnalyticsHandler(),
 		// GCP handlers.
 		gcp.NewComputeHandler(),
 		gcp.NewComputeTemplateHandler(),
