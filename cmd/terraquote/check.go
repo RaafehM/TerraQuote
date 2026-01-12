@@ -197,6 +197,11 @@ func runCheck(cmd *cobra.Command, args []string) error {
 		azure.NewCosmosDBHandler(),
 		// GCP handlers.
 		gcp.NewComputeHandler(),
+		gcp.NewComputeTemplateHandler(),
+		gcp.NewInstanceGroupHandler(),
+		gcp.NewAutoscalerHandler(),
+		gcp.NewComputeDiskHandler(),
+		gcp.NewComputeSnapshotHandler(),
 		gcp.NewStorageHandler(),
 		gcp.NewGKEClusterHandler(),
 		gcp.NewGKENodePoolHandler(),
