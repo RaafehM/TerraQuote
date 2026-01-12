@@ -211,3 +211,28 @@ func getStringValue(m map[string]interface{}, key string) (string, bool) {
 		return "", false
 	}
 }
+
+// getIntValue safely extracts an integer value from a map.
+// Handles type conversions from various numeric types.
+func getIntValue(m map[string]interface{}, key string) (int, bool) {
+	value, ok := m[key]
+	if !ok {
+		return 0, false
+	}
+
+	switch v := value.(type) {
+	case int:
+		return v, true
+	case int64:
+		return int(v), true
+	case float64:
+		return int(v), true
+	case string:
+		if intValue, err := strconv.Atoi(v); err == nil {
+			return intValue, true
+		}
+		return 0, false
+	default:
+		return 0, false
+	}
+}
