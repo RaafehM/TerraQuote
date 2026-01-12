@@ -118,27 +118,7 @@ func (h *VMHandler) extractLocation(resourceConfig map[string]interface{}) strin
 // calculateMonthlyCost calculates the monthly cost based on the hourly price and unit.
 // Handles different unit types: "1 Hour" (hourly), "1 Month" (monthly), etc.
 func (h *VMHandler) calculateMonthlyCost(amount float64, unit string) float64 {
-	unit = strings.ToLower(unit)
-
-	// Handle hourly pricing (most common for Azure VMs).
-	if strings.Contains(unit, "hr") || strings.Contains(unit, "hour") {
-		// Convert hourly to monthly: hours per month = 730 (average)
-		return amount * 730
-	}
-
-	// Handle monthly pricing.
-	if strings.Contains(unit, "mo") || strings.Contains(unit, "month") {
-		return amount
-	}
-
-	// Handle per-second pricing (rare but possible).
-	if (strings.Contains(unit, "sec") || strings.Contains(unit, "second")) && !strings.Contains(unit, "request") {
-		// Convert per-second to monthly: seconds per month = 2,592,000
-		return amount * 2592000
-	}
-
-	// Default: assume hourly if unit is unclear
-	return amount * 730
+	return calculateMonthlyCost(amount, unit)
 }
 
 // normalizeLocation normalizes Azure location codes.
@@ -230,4 +210,56 @@ func getStringValue(m map[string]interface{}, key string) (string, bool) {
 	default:
 		return "", false
 	}
+}
+
+// getIntValue safely extracts an integer value from a map.
+// Handles type conversions from various numeric types.
+func getIntValue(m map[string]interface{}, key string) (int, bool) {
+	value, ok := m[key]
+	if !ok {
+		return 0, false
+	}
+
+	switch v := value.(type) {
+	case int:
+		return v, true
+	case int64:
+		return int(v), true
+	case float64:
+		return int(v), true
+	case string:
+		if intValue, err := strconv.Atoi(v); err == nil {
+			return intValue, true
+		}
+		return 0, false
+	default:
+		return 0, false
+	}
+}
+
+// calculateMonthlyCost calculates the monthly cost based on the hourly price and unit.
+// Handles different unit types: "1 Hour" (hourly), "1 Month" (monthly), etc.
+// This is a shared function used by multiple Azure handlers.
+func calculateMonthlyCost(amount float64, unit string) float64 {
+	unit = strings.ToLower(unit)
+
+	// Handle hourly pricing (most common for Azure VMs).
+	if strings.Contains(unit, "hr") || strings.Contains(unit, "hour") {
+		// Convert hourly to monthly: hours per month = 730 (average)
+		return amount * 730
+	}
+
+	// Handle monthly pricing.
+	if strings.Contains(unit, "mo") || strings.Contains(unit, "month") {
+		return amount
+	}
+
+	// Handle per-second pricing (rare but possible).
+	if (strings.Contains(unit, "sec") || strings.Contains(unit, "second")) && !strings.Contains(unit, "request") {
+		// Convert per-second to monthly: seconds per month = 2,592,000
+		return amount * 2592000
+	}
+
+	// Default: assume hourly if unit is unclear
+	return amount * 730
 }
