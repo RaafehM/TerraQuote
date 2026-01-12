@@ -95,6 +95,12 @@ func main() {
 		// Azure handlers.
 		azure.NewVMHandler(),
 		azure.NewStorageHandler(),
+		azure.NewStorageContainerHandler(),
+		azure.NewStorageTableHandler(),
+		azure.NewStorageQueueHandler(),
+		azure.NewStorageShareHandler(),
+		azure.NewManagedDiskHandler(),
+		azure.NewSnapshotHandler(),
 		azure.NewAKSClusterHandler(),
 		azure.NewAKSNodePoolHandler(),
 		azure.NewAppServicePlanHandler(),
