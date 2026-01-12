@@ -406,6 +406,10 @@ func runEstimate(cmd *cobra.Command, args []string) error {
 		azure.NewMonitorMetricAlertHandler(),
 		azure.NewAvailabilitySetHandler(),
 		azure.NewProximityPlacementGroupHandler(),
+		// Azure Security & Identity handlers.
+		azure.NewKeyVaultHandler(),
+		azure.NewKeyVaultSecretHandler(),
+		azure.NewKeyVaultCertificateHandler(),
 		// GCP handlers.
 		gcp.NewComputeHandler(),
 		gcp.NewComputeTemplateHandler(),
