@@ -134,6 +134,12 @@ func runCoverage(cmd *cobra.Command, args []string) error {
 		azure.NewCosmosDBContainerHandler(),
 		azure.NewRedisCacheHandler(),
 		azure.NewMariaDBServerHandler(),
+		// Azure Analytics & Big Data handlers.
+		azure.NewDataFactoryHandler(),
+		azure.NewDatabricksHandler(),
+		azure.NewSynapseHandler(),
+		azure.NewHDInsightHandler(),
+		azure.NewStreamAnalyticsHandler(),
 		// GCP handlers.
 		gcp.NewComputeHandler(),
 		gcp.NewStorageHandler(),
