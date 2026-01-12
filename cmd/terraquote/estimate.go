@@ -239,6 +239,12 @@ func runEstimate(cmd *cobra.Command, args []string) error {
 		aws.NewEKSNodeGroupHandler(),
 		// Azure handlers.
 		azure.NewVMHandler(),
+		azure.NewVMSSHandler(),
+		azure.NewLinuxVMHandler(),
+		azure.NewWindowsVMHandler(),
+		azure.NewContainerGroupHandler(),
+		azure.NewBatchAccountHandler(),
+		azure.NewBatchPoolHandler(),
 		azure.NewStorageHandler(),
 		azure.NewAKSClusterHandler(),
 		azure.NewAKSNodePoolHandler(),
