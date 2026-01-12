@@ -246,3 +246,157 @@ func TestDocumentDBHandler_extractInstanceClassAndCount(t *testing.T) {
 		})
 	}
 }
+
+func TestDocumentDBHandler_extractRegion(t *testing.T) {
+	handler := NewDocumentDBHandler()
+
+	tests := []struct {
+		name           string
+		resourceConfig map[string]interface{}
+		wantRegion     string
+	}{
+		{
+			name: "region from direct attribute",
+			resourceConfig: map[string]interface{}{
+				"region": "us-east-1",
+			},
+			wantRegion: "us-east-1",
+		},
+		{
+			name: "region from availability_zones array (first AZ)",
+			resourceConfig: map[string]interface{}{
+				"availability_zones": []interface{}{"us-east-1a", "us-east-1b"},
+			},
+			wantRegion: "us-east-1",
+		},
+		{
+			name: "region from availability_zones with different format",
+			resourceConfig: map[string]interface{}{
+				"availability_zones": []interface{}{"ap-southeast-1a"},
+			},
+			wantRegion: "ap-southeast-1",
+		},
+		{
+			name: "region from provider config",
+			resourceConfig: map[string]interface{}{
+				"provider": map[string]interface{}{
+					"region": "us-west-2",
+				},
+			},
+			wantRegion: "us-west-2",
+		},
+		{
+			name: "region from direct attribute takes precedence",
+			resourceConfig: map[string]interface{}{
+				"region":            "us-east-1",
+				"availability_zones": []interface{}{"us-west-2a"},
+			},
+			wantRegion: "us-east-1",
+		},
+		{
+			name: "missing region",
+			resourceConfig: map[string]interface{}{
+				"instance_class": "db.r5.large",
+			},
+			wantRegion: "",
+		},
+		{
+			name: "empty availability_zones",
+			resourceConfig: map[string]interface{}{
+				"availability_zones": []interface{}{},
+			},
+			wantRegion: "",
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := handler.extractRegion(tt.resourceConfig)
+			if got != tt.wantRegion {
+				t.Errorf("extractRegion() = %v, want %v", got, tt.wantRegion)
+			}
+		})
+	}
+}
+
+func TestDocumentDBHandler_calculateStorageCost(t *testing.T) {
+	ctx := context.Background()
+
+	// Create test database and lookup engine.
+	db, err := cache.NewDB(cache.Config{})
+	if err != nil {
+		t.Fatalf("failed to create test database: %v", err)
+	}
+
+	// Insert storage pricing.
+	storagePrice := pricing.Price{
+		Provider: "aws",
+		Service:  "docdb",
+		SKU:      "storage",
+		Region:   "us-east-1",
+		Amount:   0.10, // $0.10 per GB-month
+		Unit:     "GB-Mo",
+	}
+	if err := db.InsertPricingEntry(storagePrice); err != nil {
+		t.Fatalf("failed to insert storage price: %v", err)
+	}
+
+	lookupEngine, err := lookup.NewEngine(lookup.Config{DB: db})
+	if err != nil {
+		t.Fatalf("failed to create lookup engine: %v", err)
+	}
+
+	handler := NewDocumentDBHandler()
+
+	tests := []struct {
+		name           string
+		resourceConfig map[string]interface{}
+		wantCost       float64
+	}{
+		{
+			name: "allocated_storage as string",
+			resourceConfig: map[string]interface{}{
+				"allocated_storage": "100",
+			},
+			wantCost: 0.10 * 100, // $10.00 per month
+		},
+		{
+			name: "allocated_storage as int",
+			resourceConfig: map[string]interface{}{
+				"allocated_storage": 200,
+			},
+			wantCost: 0.10 * 200, // $20.00 per month
+		},
+		{
+			name: "allocated_storage as float64",
+			resourceConfig: map[string]interface{}{
+				"allocated_storage": 150.0,
+			},
+			wantCost: 0.10 * 150, // $15.00 per month
+		},
+		{
+			name: "missing allocated_storage",
+			resourceConfig: map[string]interface{}{
+				"instance_class": "db.r5.large",
+			},
+			wantCost: 0.0,
+		},
+		{
+			name: "zero allocated_storage",
+			resourceConfig: map[string]interface{}{
+				"allocated_storage": 0,
+			},
+			wantCost: 0.0,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := handler.calculateStorageCost(ctx, tt.resourceConfig, lookupEngine, "us-east-1")
+			// Allow small floating point differences
+			if got < tt.wantCost*0.999 || got > tt.wantCost*1.001 {
+				t.Errorf("calculateStorageCost() = %v, want %v", got, tt.wantCost)
+			}
+		})
+	}
+}

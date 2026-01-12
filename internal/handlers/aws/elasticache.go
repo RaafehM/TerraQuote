@@ -187,9 +187,20 @@ func (h *ElastiCacheHandler) extractRegion(resourceConfig map[string]interface{}
 	// Try availability_zones (extract region from first AZ).
 	if azs, ok := resourceConfig["availability_zones"].([]interface{}); ok && len(azs) > 0 {
 		if az, ok := azs[0].(string); ok && az != "" {
-			parts := strings.Split(az, "-")
-			if len(parts) >= 3 {
-				return strings.Join(parts[:3], "-")
+			az = strings.TrimSpace(az)
+			// Extract region from availability zone (e.g., "us-east-1a" -> "us-east-1").
+			lastDash := strings.LastIndex(az, "-")
+			if lastDash > 0 {
+				for i := lastDash + 1; i < len(az); i++ {
+					if az[i] < '0' || az[i] > '9' {
+						return az[:i]
+					}
+				}
+				// No letter found, return the full string up to last dash + number.
+				parts := strings.Split(az, "-")
+				if len(parts) >= 3 {
+					return strings.Join(parts[:3], "-")
+				}
 			}
 		}
 	}
