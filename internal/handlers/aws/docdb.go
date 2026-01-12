@@ -229,9 +229,24 @@ func (h *DocumentDBHandler) extractRegion(resourceConfig map[string]interface{})
 	// Try availability_zones (extract region from first AZ).
 	if azs, ok := resourceConfig["availability_zones"].([]interface{}); ok && len(azs) > 0 {
 		if az, ok := azs[0].(string); ok && az != "" {
-			parts := strings.Split(az, "-")
-			if len(parts) >= 3 {
-				return strings.Join(parts[:3], "-")
+			az = strings.TrimSpace(az)
+			// Extract region from availability zone (e.g., "us-east-1a" -> "us-east-1").
+			// Find the last dash and remove the letter suffix.
+			lastDash := strings.LastIndex(az, "-")
+			if lastDash > 0 {
+				// Check if there's a letter after the numbers (e.g., "1a", "2b").
+				for i := lastDash + 1; i < len(az); i++ {
+					if az[i] < '0' || az[i] > '9' {
+						// Found a non-digit character, return everything up to this point.
+						return az[:i]
+					}
+				}
+				// No letter found, return the full string up to last dash + number.
+				// For "us-east-1", return "us-east-1".
+				parts := strings.Split(az, "-")
+				if len(parts) >= 3 {
+					return strings.Join(parts[:3], "-")
+				}
 			}
 		}
 	}

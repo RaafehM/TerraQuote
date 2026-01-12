@@ -150,3 +150,53 @@ func TestNeptuneHandler_EstimateCost(t *testing.T) {
 		})
 	}
 }
+
+func TestNeptuneHandler_extractRegion(t *testing.T) {
+	handler := NewNeptuneHandler()
+
+	tests := []struct {
+		name           string
+		resourceConfig map[string]interface{}
+		wantRegion     string
+	}{
+		{
+			name: "region from direct attribute",
+			resourceConfig: map[string]interface{}{
+				"region": "us-east-1",
+			},
+			wantRegion: "us-east-1",
+		},
+		{
+			name: "region from availability_zones",
+			resourceConfig: map[string]interface{}{
+				"availability_zones": []interface{}{"us-east-1a"},
+			},
+			wantRegion: "us-east-1",
+		},
+		{
+			name: "region from provider config",
+			resourceConfig: map[string]interface{}{
+				"provider": map[string]interface{}{
+					"region": "us-west-2",
+				},
+			},
+			wantRegion: "us-west-2",
+		},
+		{
+			name: "missing region",
+			resourceConfig: map[string]interface{}{
+				"instance_class": "db.r5.large",
+			},
+			wantRegion: "",
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := handler.extractRegion(tt.resourceConfig)
+			if got != tt.wantRegion {
+				t.Errorf("extractRegion() = %v, want %v", got, tt.wantRegion)
+			}
+		})
+	}
+}
