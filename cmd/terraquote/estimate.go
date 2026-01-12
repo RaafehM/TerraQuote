@@ -217,6 +217,16 @@ func runEstimate(cmd *cobra.Command, args []string) error {
 	allHandlers := []handlers.ResourceHandler{
 		// AWS handlers.
 		aws.NewEC2Handler(),
+		aws.NewEC2FleetHandler(),
+		aws.NewSpotInstanceRequestHandler(),
+		aws.NewECSClusterHandler(),
+		aws.NewECSServiceHandler(),
+		aws.NewECSTaskDefinitionHandler(),
+		aws.NewFargateHandler(),
+		aws.NewBatchComputeEnvironmentHandler(),
+		aws.NewBatchJobQueueHandler(),
+		aws.NewLightsailHandler(),
+		aws.NewLightsailDatabaseHandler(),
 		aws.NewS3Handler(),
 		aws.NewRDSHandler(),
 		aws.NewEBSHandler(),
@@ -362,8 +372,8 @@ func runEstimate(cmd *cobra.Command, args []string) error {
 
 // evaluateThresholds evaluates cost thresholds and exits with appropriate code if exceeded.
 func evaluateThresholds(result *estimate.Result, resourceChanges []parser.ResourceChange) error {
-	// Load configuration.
-	cfg, err := config.LoadConfig(estimateConfigFile)
+	// Load configuration (empty string will search for config files).
+	cfg, err := config.LoadConfig("")
 	if err != nil {
 		// Config file not found is OK - just use defaults.
 		if !os.IsNotExist(err) {
