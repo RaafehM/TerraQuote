@@ -2,6 +2,7 @@ package azure
 
 import (
 	"context"
+	"strings"
 	"testing"
 
 	"github.com/raafeh/terraquote/internal/handlers"
@@ -209,15 +210,22 @@ func TestNewPostgreSQLDatabaseHandler(t *testing.T) {
 	if handler.ResourceType() != "azurerm_postgresql_database" {
 		t.Errorf("ResourceType() = %v, want azurerm_postgresql_database", handler.ResourceType())
 	}
+
+	usageKeys := handler.UsageKeys()
+	if len(usageKeys) != 0 {
+		t.Errorf("UsageKeys() length = %v, want 0", len(usageKeys))
+	}
 }
 
 func TestPostgreSQLDatabaseHandler_EstimateCost(t *testing.T) {
 	ctx := context.Background()
 
+	// Create test database and lookup engine.
 	db, err := cache.NewDB(cache.Config{})
 	if err != nil {
 		t.Fatalf("failed to create test database: %v", err)
 	}
+	defer db.Close()
 
 	lookupEngine, err := lookup.NewEngine(lookup.Config{DB: db})
 	if err != nil {
@@ -226,16 +234,61 @@ func TestPostgreSQLDatabaseHandler_EstimateCost(t *testing.T) {
 
 	handler := NewPostgreSQLDatabaseHandler()
 
-	estimate, err := handler.EstimateCost(ctx, map[string]interface{}{}, lookupEngine)
-	if err != nil {
-		t.Fatalf("EstimateCost() error = %v", err)
+	tests := []struct {
+		name           string
+		resourceConfig map[string]interface{}
+		wantCost       float64
+		wantConfidence handlers.Confidence
+		wantSource     lookup.Source
+		wantDetails    string
+	}{
+		{
+			name: "PostgreSQL Database with server reference",
+			resourceConfig: map[string]interface{}{
+				"server_name": "myserver",
+				"name":        "mydb",
+			},
+			wantCost:       0,
+			wantConfidence: handlers.ConfidenceExact,
+			wantSource:     lookup.SourceBundled,
+			wantDetails:    "PostgreSQL Database is included with server - no additional cost",
+		},
+		{
+			name:           "PostgreSQL Database without server reference",
+			resourceConfig: map[string]interface{}{},
+			wantCost:       0,
+			wantConfidence: handlers.ConfidenceExact,
+			wantSource:     lookup.SourceBundled,
+			wantDetails:    "PostgreSQL Database is included with server - no additional cost",
+		},
 	}
 
-	if estimate.Cost != 0 {
-		t.Errorf("EstimateCost() Cost = %v, want 0", estimate.Cost)
-	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			estimate, err := handler.EstimateCost(ctx, tt.resourceConfig, lookupEngine)
+			if err != nil {
+				t.Fatalf("EstimateCost() error = %v", err)
+			}
 
-	if estimate.Confidence != handlers.ConfidenceExact {
-		t.Errorf("EstimateCost() Confidence = %v, want %v", estimate.Confidence, handlers.ConfidenceExact)
+			if estimate == nil {
+				t.Fatal("EstimateCost() returned nil")
+			}
+
+			if estimate.Cost != tt.wantCost {
+				t.Errorf("EstimateCost() Cost = %v, want %v", estimate.Cost, tt.wantCost)
+			}
+
+			if estimate.Confidence != tt.wantConfidence {
+				t.Errorf("EstimateCost() Confidence = %v, want %v", estimate.Confidence, tt.wantConfidence)
+			}
+
+			if estimate.Source != tt.wantSource {
+				t.Errorf("EstimateCost() Source = %v, want %v", estimate.Source, tt.wantSource)
+			}
+
+			if !strings.Contains(estimate.Details, tt.wantDetails) {
+				t.Errorf("EstimateCost() Details = %v, want to contain %v", estimate.Details, tt.wantDetails)
+			}
+		})
 	}
 }
