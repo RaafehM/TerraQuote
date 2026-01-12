@@ -118,6 +118,10 @@ const (
 	// SourceAPI indicates the price was retrieved from the cloud provider API.
 	SourceAPI Source = "api"
 
+	// SourceBundled indicates the price is from bundled/embedded pricing data.
+	// This is used for free resources or resources with known fixed costs.
+	SourceBundled Source = "bundled"
+
 	// SourceUnknown indicates the source is unknown or unavailable.
 	SourceUnknown Source = "unknown"
 )
