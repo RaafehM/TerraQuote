@@ -379,6 +379,12 @@ func runEstimate(cmd *cobra.Command, args []string) error {
 		azure.NewVPNGatewayHandler(),
 		azure.NewExpressRouteHandler(),
 		azure.NewNATGatewayHandler(),
+		// Azure Analytics & Big Data handlers.
+		azure.NewDataFactoryHandler(),
+		azure.NewDatabricksHandler(),
+		azure.NewSynapseHandler(),
+		azure.NewHDInsightHandler(),
+		azure.NewStreamAnalyticsHandler(),
 		// Azure free resource handlers.
 		azure.NewVirtualNetworkHandler(),
 		azure.NewSubnetHandler(),
