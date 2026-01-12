@@ -94,6 +94,9 @@ func runCoverage(cmd *cobra.Command, args []string) error {
 		aws.NewCloudFrontHandler(),
 		aws.NewEKSClusterHandler(),
 		aws.NewEKSNodeGroupHandler(),
+		aws.NewEKSFargateProfileHandler(),
+		aws.NewECRHandler(),
+		aws.NewECRLifecyclePolicyHandler(),
 		// Azure handlers.
 		azure.NewVMHandler(),
 		azure.NewStorageHandler(),
