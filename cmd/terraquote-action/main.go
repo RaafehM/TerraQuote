@@ -146,6 +146,9 @@ func main() {
 		azure.NewSynapseHandler(),
 		azure.NewHDInsightHandler(),
 		azure.NewStreamAnalyticsHandler(),
+		// Azure Container & Orchestration handlers.
+		azure.NewContainerRegistryHandler(),
+		azure.NewServiceFabricHandler(),
 		// GCP handlers.
 		gcp.NewComputeHandler(),
 		gcp.NewStorageHandler(),
