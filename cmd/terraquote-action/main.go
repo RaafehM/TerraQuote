@@ -140,6 +140,10 @@ func main() {
 		azure.NewVPNGatewayHandler(),
 		azure.NewExpressRouteHandler(),
 		azure.NewNATGatewayHandler(),
+		// Azure Security & Identity handlers.
+		azure.NewKeyVaultHandler(),
+		azure.NewKeyVaultSecretHandler(),
+		azure.NewKeyVaultCertificateHandler(),
 		// Azure Analytics & Big Data handlers.
 		azure.NewDataFactoryHandler(),
 		azure.NewDatabricksHandler(),
