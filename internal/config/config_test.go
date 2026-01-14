@@ -3,6 +3,7 @@ package config
 import (
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -174,6 +175,49 @@ ci:
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
+			// Create temporary files if needed for the test
+			if tt.name == "pricing and output configuration" {
+				// Create temporary files that the test references
+				tmpDir := t.TempDir()
+				customPricingFile := tmpDir + "/custom.yaml"
+				usageFile := tmpDir + "/usage.yaml"
+				
+				// Create empty files
+				if err := os.WriteFile(customPricingFile, []byte(""), 0644); err != nil {
+					t.Fatalf("failed to create custom pricing file: %v", err)
+				}
+				if err := os.WriteFile(usageFile, []byte(""), 0644); err != nil {
+					t.Fatalf("failed to create usage file: %v", err)
+				}
+				
+				// Replace paths in YAML with temp paths
+				yaml := tt.yaml
+				yaml = strings.ReplaceAll(yaml, "/tmp/custom.yaml", customPricingFile)
+				yaml = strings.ReplaceAll(yaml, "/tmp/usage.yaml", usageFile)
+				
+				// Update expected config with temp paths
+				want := tt.want
+				if want != nil && want.Pricing != nil {
+					want.Pricing.CustomPricingFile = customPricingFile
+				}
+				if want != nil && want.Usage != nil {
+					want.Usage.ProfilesFile = usageFile
+				}
+				
+				parser := NewParser()
+				got, err := parser.ParseYAML([]byte(yaml))
+				if (err != nil) != tt.wantErr {
+					t.Errorf("ParseYAML() error = %v, wantErr %v", err, tt.wantErr)
+					return
+				}
+				if !tt.wantErr {
+					if !configEqual(got, want) {
+						t.Errorf("ParseYAML() = %+v, want %+v", got, want)
+					}
+				}
+				return
+			}
+			
 			parser := NewParser()
 			got, err := parser.ParseYAML([]byte(tt.yaml))
 			if (err != nil) != tt.wantErr {
