@@ -29,7 +29,7 @@ func (h *ExampleHandler) EstimateCost(ctx context.Context, resourceConfig map[st
 	return &handlers.Estimate{
 		Cost:       0.0,
 		Confidence: handlers.ConfidenceEstimate,
-		Source:     handlers.SourceUnknown,
+		Source:     lookup.SourceUnknown,
 		Details:    "example handler placeholder",
 	}, nil
 }
