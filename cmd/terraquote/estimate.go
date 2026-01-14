@@ -287,6 +287,39 @@ func runEstimate(cmd *cobra.Command, args []string) error {
 		aws.NewRoute53ZoneHandler(),
 		aws.NewRoute53RecordHandler(),
 		aws.NewGlobalAcceleratorHandler(),
+		// Phase 8: Messaging & Integration
+		aws.NewMQHandler(),
+		aws.NewMSKHandler(),
+		aws.NewAppSyncHandler(),
+		aws.NewAppSyncResolverHandler(),
+		// Phase 9: Monitoring & Logging
+		aws.NewCloudWatchLogsHandler(),
+		aws.NewCloudWatchAlarmHandler(),
+		aws.NewCloudWatchInsightsHandler(),
+		// Phase 10: Security & Identity
+		aws.NewSecretsManagerHandler(),
+		aws.NewKMSHandler(),
+		aws.NewKMSAliasHandler(),
+		aws.NewWAFHandler(),
+		aws.NewWAFv2Handler(),
+		aws.NewShieldHandler(),
+		// Phase 11: AI/ML Services
+		aws.NewSageMakerHandler(),
+		aws.NewSageMakerTrainingHandler(),
+		aws.NewSageMakerEndpointHandler(),
+		aws.NewComprehendHandler(),
+		aws.NewRekognitionHandler(),
+		aws.NewTranscribeHandler(),
+		aws.NewPollyHandler(),
+		// Phase 12: Developer Tools
+		aws.NewCodeBuildHandler(),
+		aws.NewCodePipelineHandler(),
+		aws.NewCodeCommitHandler(),
+		aws.NewAmplifyHandler(),
+		// Phase 13: Other Services
+		aws.NewWorkSpacesHandler(),
+		aws.NewAppStreamHandler(),
+		aws.NewBackupPlanHandler(),
 		// AWS free resource handlers.
 		aws.NewVPCHandler(),
 		aws.NewSubnetHandler(),
