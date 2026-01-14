@@ -134,6 +134,7 @@ func normalizeLocation(location string) string {
 	// Map common location descriptions to codes.
 	locationMap := map[string]string{
 		"us east":              "eastus",
+		"east us":              "eastus",
 		"us east 2":            "eastus2",
 		"us west":              "westus",
 		"us west 2":            "westus2",
