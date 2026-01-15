@@ -6,6 +6,7 @@ Practical, scenario-driven guides for running terraquote. Each section includes 
 
 - [Getting Started](getting-started.md) — Standalone usage and first estimate.
 - [Cloud Provider Credentials](credentials.md) — How to generate and configure AWS, Azure, and GCP credentials.
+- [Resource Handlers Reference](resource-handlers.md) — Complete list of implemented handlers and their requirements.
 - Standalone scenarios: [standalone/README.md](standalone/README.md)
 - Air-gapped environments: [air-gapped/README.md](air-gapped/README.md)
 - CI/CD integrations: [ci-cd/README.md](ci-cd/README.md)
