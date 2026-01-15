@@ -316,6 +316,65 @@ func runCheck(cmd *cobra.Command, args []string) error {
 		gcp.NewCloudRunHandler(),
 		gcp.NewCloudSQLHandler(),
 		gcp.NewBigQueryHandler(),
+		// Plan 2: Storage handlers.
+		gcp.NewStorageObjectHandler(),
+		// Plan 3: Database handlers.
+		gcp.NewSQLDatabaseHandler(),
+		gcp.NewSpannerHandler(),
+		gcp.NewSpannerDatabaseHandler(),
+		gcp.NewFirestoreHandler(),
+		gcp.NewDatastoreIndexHandler(),
+		gcp.NewBigtableHandler(),
+		gcp.NewBigtableTableHandler(),
+		gcp.NewRedisHandler(),
+		// Plan 4: Networking handlers.
+		gcp.NewComputeAddressHandler(),
+		gcp.NewComputeForwardingRuleHandler(),
+		gcp.NewComputeBackendHandler(),
+		gcp.NewComputeUrlMapHandler(),
+		gcp.NewComputeHttpsProxyHandler(),
+		gcp.NewComputeGlobalForwardingRuleHandler(),
+		gcp.NewDnsHandler(),
+		gcp.NewDnsRecordHandler(),
+		gcp.NewComputeVpnHandler(),
+		gcp.NewComputeRouterHandler(),
+		gcp.NewComputeRouterNatHandler(),
+		// Plan 5: Serverless handlers.
+		gcp.NewCloudfunctionsHandler(),
+		gcp.NewCloudfunctions2Handler(),
+		gcp.NewCloudSchedulerHandler(),
+		gcp.NewPubsubHandler(),
+		gcp.NewPubsubSubscriptionHandler(),
+		gcp.NewCloudTasksHandler(),
+		gcp.NewCloudEndpointsHandler(),
+		// Plan 6: Analytics handlers.
+		gcp.NewBigqueryDatasetHandler(),
+		gcp.NewBigqueryTableHandler(),
+		gcp.NewBigqueryJobHandler(),
+		gcp.NewBigqueryIamHandler(),
+		gcp.NewDataflowHandler(),
+		gcp.NewDataprocHandler(),
+		gcp.NewDataprocJobHandler(),
+		gcp.NewBigtableClusterHandler(),
+		// Plan 7: Container handlers.
+		gcp.NewArtifactRegistryHandler(),
+		// Plan 8: Monitoring handlers.
+		gcp.NewLoggingSinkHandler(),
+		gcp.NewLoggingMetricHandler(),
+		gcp.NewMonitoringAlertHandler(),
+		// Plan 9: AI/ML handlers.
+		gcp.NewVertexAiHandler(),
+		gcp.NewVertexAiModelHandler(),
+		gcp.NewVertexAiEndpointHandler(),
+		gcp.NewMlEngineHandler(),
+		// Plan 10: Developer Tools handlers.
+		gcp.NewCloudBuildHandler(),
+		gcp.NewCloudBuildWorkerHandler(),
+		// Plan 11: Other Services handlers.
+		gcp.NewCloudIotHandler(),
+		gcp.NewComposerHandler(),
+		gcp.NewApigeeHandler(),
+		gcp.NewApigeeEnvironmentHandler(),
 	}
 	if err := registry.RegisterBatch(allHandlers); err != nil {
 		return fmt.Errorf("failed to register handlers: %w", err)
