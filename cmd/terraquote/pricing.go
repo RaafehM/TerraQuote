@@ -173,6 +173,7 @@ var (
 	exportCompressFlag     bool
 	importFileFlag         string
 	importForceFlag        bool
+	//nolint:unused // Reserved for future offline mode support
 	offlineFlag            bool
 	freshnessToleranceFlag int
 	importCurFileFlag      string
