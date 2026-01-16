@@ -43,6 +43,17 @@ linters-settings:
       - name: package-comments
         severity: error
   
+  gocritic:
+    enabled-tags:
+      - diagnostic
+      - experimental
+      - opinionated
+      - performance
+      - style
+    disabled-checks:
+      - ifElseChain # Too many to fix at once, can be addressed incrementally
+      - unlambda # Style preference, not critical
+      - elseif # Style preference, not critical
 
 linters:
   enable:

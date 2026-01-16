@@ -59,6 +59,7 @@ func main() {
 		fmt.Fprintf(os.Stderr, "Error creating lookup engine: %v\n", err)
 		os.Exit(1)
 	}
+	//nolint:gocritic // exitAfterDefer: os.Exit is used throughout main function, defer is for normal exit path
 	defer db.Close()
 
 	// Register handlers.
