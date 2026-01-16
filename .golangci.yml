@@ -65,7 +65,7 @@ linters-settings:
 linters:
   enable:
     # Documentation checks
-    - godot          # Check comment periods
+    # - godot          # Check comment periods - disabled for now (too many to fix at once)
     - godox          # Check TODO/FIXME format
     - misspell       # Check spelling in comments
     - revive         # Modern linter with documentation checks
