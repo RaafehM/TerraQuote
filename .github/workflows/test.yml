@@ -52,7 +52,9 @@ jobs:
           THRESHOLD=80
           echo "Coverage: ${COVERAGE}%"
           echo "Threshold: ${THRESHOLD}%"
-          if (( $(echo "$COVERAGE < $THRESHOLD" | bc -l) )); then
+          # Use awk for comparison (bc may not be available)
+          COVERAGE_INT=$(echo "$COVERAGE" | awk '{printf "%.0f", $1}')
+          if [ "$COVERAGE_INT" -lt "$THRESHOLD" ]; then
             echo "Coverage ${COVERAGE}% is below threshold ${THRESHOLD}%"
             exit 1
           fi
