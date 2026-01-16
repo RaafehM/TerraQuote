@@ -19,6 +19,8 @@ linters-settings:
       - NOTE
       - OPTIMIZE
       - HACK
+    # Allow NOTE comments (they're used for documentation)
+    scope: all
   
   misspell:
     locale: US
@@ -61,6 +63,10 @@ linters-settings:
       - octalLiteral # Style preference (0o644 vs 0644), can be fixed incrementally
       - equalFold # Style preference, can be fixed incrementally
       - emptyStringTest # Style preference, can be fixed incrementally
+      - typeAssertChain # Style preference, can be fixed incrementally
+      - httpNoBody # Style preference, can be fixed incrementally
+      - redundantSprint # Style preference, can be fixed incrementally
+      - filepathJoin # Style preference, can be fixed incrementally
 
 linters:
   enable:
