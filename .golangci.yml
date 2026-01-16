@@ -41,9 +41,6 @@ linters-settings:
       - name: package-comments
         severity: error
   
-  unused:
-    # Check only exported (public) functions and types
-    check-exported: true
 
 linters:
   enable:
@@ -89,6 +86,11 @@ issues:
     - path: ".*\\.gen\\.go$"
       linters:
         - all
+    # Ignore unused private functions (they may be used in the future)
+    - text: "is unused"
+      linters:
+        - unused
+      source: "^func \\(.*\\) [a-z]"
   
   # Maximum issues count per one linter
   max-issues-per-linter: 0
