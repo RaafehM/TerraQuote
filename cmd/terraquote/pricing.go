@@ -161,18 +161,18 @@ var (
 )
 
 var (
-	providersFlag          string
-	regionFlag             string
-	verboseFlag            bool
-	incrementalFlag        bool
-	forceFullFlag          bool
-	storageTypeFlag        string
-	storageConfigFlag      string
-	versionFlag            string
-	exportFileFlag         string
-	exportCompressFlag     bool
-	importFileFlag         string
-	importForceFlag        bool
+	providersFlag      string
+	regionFlag         string
+	verboseFlag        bool
+	incrementalFlag    bool
+	forceFullFlag      bool
+	storageTypeFlag    string
+	storageConfigFlag  string
+	versionFlag        string
+	exportFileFlag     string
+	exportCompressFlag bool
+	importFileFlag     string
+	importForceFlag    bool
 	//nolint:unused // Reserved for future offline mode support
 	offlineFlag            bool
 	freshnessToleranceFlag int

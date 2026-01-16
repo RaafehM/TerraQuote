@@ -60,7 +60,7 @@ func (h *CloudWatchAlarmHandler) EstimateCost(ctx context.Context, resourceConfi
 	}
 
 	var monthlyCost float64
-	var confidence handlers.Confidence = handlers.ConfidenceExact
+	var confidence handlers.Confidence
 	var details string
 
 	if isCustomMetric {

@@ -66,7 +66,7 @@ func (h *GlobalAcceleratorHandler) EstimateCost(ctx context.Context, resourceCon
 			Cost:       baseCost,
 			Confidence: handlers.ConfidenceEstimate,
 			Source:     lookup.SourceUnknown,
-			Details:    fmt.Sprintf("estimated base cost for Global Accelerator (actual cost includes data transfer)"),
+			Details:    "estimated base cost for Global Accelerator (actual cost includes data transfer)",
 		}, nil
 	}
 
@@ -79,7 +79,7 @@ func (h *GlobalAcceleratorHandler) EstimateCost(ctx context.Context, resourceCon
 		confidence = handlers.ConfidenceEstimate
 	}
 
-	details := fmt.Sprintf("Global Accelerator (data transfer costs not included)")
+	details := "Global Accelerator (data transfer costs not included)"
 
 	return &handlers.Estimate{
 		Cost:       monthlyCost,

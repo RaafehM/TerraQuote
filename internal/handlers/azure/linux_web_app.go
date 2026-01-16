@@ -29,12 +29,6 @@ func NewLinuxWebAppHandler() *LinuxWebAppHandler {
 // The cost is determined by the referenced App Service Plan.
 // For MVP, we return a placeholder since we'd need to resolve the plan reference.
 func (h *LinuxWebAppHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
-	// Extract location.
-	location := h.extractLocation(resourceConfig)
-	if location == "" {
-		location = "eastus" // Default location
-	}
-
 	// Check if app_service_plan_id is present.
 	planID, ok := getStringValue(resourceConfig, "app_service_plan_id")
 	if !ok || planID == "" {
