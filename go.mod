@@ -1,6 +1,6 @@
 module github.com/raafeh/terraquote
 
-go 1.21
+go 1.24.0
 
 require (
 	cloud.google.com/go/billing v1.21.0
