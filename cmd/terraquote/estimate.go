@@ -22,7 +22,6 @@ import (
 	"github.com/raafeh/terraquote/internal/threshold"
 	"github.com/raafeh/terraquote/internal/usage"
 	"github.com/raafeh/terraquote/internal/validation"
-	"github.com/raafeh/terraquote/internal/logging"
 	"github.com/spf13/cobra"
 )
 
