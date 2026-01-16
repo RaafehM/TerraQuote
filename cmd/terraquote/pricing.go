@@ -811,11 +811,7 @@ func runExport(cmd *cobra.Command, args []string) error {
 	}
 
 	fmt.Printf("Exported pricing data to: %s\n", exportFileFlag)
-	if exportCompressFlag {
-		fmt.Printf("Metadata file: %s.metadata.json\n", exportFileFlag)
-	} else {
-		fmt.Printf("Metadata file: %s.metadata.json\n", exportFileFlag)
-	}
+	fmt.Printf("Metadata file: %s.metadata.json\n", exportFileFlag)
 
 	return nil
 }

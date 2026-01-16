@@ -56,6 +56,7 @@ func main() {
 
 	lookupEngine, err := lookup.NewEngine(lookup.Config{DB: db})
 	if err != nil {
+		db.Close() // Close DB before exiting
 		fmt.Fprintf(os.Stderr, "Error creating lookup engine: %v\n", err)
 		os.Exit(1)
 	}
