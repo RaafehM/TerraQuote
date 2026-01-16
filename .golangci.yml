@@ -61,6 +61,11 @@ linters:
     - gofmt          # Format checking
     - goimports      # Import formatting
 
+linters-settings:
+  unused:
+    # Check only exported (public) functions and types
+    check-exported: true
+
 issues:
   # Exclude files and directories
   exclude-files:
