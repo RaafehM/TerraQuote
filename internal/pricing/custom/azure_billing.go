@@ -212,12 +212,11 @@ func (i *AzureBillingImporter) extractPricingFromCSVRow(record []string, indices
 	}
 
 	// Extract service name from meter name or meter ID.
-	service := "virtual_machines" // Default
 	meterName := ""
 	if indices.meterName < len(record) {
 		meterName = record[indices.meterName]
 	}
-	service = i.normalizeAzureService(meterName, meterID)
+	service := i.normalizeAzureService(meterName, meterID)
 
 	// Extract SKU from meter name or meter ID.
 	sku := i.extractAzureSKU(meterName, meterID, service)

@@ -22,6 +22,10 @@ linters-settings:
   
   misspell:
     locale: US
+    ignore-words:
+      - lustre  # AWS FSx Lustre file system (valid service name)
+      - Lustre  # AWS FSx Lustre file system (valid service name)
+      - hdinsight  # Azure HDInsight service (valid service name)
   
   revive:
     rules:

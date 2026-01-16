@@ -136,7 +136,7 @@ func (e *Evaluator) findMatchedPath(
 	var bestMatch string
 	var bestMatchLen int
 
-	for pathPattern, _ := range config.Paths {
+	for pathPattern := range config.Paths {
 		// Check if any resource address matches this path pattern.
 		for _, address := range resourceAddresses {
 			if e.matchesPath(address, pathPattern) {

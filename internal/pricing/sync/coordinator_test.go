@@ -127,7 +127,7 @@ func TestProgressTracker_GetTotalProgress(t *testing.T) {
 	pt.StartProvider(pricing.ProviderAWS)
 	pt.StartProvider(pricing.ProviderAzure)
 
-	total, completed, entries := pt.GetTotalProgress()
+	total, completed, _ := pt.GetTotalProgress()
 	if total != 2 {
 		t.Errorf("GetTotalProgress() total = %d, want 2", total)
 	}
