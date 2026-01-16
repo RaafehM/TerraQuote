@@ -266,7 +266,7 @@ func (h *FSxLustreHandler) extractRegion(resourceConfig map[string]interface{}) 
 	}
 
 	// Try subnet IDs (extract region from subnet if possible).
-	if subnetIds, ok := resourceConfig["subnet_ids"].([]interface{}); ok && len(subnetIds) > 0 {
+	if subnetIDs, ok := resourceConfig["subnet_ids"].([]interface{}); ok && len(subnetIDs) > 0 {
 		// Subnet IDs don't directly contain region info, but we can try provider config.
 	}
 
