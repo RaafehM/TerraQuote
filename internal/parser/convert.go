@@ -17,11 +17,12 @@ import (
 func ConvertHCLToResourceChanges(files []*hcl.File, resolver *VariableResolver, evaluator *EvalContext) ([]ResourceChange, []string, error) {
 	var resourceChanges []ResourceChange
 	var warnings []string
-	unresolvedVars := []string{}
 
 	// Resolve variables.
 	resolvedVars, unresolved := resolver.ResolveVariables()
-	unresolvedVars = append(unresolvedVars, unresolved...)
+	if len(unresolved) > 0 {
+		warnings = append(warnings, fmt.Sprintf("unresolved variables: %v", unresolved))
+	}
 
 	// Update evaluator with resolved variables.
 	if evaluator == nil {
