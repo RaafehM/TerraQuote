@@ -13,8 +13,6 @@ linters-settings:
     exclude:
       - "^TODO"
       - "^FIXME"
-    # Make comment period issues warnings for now (too many to fix at once)
-    severity: warning
   
   godox:
     keywords:
