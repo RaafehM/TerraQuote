@@ -5,7 +5,6 @@ import (
 	"io"
 	"log/slog"
 	"os"
-	"strings"
 )
 
 // LoadConfigFromEnv loads logging configuration from environment variables.

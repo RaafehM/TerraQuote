@@ -3,10 +3,8 @@ package parser
 import (
 	"encoding/json"
 	"fmt"
-	"os"
 
 	"github.com/raafeh/terraquote/internal/errors"
-	"github.com/raafeh/terraquote/internal/validation"
 )
 
 // ParsePlanFile reads and parses a Terraform plan JSON file.
