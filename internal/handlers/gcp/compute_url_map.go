@@ -12,12 +12,14 @@ import (
 )
 
 // ComputeUrlMapHandler handles cost estimation for URL Map.
+//
 //nolint:revive // URL naming would be breaking change
 type ComputeUrlMapHandler struct {
 	*handlers.BaseHandler
 }
 
 // NewComputeUrlMapHandler creates a new URL Map handler.
+//
 //nolint:revive // URL naming would be breaking change
 func NewComputeUrlMapHandler() *ComputeUrlMapHandler {
 	return &ComputeUrlMapHandler{

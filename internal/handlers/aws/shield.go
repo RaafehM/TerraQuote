@@ -43,7 +43,7 @@ func (h *ShieldHandler) EstimateCost(ctx context.Context, resourceConfig map[str
 	}
 
 	var monthlyCost float64
-	var confidence handlers.Confidence = handlers.ConfidenceExact
+	var confidence handlers.Confidence
 	var details string
 
 	if strings.ToUpper(protectionType) == "ADVANCED" {

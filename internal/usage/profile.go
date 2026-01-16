@@ -10,6 +10,7 @@ type Profile struct {
 }
 
 // UsageProfile represents a collection of named profiles.
+//
 //nolint:revive // Stutter is acceptable for clarity in package name
 type UsageProfile struct {
 	// Profiles maps profile names to their usage assumptions.

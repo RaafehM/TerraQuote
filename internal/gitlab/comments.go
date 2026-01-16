@@ -101,11 +101,6 @@ func (s *CommentService) UpdateComment(ctx context.Context, noteID int, body str
 		return nil, fmt.Errorf("comment body cannot be empty")
 	}
 
-	// Ensure marker is in the body.
-	if !strings.Contains(body, CommentMarker) {
-		body = CommentMarker + "\n\n" + body
-	}
-
 	// Get MR IID from the note (we need it for the update call).
 	// For now, we'll need to find the note first or pass MR IID separately.
 	// GitLab API requires MR IID for updating notes.

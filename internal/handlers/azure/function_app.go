@@ -30,12 +30,6 @@ func NewFunctionAppHandler() *FunctionAppHandler {
 // - Consumption Plan: Pay-per-execution (usage-based)
 // - App Service Plan: Cost from the referenced plan
 func (h *FunctionAppHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
-	// Extract location.
-	location := h.extractLocation(resourceConfig)
-	if location == "" {
-		location = "eastus" // Default location
-	}
-
 	// Extract app_service_plan_id to determine plan type.
 	planID, ok := getStringValue(resourceConfig, "app_service_plan_id")
 	if !ok || planID == "" {

@@ -22,6 +22,7 @@ func NewCalculator(lookupEngine *lookup.Engine) *Calculator {
 }
 
 // UsageCost represents the calculated cost for a usage component.
+//
 //nolint:revive // Stutter is acceptable for clarity in package name
 type UsageCost struct {
 	// Component is the usage component name (e.g., "storage_gb", "put_requests").
