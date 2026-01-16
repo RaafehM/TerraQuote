@@ -175,7 +175,7 @@ func TestClientGetters(t *testing.T) {
 
 // contains checks if a string contains a substring (case-sensitive).
 func contains(s, substr string) bool {
-	return len(s) >= len(substr) && (s == substr || len(substr) == 0 || containsHelper(s, substr))
+	return len(s) >= len(substr) && (s == substr || substr == "" || containsHelper(s, substr))
 }
 
 func containsHelper(s, substr string) bool {
