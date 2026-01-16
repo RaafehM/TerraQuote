@@ -104,7 +104,9 @@ func (i *Importer) Import(ctx context.Context, config ImportConfig) error {
 		magic := make([]byte, 2)
 		if _, err := importFile.Read(magic); err == nil {
 			isCompressed = magic[0] == 0x1f && magic[1] == 0x8b
-			importFile.Seek(0, 0) // Reset file pointer
+			if _, err := importFile.Seek(0, 0); err != nil {
+				return fmt.Errorf("failed to reset file pointer: %w", err)
+			} // Reset file pointer
 		}
 	}
 
