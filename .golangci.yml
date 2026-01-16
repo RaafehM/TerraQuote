@@ -40,6 +40,10 @@ linters-settings:
         severity: warning
       - name: package-comments
         severity: error
+  
+  unused:
+    # Check only exported (public) functions and types
+    check-exported: true
 
 linters:
   enable:
@@ -60,11 +64,6 @@ linters:
     - gocritic       # Opinionated code checker
     - gofmt          # Format checking
     - goimports      # Import formatting
-
-linters-settings:
-  unused:
-    # Check only exported (public) functions and types
-    check-exported: true
 
 issues:
   # Exclude files and directories
