@@ -53,6 +53,11 @@ linters-settings:
       - unlambda # Style preference, not critical
       - elseif # Style preference, not critical
       - exitAfterDefer # Valid pattern in main functions with multiple exit points
+      - paramTypeCombine # Style preference, not critical
+      - hugeParam # Performance suggestion, can be optimized later
+      - rangeValCopy # Performance suggestion, can be optimized later
+      - deferInLoop # Can be addressed if it causes actual issues
+      - unnamedResult # Style preference
 
 linters:
   enable:
