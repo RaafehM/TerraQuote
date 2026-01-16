@@ -6,6 +6,7 @@ import (
 	"os"
 	"path/filepath"
 
+	"github.com/raafeh/terraquote/internal/validation"
 	"gopkg.in/yaml.v3"
 )
 
@@ -22,7 +23,28 @@ func NewParser() *Parser {
 //
 // Returns the parsed PricingFile and any error encountered.
 func (p *Parser) ParseFile(filePath string) (*PricingFile, error) {
-	data, err := os.ReadFile(filePath)
+	// Validate and sanitize the file path.
+	validatedPath, err := validation.ValidateFilePathAllowAbsolute(filePath)
+	if err != nil {
+		return nil, fmt.Errorf("invalid pricing file path: %w", err)
+	}
+
+	// Validate file exists and is a regular file.
+	if err := validation.ValidateFileExists(validatedPath); err != nil {
+		return nil, fmt.Errorf("pricing file validation failed: %w", err)
+	}
+
+	// Validate file size before reading (use config file size limit).
+	if err := validation.ValidateFileSize(validatedPath, validation.DefaultMaxConfigFileSize); err != nil {
+		return nil, fmt.Errorf("pricing file size validation failed: %w", err)
+	}
+
+	// Validate file extension.
+	if err := validation.ValidateConfigFile(validatedPath); err != nil {
+		return nil, fmt.Errorf("pricing file extension validation failed: %w", err)
+	}
+
+	data, err := os.ReadFile(validatedPath)
 	if err != nil {
 		return nil, fmt.Errorf("failed to read pricing file: %w", err)
 	}

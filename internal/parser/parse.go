@@ -4,17 +4,16 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
+
+	"github.com/raafeh/terraquote/internal/errors"
+	"github.com/raafeh/terraquote/internal/validation"
 )
 
 // ParsePlanFile reads and parses a Terraform plan JSON file.
-// It validates the plan format and returns a Plan struct or an error.
+// It automatically chooses between streaming and standard parsing based on file size.
+// For files larger than 10MB, it uses streaming for better memory efficiency.
 func ParsePlanFile(filePath string) (*Plan, error) {
-	data, err := os.ReadFile(filePath)
-	if err != nil {
-		return nil, fmt.Errorf("failed to read plan file: %w", err)
-	}
-
-	return ParsePlanJSON(data)
+	return ParsePlanFileStreaming(filePath)
 }
 
 // ParsePlanJSON parses Terraform plan JSON data.
@@ -22,12 +21,18 @@ func ParsePlanFile(filePath string) (*Plan, error) {
 func ParsePlanJSON(data []byte) (*Plan, error) {
 	var plan Plan
 	if err := json.Unmarshal(data, &plan); err != nil {
-		return nil, fmt.Errorf("failed to parse plan JSON: %w", err)
+		return nil, &errors.ParseError{
+			Message: "failed to parse plan JSON",
+			Err:     err,
+		}
 	}
 
 	// Validate plan format.
 	if err := validatePlan(&plan); err != nil {
-		return nil, fmt.Errorf("invalid plan format: %w", err)
+		return nil, &errors.ParseError{
+			Message: "invalid plan format",
+			Err:     err,
+		}
 	}
 
 	return &plan, nil

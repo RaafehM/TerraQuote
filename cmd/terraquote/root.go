@@ -7,7 +7,13 @@ import (
 	"fmt"
 	"os"
 
+	"github.com/raafeh/terraquote/internal/logging"
 	"github.com/spf13/cobra"
+)
+
+var (
+	// globalLogger is the global logger instance used throughout the application.
+	globalLogger logging.Logger
 )
 
 // rootCmd is the root command for the terraquote CLI.
@@ -55,4 +61,9 @@ func Execute() {
 
 func init() {
 	rootCmd.PersistentFlags().StringVar(&configFilePath, "config", "", "Path to configuration file (.terraquote.yml/.terraquote.yaml)")
+	
+	// Initialize global logger from environment or use defaults.
+	config := logging.LoadConfigFromEnv()
+	globalLogger = logging.NewLogger(config)
+	logging.SetDefault(globalLogger)
 }
