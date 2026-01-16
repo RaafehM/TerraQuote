@@ -66,7 +66,7 @@ func TestGlueHandler_EstimateCost(t *testing.T) {
 			name: "valid Glue job with allocated_capacity",
 			resourceConfig: map[string]interface{}{
 				"allocated_capacity": 2,
-				"region":            "us-east-1",
+				"region":             "us-east-1",
 			},
 			wantCost:       0.0, // Will be calculated (should be > 0)
 			wantConfidence: handlers.ConfidenceEstimate,
@@ -75,7 +75,7 @@ func TestGlueHandler_EstimateCost(t *testing.T) {
 			name: "valid Glue job with max_capacity",
 			resourceConfig: map[string]interface{}{
 				"max_capacity": 4,
-				"region":      "us-east-1",
+				"region":       "us-east-1",
 			},
 			wantCost:       0.0,
 			wantConfidence: handlers.ConfidenceEstimate,

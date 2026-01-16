@@ -233,7 +233,6 @@ func formatCostForGitHub(cost float64) string {
 	return fmt.Sprintf("+$%.2f", cost)
 }
 
-
 // getActionSymbolForGitHub returns a symbol for the action.
 func getActionSymbolForGitHub(actions []string) string {
 	if len(actions) == 0 {
@@ -285,7 +284,6 @@ func formatConfidenceForGitHub(confidence handlers.Confidence) string {
 		return "Unknown"
 	}
 }
-
 
 // formatThresholdStatus formats the threshold status section.
 func (f *GitHubFormatter) formatThresholdStatus(w io.Writer) {
@@ -369,4 +367,3 @@ func (f *GitHubFormatter) formatThresholdStatus(w io.Writer) {
 		fmt.Fprintf(w, "\n")
 	}
 }
-

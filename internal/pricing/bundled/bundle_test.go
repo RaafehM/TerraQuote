@@ -10,7 +10,7 @@ func TestCreateBundle(t *testing.T) {
 	// Create a temporary source database file
 	tmpDir := t.TempDir()
 	sourceDB := filepath.Join(tmpDir, "source.db")
-	
+
 	// Create a minimal SQLite database file
 	file, err := os.Create(sourceDB)
 	if err != nil {
@@ -65,7 +65,7 @@ func TestValidateBundle(t *testing.T) {
 	// Create a test bundle
 	tmpDir := t.TempDir()
 	sourceDB := filepath.Join(tmpDir, "source.db")
-	
+
 	file, err := os.Create(sourceDB)
 	if err != nil {
 		t.Fatalf("Failed to create source database: %v", err)
@@ -91,7 +91,7 @@ func TestLoadMetadata(t *testing.T) {
 	// Create a test bundle first
 	tmpDir := t.TempDir()
 	sourceDB := filepath.Join(tmpDir, "source.db")
-	
+
 	file, err := os.Create(sourceDB)
 	if err != nil {
 		t.Fatalf("Failed to create source database: %v", err)

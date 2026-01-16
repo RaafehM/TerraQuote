@@ -60,10 +60,10 @@ func TestDynamoDBHandler_EstimateCost(t *testing.T) {
 		{
 			name: "provisioned capacity with read and write capacity",
 			resourceConfig: map[string]interface{}{
-				"billing_mode":    "provisioned",
-				"read_capacity":   10,
-				"write_capacity":  5,
-				"region":          "us-east-1",
+				"billing_mode":   "provisioned",
+				"read_capacity":  10,
+				"write_capacity": 5,
+				"region":         "us-east-1",
 			},
 			wantFound:      true, // Will use estimate when pricing not found
 			wantCost:       0.0,  // Will be calculated

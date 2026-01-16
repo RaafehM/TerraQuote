@@ -62,7 +62,7 @@ func TestRoute53ZoneHandler_EstimateCost(t *testing.T) {
 		{
 			name: "Private hosted zone",
 			resourceConfig: map[string]interface{}{
-				"name":  "example.local",
+				"name":   "example.local",
 				"vpc_id": "vpc-12345678",
 			},
 			wantCost:       0.50,

@@ -75,7 +75,7 @@ func TestFreshnessCalculator_CalculateFreshness_WithVersion(t *testing.T) {
 	// Create a version 7 days ago
 	versionTime := time.Now().AddDate(0, 0, -7)
 	versionTimestamp := versionTime.UnixNano() / int64(time.Millisecond)
-	
+
 	err = db.CreateVersion("2025-01-01", "aws", 100)
 	if err != nil {
 		t.Fatalf("Failed to create version: %v", err)

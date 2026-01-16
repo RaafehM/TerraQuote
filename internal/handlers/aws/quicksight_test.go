@@ -66,7 +66,7 @@ func TestQuickSightHandler_EstimateCost(t *testing.T) {
 			name: "valid QuickSight with Standard edition",
 			resourceConfig: map[string]interface{}{
 				"edition": "Standard",
-				"region": "us-east-1",
+				"region":  "us-east-1",
 			},
 			wantCost:       0.0, // QuickSight requires usage data
 			wantConfidence: handlers.ConfidenceEstimate,
@@ -75,7 +75,7 @@ func TestQuickSightHandler_EstimateCost(t *testing.T) {
 			name: "valid QuickSight with Enterprise edition",
 			resourceConfig: map[string]interface{}{
 				"edition": "Enterprise",
-				"region": "us-east-1",
+				"region":  "us-east-1",
 			},
 			wantCost:       0.0,
 			wantConfidence: handlers.ConfidenceEstimate,

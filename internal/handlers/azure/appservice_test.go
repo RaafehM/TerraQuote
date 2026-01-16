@@ -202,7 +202,7 @@ func TestAppServiceHandler_EstimateCost(t *testing.T) {
 			name: "App Service with plan ID",
 			resourceConfig: map[string]interface{}{
 				"app_service_plan_id": "/subscriptions/.../plans/myplan",
-				"location":           "eastus",
+				"location":            "eastus",
 			},
 			wantFound:      false, // Returns placeholder
 			wantCost:       0,

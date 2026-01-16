@@ -67,10 +67,10 @@ func TestStorageShareHandler_EstimateCost(t *testing.T) {
 		{
 			name: "Storage share with account name and quota",
 			resourceConfig: map[string]interface{}{
-				"location":            "eastus",
+				"location":             "eastus",
 				"storage_account_name": "mystorageaccount",
-				"account_tier":        "Standard",
-				"quota":               100,
+				"account_tier":         "Standard",
+				"quota":                100,
 			},
 			wantConfidence: handlers.ConfidenceUnknown,
 		},

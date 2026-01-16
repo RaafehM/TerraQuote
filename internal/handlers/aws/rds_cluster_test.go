@@ -97,10 +97,10 @@ func TestRDSClusterHandler_EstimateCost(t *testing.T) {
 		{
 			name: "RDS cluster with multiple instances",
 			resourceConfig: map[string]interface{}{
-				"engine":          "aurora-mysql",
-				"instance_class":  "db.r6g.large",
-				"instance_count":  "3",
-				"region":          "us-east-1",
+				"engine":         "aurora-mysql",
+				"instance_class": "db.r6g.large",
+				"instance_count": "3",
+				"region":         "us-east-1",
 			},
 			wantFound:      true,
 			wantCost:       0.26 * 730 * 3, // $569.40 per month (3 instances)
@@ -259,8 +259,8 @@ func TestRDSClusterHandler_extractInstanceClassAndCount(t *testing.T) {
 		{
 			name: "instance_class with instance_count",
 			resourceConfig: map[string]interface{}{
-				"instance_class":  "db.r6g.large",
-				"instance_count":  "3",
+				"instance_class": "db.r6g.large",
+				"instance_count": "3",
 			},
 			wantClass: "db.r6g.large",
 			wantCount: 3,
@@ -315,29 +315,29 @@ func TestRDSClusterHandler_normalizeAuroraEngine(t *testing.T) {
 	handler := NewRDSClusterHandler()
 
 	tests := []struct {
-		name  string
+		name   string
 		engine string
-		want  string
+		want   string
 	}{
 		{
-			name:  "aurora-mysql",
+			name:   "aurora-mysql",
 			engine: "aurora-mysql",
-			want:  "aurora",
+			want:   "aurora",
 		},
 		{
-			name:  "aurora-postgresql",
+			name:   "aurora-postgresql",
 			engine: "aurora-postgresql",
-			want:  "aurora",
+			want:   "aurora",
 		},
 		{
-			name:  "aurora",
+			name:   "aurora",
 			engine: "aurora",
-			want:  "aurora",
+			want:   "aurora",
 		},
 		{
-			name:  "mysql",
+			name:   "mysql",
 			engine: "mysql",
-			want:  "mysql",
+			want:   "mysql",
 		},
 	}
 

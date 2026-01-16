@@ -60,7 +60,7 @@ func TestELBHandler_EstimateCost(t *testing.T) {
 			name: "Application Load Balancer",
 			resourceConfig: map[string]interface{}{
 				"load_balancer_type": "application",
-				"region":            "us-east-1",
+				"region":             "us-east-1",
 			},
 			wantFound:      true,
 			wantCost:       0.0, // Will be calculated
@@ -165,24 +165,24 @@ func TestELBHandler_estimateBaseCost(t *testing.T) {
 	handler := NewELBHandler()
 
 	tests := []struct {
-		name  string
+		name   string
 		lbType string
-		want  float64
+		want   float64
 	}{
 		{
-			name:  "application load balancer",
+			name:   "application load balancer",
 			lbType: "application",
-			want:  16.43,
+			want:   16.43,
 		},
 		{
-			name:  "network load balancer",
+			name:   "network load balancer",
 			lbType: "network",
-			want:  16.43,
+			want:   16.43,
 		},
 		{
-			name:  "classic load balancer",
+			name:   "classic load balancer",
 			lbType: "classic",
-			want:  18.25,
+			want:   18.25,
 		},
 	}
 

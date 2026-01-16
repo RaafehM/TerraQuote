@@ -5,8 +5,8 @@ import (
 	"testing"
 
 	"github.com/raafeh/terraquote/internal/handlers"
-	"github.com/raafeh/terraquote/internal/pricing/lookup"
 	"github.com/raafeh/terraquote/internal/pricing/cache"
+	"github.com/raafeh/terraquote/internal/pricing/lookup"
 )
 
 func TestNewAutoscalerHandler(t *testing.T) {

@@ -124,7 +124,7 @@ func TestSearchServiceHandler_EstimateCost(t *testing.T) {
 		{
 			name:           "Search Service with minimal config",
 			resourceConfig: map[string]interface{}{},
-			wantConfidence:  handlers.ConfidenceUnknown,
+			wantConfidence: handlers.ConfidenceUnknown,
 		},
 	}
 

@@ -86,12 +86,12 @@ func (e *Evaluator) EvaluateThresholds(
 	exceeded := details.MonthlyExceeded || details.PercentageExceeded
 
 	return &Evaluation{
-		Exceeded:          exceeded,
-		Action:            rule.Action,
-		Rule:              rule,
-		MatchedPath:       e.findMatchedPath(thresholdConfig, resourceAddresses),
+		Exceeded:           exceeded,
+		Action:             rule.Action,
+		Rule:               rule,
+		MatchedPath:        e.findMatchedPath(thresholdConfig, resourceAddresses),
 		MatchedEnvironment: environment,
-		Details:           details,
+		Details:            details,
 	}, nil
 }
 
@@ -214,8 +214,8 @@ func (e *Evaluator) evaluateThresholds(
 	baseline *Baseline,
 ) EvaluationDetails {
 	details := EvaluationDetails{
-		MonthlyCostChange: result.TotalCost,
-		MonthlyThreshold: rule.MonthlyIncrease,
+		MonthlyCostChange:   result.TotalCost,
+		MonthlyThreshold:    rule.MonthlyIncrease,
 		PercentageThreshold: rule.PercentageIncrease,
 	}
 

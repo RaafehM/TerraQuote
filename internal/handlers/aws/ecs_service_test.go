@@ -74,7 +74,7 @@ func TestECSServiceHandler_EstimateCost(t *testing.T) {
 			name: "ECS service with EC2 launch type (free)",
 			resourceConfig: map[string]interface{}{
 				"launch_type": "EC2",
-				"cluster":      "test-cluster",
+				"cluster":     "test-cluster",
 			},
 			wantFound:      true,
 			wantCost:       0,

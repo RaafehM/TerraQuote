@@ -92,7 +92,7 @@ func TestApplicationInsightsHandler_EstimateCost(t *testing.T) {
 		{
 			name:           "Application Insights with minimal config",
 			resourceConfig: map[string]interface{}{},
-			wantConfidence:  handlers.ConfidenceUnknown,
+			wantConfidence: handlers.ConfidenceUnknown,
 		},
 	}
 

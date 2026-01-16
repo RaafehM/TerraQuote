@@ -173,9 +173,9 @@ func TestAKSHandler_EstimateCost_NodePool(t *testing.T) {
 		{
 			name: "AKS node pool with min_count",
 			resourceConfig: map[string]interface{}{
-				"vm_size":  "Standard_D2s_v3",
+				"vm_size":   "Standard_D2s_v3",
 				"min_count": 2,
-				"location": "eastus",
+				"location":  "eastus",
 			},
 			wantFound:      true,
 			wantCost:       0.096 * 730 * 2, // 2 nodes

@@ -79,8 +79,8 @@ func TestStreamAnalyticsHandler_EstimateCost(t *testing.T) {
 		{
 			name: "Stream Analytics with compatibility level",
 			resourceConfig: map[string]interface{}{
-				"name":              "test-job",
-				"location":           "eastus",
+				"name":                "test-job",
+				"location":            "eastus",
 				"compatibility_level": "1.1",
 			},
 			wantCost:       0,

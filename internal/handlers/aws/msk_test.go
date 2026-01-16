@@ -62,8 +62,8 @@ func TestMSKHandler_EstimateCost(t *testing.T) {
 			name: "valid MSK cluster with broker_node_group_info",
 			resourceConfig: map[string]interface{}{
 				"broker_node_group_info": map[string]interface{}{
-					"instance_type":  "kafka.m5.large",
-					"broker_count":  3,
+					"instance_type":   "kafka.m5.large",
+					"broker_count":    3,
 					"ebs_volume_size": 100,
 				},
 				"region": "us-east-1",

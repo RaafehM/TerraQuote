@@ -164,7 +164,7 @@ func TestGKEHandler_EstimateCost_NodePool(t *testing.T) {
 					"machine_type": "e2-standard-2",
 				},
 				"initial_node_count": 3,
-				"location":             "us-central1",
+				"location":           "us-central1",
 			},
 			wantFound:      true,
 			wantCost:       0.067 * 730 * 3, // 3 nodes

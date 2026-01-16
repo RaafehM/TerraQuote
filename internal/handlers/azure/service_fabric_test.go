@@ -83,7 +83,7 @@ func TestServiceFabricHandler_EstimateCost(t *testing.T) {
 				"location": "eastus",
 				"node_type": []interface{}{
 					map[string]interface{}{
-						"vm_size":          "Standard_D2s_v3",
+						"vm_size":           "Standard_D2s_v3",
 						"vm_instance_count": 3,
 					},
 				},
@@ -98,11 +98,11 @@ func TestServiceFabricHandler_EstimateCost(t *testing.T) {
 				"location": "eastus",
 				"node_type": []interface{}{
 					map[string]interface{}{
-						"vm_size":          "Standard_D2s_v3",
+						"vm_size":           "Standard_D2s_v3",
 						"vm_instance_count": 2,
 					},
 					map[string]interface{}{
-						"vm_size":          "Standard_D4s_v3",
+						"vm_size":           "Standard_D4s_v3",
 						"vm_instance_count": 1,
 					},
 				},
@@ -116,7 +116,7 @@ func TestServiceFabricHandler_EstimateCost(t *testing.T) {
 			resourceConfig: map[string]interface{}{
 				"location": "eastus",
 				"node_type": map[string]interface{}{
-					"vm_size":          "Standard_D2s_v3",
+					"vm_size":           "Standard_D2s_v3",
 					"vm_instance_count": 5,
 				},
 			},
@@ -147,7 +147,7 @@ func TestServiceFabricHandler_EstimateCost(t *testing.T) {
 				"location": "eastus",
 				"node_type": []interface{}{
 					map[string]interface{}{
-						"vm_size":       "Standard_D2s_v3",
+						"vm_size":        "Standard_D2s_v3",
 						"instance_count": 4,
 					},
 				},
@@ -182,7 +182,7 @@ func TestServiceFabricHandler_EstimateCost(t *testing.T) {
 		{
 			name: "Service Fabric cluster with empty node_type",
 			resourceConfig: map[string]interface{}{
-				"location": "eastus",
+				"location":  "eastus",
 				"node_type": []interface{}{},
 			},
 			wantFound:      false,
@@ -209,7 +209,7 @@ func TestServiceFabricHandler_EstimateCost(t *testing.T) {
 				"location": "eastus",
 				"node_type": []interface{}{
 					map[string]interface{}{
-						"vm_size":          "Standard_NonExistent",
+						"vm_size":           "Standard_NonExistent",
 						"vm_instance_count": 2,
 					},
 				},
@@ -223,7 +223,7 @@ func TestServiceFabricHandler_EstimateCost(t *testing.T) {
 			resourceConfig: map[string]interface{}{
 				"node_type": []interface{}{
 					map[string]interface{}{
-						"vm_size":          "Standard_D2s_v3",
+						"vm_size":           "Standard_D2s_v3",
 						"vm_instance_count": 2,
 					},
 				},
@@ -277,11 +277,11 @@ func TestServiceFabricHandler_extractNodeTypes(t *testing.T) {
 			resourceConfig: map[string]interface{}{
 				"node_type": []interface{}{
 					map[string]interface{}{
-						"vm_size":          "Standard_D2s_v3",
+						"vm_size":           "Standard_D2s_v3",
 						"vm_instance_count": 2,
 					},
 					map[string]interface{}{
-						"vm_size":          "Standard_D4s_v3",
+						"vm_size":           "Standard_D4s_v3",
 						"vm_instance_count": 1,
 					},
 				},
@@ -293,7 +293,7 @@ func TestServiceFabricHandler_extractNodeTypes(t *testing.T) {
 			name: "node_type as single object",
 			resourceConfig: map[string]interface{}{
 				"node_type": map[string]interface{}{
-					"vm_size":          "Standard_D2s_v3",
+					"vm_size":           "Standard_D2s_v3",
 					"vm_instance_count": 3,
 				},
 			},
@@ -355,7 +355,7 @@ func TestServiceFabricHandler_parseNodeType(t *testing.T) {
 		{
 			name: "vm_size and vm_instance_count",
 			nodeType: map[string]interface{}{
-				"vm_size":          "Standard_D2s_v3",
+				"vm_size":           "Standard_D2s_v3",
 				"vm_instance_count": 5,
 			},
 			wantSize:  "Standard_D2s_v3",
@@ -364,7 +364,7 @@ func TestServiceFabricHandler_parseNodeType(t *testing.T) {
 		{
 			name: "vm_size and instance_count",
 			nodeType: map[string]interface{}{
-				"vm_size":       "Standard_D2s_v3",
+				"vm_size":        "Standard_D2s_v3",
 				"instance_count": 3,
 			},
 			wantSize:  "Standard_D2s_v3",

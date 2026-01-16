@@ -7,9 +7,9 @@ import (
 
 func TestAzureBillingImporter_ImportFromCSVReader(t *testing.T) {
 	tests := []struct {
-		name    string
-		csvData string
-		wantErr bool
+		name     string
+		csvData  string
+		wantErr  bool
 		validate func(*testing.T, *PricingFile)
 	}{
 		{
@@ -70,9 +70,9 @@ def456,Standard_D4s_v3,1 Hour,0.192,eastus`,
 
 func TestAzureBillingImporter_ImportFromJSONReader(t *testing.T) {
 	tests := []struct {
-		name    string
+		name     string
 		jsonData string
-		wantErr bool
+		wantErr  bool
 		validate func(*testing.T, *PricingFile)
 	}{
 		{

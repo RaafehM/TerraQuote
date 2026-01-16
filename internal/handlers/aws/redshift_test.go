@@ -99,9 +99,9 @@ func TestRedshiftHandler_EstimateCost(t *testing.T) {
 		{
 			name: "valid Redshift cluster with pricing found",
 			resourceConfig: map[string]interface{}{
-				"node_type":      "dc2.large",
+				"node_type":       "dc2.large",
 				"number_of_nodes": 2,
-				"region":         "us-east-1",
+				"region":          "us-east-1",
 			},
 			wantFound:      true,
 			wantCost:       0.25 * 730 * 2, // $365.00 per month (2 nodes)
@@ -110,9 +110,9 @@ func TestRedshiftHandler_EstimateCost(t *testing.T) {
 		{
 			name: "Redshift cluster with single node",
 			resourceConfig: map[string]interface{}{
-				"node_type":      "dc2.large",
+				"node_type":       "dc2.large",
 				"number_of_nodes": 1,
-				"region":         "us-east-1",
+				"region":          "us-east-1",
 			},
 			wantFound:      true,
 			wantCost:       0.25 * 730, // $182.50 per month (1 node)
@@ -121,10 +121,10 @@ func TestRedshiftHandler_EstimateCost(t *testing.T) {
 		{
 			name: "RA3 node type with managed storage",
 			resourceConfig: map[string]interface{}{
-				"node_type":        "ra3.xlplus",
-				"number_of_nodes":  2,
+				"node_type":         "ra3.xlplus",
+				"number_of_nodes":   2,
 				"allocated_storage": 1000,
-				"region":           "us-east-1",
+				"region":            "us-east-1",
 			},
 			wantFound:      true,
 			wantCost:       0.25*730*2 + 0.024*1000, // Node cost + storage cost
@@ -134,7 +134,7 @@ func TestRedshiftHandler_EstimateCost(t *testing.T) {
 			name: "missing node_type",
 			resourceConfig: map[string]interface{}{
 				"number_of_nodes": 2,
-				"region":         "us-east-1",
+				"region":          "us-east-1",
 			},
 			wantFound:      false,
 			wantCost:       0,
@@ -143,9 +143,9 @@ func TestRedshiftHandler_EstimateCost(t *testing.T) {
 		{
 			name: "node_type with no pricing found",
 			resourceConfig: map[string]interface{}{
-				"node_type":      "ra3.16xlarge",
+				"node_type":       "ra3.16xlarge",
 				"number_of_nodes": 2,
-				"region":         "us-east-1",
+				"region":          "us-east-1",
 			},
 			wantFound:      false,
 			wantCost:       0,
@@ -164,8 +164,8 @@ func TestRedshiftHandler_EstimateCost(t *testing.T) {
 		{
 			name: "region from availability_zone",
 			resourceConfig: map[string]interface{}{
-				"node_type":        "dc2.large",
-				"number_of_nodes":  2,
+				"node_type":         "dc2.large",
+				"number_of_nodes":   2,
 				"availability_zone": "us-east-1a",
 			},
 			wantFound:      true,

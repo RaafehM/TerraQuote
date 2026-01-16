@@ -53,7 +53,7 @@ func (f *TableFormatter) Format(w io.Writer, result *estimate.Result) error {
 		if resEst.Estimate.Confidence == handlers.ConfidenceUnknown {
 			fmt.Fprintf(w, " (%s)", confidenceStr)
 		}
-		
+
 		// Show usage cost if available.
 		if resEst.UsageCost != nil && resEst.UsageCost.TotalCost != 0 {
 			usageCostStr := formatCost(resEst.UsageCost.TotalCost)
@@ -64,13 +64,13 @@ func (f *TableFormatter) Format(w io.Writer, result *estimate.Result) error {
 
 	// Summary.
 	fmt.Fprintf(w, "\n")
-	
+
 	// Show fixed vs usage cost breakdown if usage costs exist.
 	if result.UsageCost != 0 {
 		fmt.Fprintf(w, "Fixed Costs (Provisioned): %s\n", formatCost(result.FixedCost))
 		fmt.Fprintf(w, "Usage-Based Costs: %s\n", formatCost(result.UsageCost))
 		fmt.Fprintf(w, "Total Monthly Cost Change: %s\n", formatCost(result.TotalCost))
-		
+
 		// Show percentage breakdown.
 		if result.TotalCost != 0 {
 			fixedPercent := (result.FixedCost / result.TotalCost) * 100
@@ -128,21 +128,21 @@ type JSONResult struct {
 
 // JSONResourceEstimate represents a resource estimate in JSON format.
 type JSONResourceEstimate struct {
-	Address    string                  `json:"address"`
-	Type       string                  `json:"type"`
-	Actions    []string                `json:"actions"`
-	Cost       float64                 `json:"cost"`
-	UsageCost  *JSONUsageCost          `json:"usage_cost,omitempty"`
-	Confidence string                  `json:"confidence"`
-	Source     string                  `json:"source"`
-	Details    string                  `json:"details,omitempty"`
-	Error      string                  `json:"error,omitempty"`
+	Address    string         `json:"address"`
+	Type       string         `json:"type"`
+	Actions    []string       `json:"actions"`
+	Cost       float64        `json:"cost"`
+	UsageCost  *JSONUsageCost `json:"usage_cost,omitempty"`
+	Confidence string         `json:"confidence"`
+	Source     string         `json:"source"`
+	Details    string         `json:"details,omitempty"`
+	Error      string         `json:"error,omitempty"`
 }
 
 // JSONUsageCost represents usage cost in JSON format.
 type JSONUsageCost struct {
-	TotalCost      float64              `json:"total_cost"`
-	ComponentCosts []JSONComponentCost  `json:"component_costs"`
+	TotalCost      float64             `json:"total_cost"`
+	ComponentCosts []JSONComponentCost `json:"component_costs"`
 }
 
 // JSONComponentCost represents a usage component cost in JSON format.
@@ -254,7 +254,7 @@ func (f *DetailedFormatter) Format(w io.Writer, result *estimate.Result) error {
 			confidenceStr := formatConfidence(resEst.Estimate.Confidence)
 
 			fmt.Fprintf(w, "  %s %-40s %12s (%s)\n", actionSymbol, resEst.Address, fixedCostStr, confidenceStr)
-			
+
 			// Show usage cost breakdown if available.
 			if resEst.UsageCost != nil && resEst.UsageCost.TotalCost != 0 {
 				fmt.Fprintf(w, "      Usage Costs:\n")
@@ -269,7 +269,7 @@ func (f *DetailedFormatter) Format(w io.Writer, result *estimate.Result) error {
 				}
 				fmt.Fprintf(w, "      Total Usage: %s\n", formatCost(resEst.UsageCost.TotalCost))
 			}
-			
+
 			if resEst.Estimate.Details != "" {
 				fmt.Fprintf(w, "      %s\n", resEst.Estimate.Details)
 			}

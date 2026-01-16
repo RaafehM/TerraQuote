@@ -112,13 +112,13 @@ func ConvertHCLToResourceChanges(files []*hcl.File, resolver *VariableResolver, 
 
 				// Create ResourceChange.
 				resourceChange := ResourceChange{
-					Address:       instanceAddress,
-					Type:          resourceType,
-					Name:          resourceName,
-					ProviderName:  extractProvider(resourceType),
+					Address:      instanceAddress,
+					Type:         resourceType,
+					Name:         resourceName,
+					ProviderName: extractProvider(resourceType),
 					Change: Change{
 						Actions: []string{"create"}, // HCL resources are always creates.
-						Before:  nil,                 // No before state for HCL.
+						Before:  nil,                // No before state for HCL.
 						After:   config,
 					},
 				}

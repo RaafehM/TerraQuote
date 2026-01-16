@@ -19,7 +19,7 @@ func TestCalculateHCLConfidence(t *testing.T) {
 				{Type: "aws_instance", Name: "example"},
 			},
 			unresolvedVars: []string{},
-			expected:        handlers.ConfidenceExact,
+			expected:       handlers.ConfidenceExact,
 		},
 		{
 			name: "some unresolved variables",
@@ -27,7 +27,7 @@ func TestCalculateHCLConfidence(t *testing.T) {
 				{Type: "aws_instance", Name: "example"},
 			},
 			unresolvedVars: []string{"var1"},
-			expected:        handlers.ConfidenceEstimate,
+			expected:       handlers.ConfidenceEstimate,
 		},
 		{
 			name:            "many unresolved variables",

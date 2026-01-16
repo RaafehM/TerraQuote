@@ -97,10 +97,10 @@ func TestEFSHandler_EstimateCost(t *testing.T) {
 		{
 			name: "EFS with provisioned throughput",
 			resourceConfig: map[string]interface{}{
-				"performance_mode":              "generalPurpose",
-				"throughput_mode":               "provisioned",
+				"performance_mode":                "generalPurpose",
+				"throughput_mode":                 "provisioned",
 				"provisioned_throughput_in_mibps": 100,
-				"region": "us-east-1",
+				"region":                          "us-east-1",
 			},
 			wantFound:      true,
 			wantCost:       0.05 * 100, // $5.00 per month for 100 MiB/s
@@ -129,8 +129,8 @@ func TestEFSHandler_EstimateCost(t *testing.T) {
 		{
 			name: "EFS with region from availability zones",
 			resourceConfig: map[string]interface{}{
-				"performance_mode":  "generalPurpose",
-				"throughput_mode":   "bursting",
+				"performance_mode":   "generalPurpose",
+				"throughput_mode":    "bursting",
 				"availability_zones": []interface{}{"us-east-1a", "us-east-1b"},
 			},
 			wantFound:      true,

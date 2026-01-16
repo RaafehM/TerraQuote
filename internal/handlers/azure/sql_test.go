@@ -171,9 +171,9 @@ func TestSQLDatabaseHandler_EstimateCost_Legacy(t *testing.T) {
 		{
 			name: "SQL Database with edition and service objective",
 			resourceConfig: map[string]interface{}{
-				"edition":                        "Standard",
+				"edition":                          "Standard",
 				"requested_service_objective_name": "S0",
-				"location":                       "eastus",
+				"location":                         "eastus",
 			},
 			wantFound:      true,
 			wantCost:       0.015 * 730, // Monthly cost
@@ -256,7 +256,7 @@ func TestSQLDatabaseHandler_extractServiceTier(t *testing.T) {
 			name:    "Legacy SQL Database with edition and service objective",
 			handler: NewSQLDatabaseHandler(),
 			resourceConfig: map[string]interface{}{
-				"edition":                        "Standard",
+				"edition":                          "Standard",
 				"requested_service_objective_name": "S0",
 			},
 			want: "Standard S0",

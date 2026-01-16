@@ -143,9 +143,9 @@ func normalizeEdition(edition string) string {
 
 	// Map variations to standard names.
 	editionMap := map[string]string{
-		"standard":         "Standard",
-		"enterprise":       "Enterprise",
-		"enterprise-q":     "Enterprise-Q",
+		"standard":          "Standard",
+		"enterprise":        "Enterprise",
+		"enterprise-q":      "Enterprise-Q",
 		"enterprise + q":    "Enterprise-Q",
 		"enterprise_plus_q": "Enterprise-Q",
 	}

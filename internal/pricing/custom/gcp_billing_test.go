@@ -7,9 +7,9 @@ import (
 
 func TestGCPBillingImporter_ImportFromCSVReader(t *testing.T) {
 	tests := []struct {
-		name    string
-		csvData string
-		wantErr bool
+		name     string
+		csvData  string
+		wantErr  bool
 		validate func(*testing.T, *PricingFile)
 	}{
 		{

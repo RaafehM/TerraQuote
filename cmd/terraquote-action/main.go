@@ -341,15 +341,15 @@ func main() {
 
 // ActionConfig holds the action configuration.
 type ActionConfig struct {
-	PlanFile         string
-	GitHubToken      string
-	Format           string
-	Threshold        float64
-	PricingCacheURL  string
-	CommentID        string
-	Repository       string
-	ConfigFile       string
-	Environment      string
+	PlanFile        string
+	GitHubToken     string
+	Format          string
+	Threshold       float64
+	PricingCacheURL string
+	CommentID       string
+	Repository      string
+	ConfigFile      string
+	Environment     string
 }
 
 // parseActionConfig parses action inputs from environment variables.

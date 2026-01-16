@@ -80,7 +80,6 @@ func (h *ComputeHttpsProxyHandler) EstimateCost(ctx context.Context, resourceCon
 	}, nil
 }
 
-
 // extractRegion extracts the GCP region from the resource configuration.
 func (h *ComputeHttpsProxyHandler) extractRegion(resourceConfig map[string]interface{}) string {
 	// Try region attribute first.

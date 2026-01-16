@@ -288,46 +288,46 @@ func TestLambdaLayerHandler_calculateMonthlyCost(t *testing.T) {
 	handler := NewLambdaLayerHandler()
 
 	tests := []struct {
-		name       string
-		amount     float64
-		unit       string
+		name        string
+		amount      float64
+		unit        string
 		layerSizeGB float64
-		want       float64
+		want        float64
 	}{
 		{
-			name:       "GB-Month unit",
-			amount:     0.10,
-			unit:       "GB-Month",
+			name:        "GB-Month unit",
+			amount:      0.10,
+			unit:        "GB-Month",
 			layerSizeGB: 10.0,
-			want:       1.0,
+			want:        1.0,
 		},
 		{
-			name:       "GB-Mo unit",
-			amount:     0.10,
-			unit:       "GB-Mo",
+			name:        "GB-Mo unit",
+			amount:      0.10,
+			unit:        "GB-Mo",
 			layerSizeGB: 5.0,
-			want:       0.5,
+			want:        0.5,
 		},
 		{
-			name:       "GB/Month unit",
-			amount:     0.10,
-			unit:       "GB/Month",
+			name:        "GB/Month unit",
+			amount:      0.10,
+			unit:        "GB/Month",
 			layerSizeGB: 2.0,
-			want:       0.2,
+			want:        0.2,
 		},
 		{
-			name:       "default unit (GB-Month)",
-			amount:     0.10,
-			unit:       "Unknown",
+			name:        "default unit (GB-Month)",
+			amount:      0.10,
+			unit:        "Unknown",
 			layerSizeGB: 1.0,
-			want:       0.1,
+			want:        0.1,
 		},
 		{
-			name:       "empty unit defaults to GB-Month",
-			amount:     0.10,
-			unit:       "",
+			name:        "empty unit defaults to GB-Month",
+			amount:      0.10,
+			unit:        "",
 			layerSizeGB: 3.0,
-			want:       0.3,
+			want:        0.3,
 		},
 	}
 

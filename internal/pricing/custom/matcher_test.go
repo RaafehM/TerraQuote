@@ -247,11 +247,11 @@ func TestMatcher_Match_TimeBasedPricing(t *testing.T) {
 
 func TestApplyDiscount(t *testing.T) {
 	tests := []struct {
-		name          string
-		listPrice     float64
-		discount      float64
-		wantPrice     float64
-		wantErr       bool
+		name      string
+		listPrice float64
+		discount  float64
+		wantPrice float64
+		wantErr   bool
 	}{
 		{
 			name:      "15% discount",

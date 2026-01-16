@@ -68,9 +68,8 @@ func TestTrafficManagerHandler_EstimateCost(t *testing.T) {
 			wantConfidence: handlers.ConfidenceUnknown,
 		},
 		{
-			name: "Missing location (uses default)",
-			resourceConfig: map[string]interface{}{
-			},
+			name:           "Missing location (uses default)",
+			resourceConfig: map[string]interface{}{},
 			wantFound:      false,
 			wantCost:       0,
 			wantConfidence: handlers.ConfidenceUnknown,

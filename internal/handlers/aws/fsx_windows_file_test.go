@@ -99,8 +99,8 @@ func TestFSxWindowsHandler_EstimateCost(t *testing.T) {
 			resourceConfig: map[string]interface{}{
 				"deployment_type":     "SINGLE_AZ_1",
 				"storage_capacity":    1200,
-				"throughput_capacity":  128,
-				"region":               "us-east-1",
+				"throughput_capacity": 128,
+				"region":              "us-east-1",
 			},
 			wantFound:      true,
 			wantCost:       0.125*1200 + 0.064*128, // Storage + throughput

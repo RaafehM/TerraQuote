@@ -92,7 +92,7 @@ func TestLogAnalyticsHandler_EstimateCost(t *testing.T) {
 		{
 			name:           "Log Analytics workspace with minimal config",
 			resourceConfig: map[string]interface{}{},
-			wantConfidence:  handlers.ConfidenceUnknown,
+			wantConfidence: handlers.ConfidenceUnknown,
 		},
 	}
 

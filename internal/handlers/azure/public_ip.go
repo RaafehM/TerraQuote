@@ -49,7 +49,7 @@ func (h *PublicIPHandler) EstimateCost(ctx context.Context, resourceConfig map[s
 		details := fmt.Sprintf("Public IP - SKU: Basic, Allocation: %s, Location: %s. Basic SKU is free", allocationMethod, location)
 		return &handlers.Estimate{
 			Cost:       0,
-			Confidence:  handlers.ConfidenceExact,
+			Confidence: handlers.ConfidenceExact,
 			Source:     lookup.SourceBundled,
 			Details:    details,
 		}, nil

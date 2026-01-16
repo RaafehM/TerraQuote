@@ -29,12 +29,12 @@ profiles:
 					"production": {
 						ResourceTypes: map[string]map[string]float64{
 							"aws_s3_bucket": {
-								"storage_gb":    500,
+								"storage_gb":   500,
 								"put_requests": 50000,
 								"get_requests": 1000000,
 							},
 							"aws_lambda_function": {
-								"invocations":        10000000,
+								"invocations":         10000000,
 								"duration_gb_seconds": 1000,
 							},
 						},
@@ -172,12 +172,12 @@ func TestParser_ParseJSON(t *testing.T) {
 					"production": {
 						ResourceTypes: map[string]map[string]float64{
 							"aws_s3_bucket": {
-								"storage_gb":    500,
+								"storage_gb":   500,
 								"put_requests": 50000,
 								"get_requests": 1000000,
 							},
 							"aws_lambda_function": {
-								"invocations":        10000000,
+								"invocations":         10000000,
 								"duration_gb_seconds": 1000,
 							},
 						},
@@ -229,7 +229,7 @@ func TestProfile_GetUsageValue(t *testing.T) {
 	profile := &Profile{
 		ResourceTypes: map[string]map[string]float64{
 			"aws_s3_bucket": {
-				"storage_gb":    100,
+				"storage_gb":   100,
 				"put_requests": 10000,
 			},
 		},
@@ -294,9 +294,9 @@ func TestUsageProfile_GetProfile(t *testing.T) {
 
 	tests := []struct {
 		name string
-		up    *UsageProfile
-		key   string
-		want  *Profile
+		up   *UsageProfile
+		key  string
+		want *Profile
 	}{
 		{
 			name: "existing profile",

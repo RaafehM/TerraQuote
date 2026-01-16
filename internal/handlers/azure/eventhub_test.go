@@ -180,9 +180,9 @@ func TestEventHubHandler_EstimateCost(t *testing.T) {
 		{
 			name: "Event Hub with namespace and partition count",
 			resourceConfig: map[string]interface{}{
-				"namespace_name": "mynamespace",
+				"namespace_name":  "mynamespace",
 				"partition_count": 4,
-				"location":       "eastus",
+				"location":        "eastus",
 			},
 			wantCost:       0,
 			wantConfidence: handlers.ConfidenceUnknown,

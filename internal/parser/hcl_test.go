@@ -58,13 +58,13 @@ func TestParseHCLFile(t *testing.T) {
 func TestParseHCLDirectory(t *testing.T) {
 	// Create a temporary directory with HCL files for testing.
 	tmpDir := t.TempDir()
-	
+
 	// Create main.tf
 	mainFile := filepath.Join(tmpDir, "main.tf")
 	if err := os.WriteFile(mainFile, []byte(`resource "aws_instance" "web" {}`), 0644); err != nil {
 		t.Fatalf("failed to create main.tf: %v", err)
 	}
-	
+
 	// Create variables.tf
 	variablesFile := filepath.Join(tmpDir, "variables.tf")
 	if err := os.WriteFile(variablesFile, []byte(`variable "test" {}`), 0644); err != nil {

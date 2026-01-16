@@ -286,7 +286,7 @@ func TestServiceBusTopicHandler_EstimateCost(t *testing.T) {
 			name: "Service Bus Topic with namespace",
 			resourceConfig: map[string]interface{}{
 				"namespace_name": "mynamespace",
-				"location":      "eastus",
+				"location":       "eastus",
 			},
 			wantCost:       0,
 			wantConfidence: handlers.ConfidenceUnknown,

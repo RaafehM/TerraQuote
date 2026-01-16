@@ -74,7 +74,7 @@ func TestNeptuneHandler_EstimateCost(t *testing.T) {
 			name: "valid Neptune cluster with pricing found",
 			resourceConfig: map[string]interface{}{
 				"instance_class": "db.r5.large",
-				"region":        "us-east-1",
+				"region":         "us-east-1",
 			},
 			wantFound:      true,
 			wantCost:       0.32 * 730, // $233.60 per month (1 instance)

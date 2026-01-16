@@ -67,9 +67,9 @@ func TestStorageTableHandler_EstimateCost(t *testing.T) {
 		{
 			name: "Storage table with account name",
 			resourceConfig: map[string]interface{}{
-				"location":            "eastus",
+				"location":             "eastus",
 				"storage_account_name": "mystorageaccount",
-				"account_tier":        "Standard",
+				"account_tier":         "Standard",
 			},
 			wantConfidence: handlers.ConfidenceUnknown,
 		},
