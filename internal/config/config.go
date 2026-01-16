@@ -8,6 +8,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/raafeh/terraquote/internal/validation"
 	"gopkg.in/yaml.v3"
 )
 
@@ -34,11 +35,11 @@ type Config struct {
 
 // PricingConfig holds pricing-related configuration.
 type PricingConfig struct {
-	CachePath        string   `json:"cache_path" yaml:"cache_path"`
-	DefaultProviders []string `json:"default_providers" yaml:"default_providers"`
-	AutoSync         bool     `json:"auto_sync" yaml:"auto_sync"`
-	SyncInterval     string   `json:"sync_interval" yaml:"sync_interval"`
-	CustomPricingFile string  `json:"custom_pricing_file" yaml:"custom_pricing_file"`
+	CachePath         string   `json:"cache_path" yaml:"cache_path"`
+	DefaultProviders  []string `json:"default_providers" yaml:"default_providers"`
+	AutoSync          bool     `json:"auto_sync" yaml:"auto_sync"`
+	SyncInterval      string   `json:"sync_interval" yaml:"sync_interval"`
+	CustomPricingFile string   `json:"custom_pricing_file" yaml:"custom_pricing_file"`
 }
 
 // OutputConfig holds output-related configuration.
@@ -51,10 +52,10 @@ type OutputConfig struct {
 
 // CIConfig holds CI provider tokens.
 type CIConfig struct {
-	GitHub     CIToken `json:"github" yaml:"github"`
-	GitLab     CIToken `json:"gitlab" yaml:"gitlab"`
+	GitHub      CIToken `json:"github" yaml:"github"`
+	GitLab      CIToken `json:"gitlab" yaml:"gitlab"`
 	AzureDevOps CIToken `json:"azure_devops" yaml:"azure_devops"`
-	Bitbucket  CIToken `json:"bitbucket" yaml:"bitbucket"`
+	Bitbucket   CIToken `json:"bitbucket" yaml:"bitbucket"`
 }
 
 // CIToken represents a token for a CI provider.
@@ -116,7 +117,28 @@ func NewParser() *Parser {
 // ParseFile parses a configuration file.
 // The file format is automatically detected based on the file extension (.yaml/.yml for YAML, .json for JSON).
 func (p *Parser) ParseFile(filePath string) (*Config, error) {
-	data, err := os.ReadFile(filePath)
+	// Validate and sanitize the file path.
+	validatedPath, err := validation.ValidateFilePathAllowAbsolute(filePath)
+	if err != nil {
+		return nil, fmt.Errorf("invalid config file path: %w", err)
+	}
+
+	// Validate file exists and is a regular file.
+	if err := validation.ValidateFileExists(validatedPath); err != nil {
+		return nil, fmt.Errorf("config file validation failed: %w", err)
+	}
+
+	// Validate file size before reading.
+	if err := validation.ValidateFileSize(validatedPath, validation.DefaultMaxConfigFileSize); err != nil {
+		return nil, fmt.Errorf("config file size validation failed: %w", err)
+	}
+
+	// Validate file extension.
+	if err := validation.ValidateConfigFile(validatedPath); err != nil {
+		return nil, fmt.Errorf("config file extension validation failed: %w", err)
+	}
+
+	data, err := os.ReadFile(validatedPath)
 	if err != nil {
 		return nil, fmt.Errorf("failed to read config file: %w", err)
 	}

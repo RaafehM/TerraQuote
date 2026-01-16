@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 
+	"github.com/raafeh/terraquote/internal/validation"
 	"gopkg.in/yaml.v3"
 )
 
@@ -19,7 +20,28 @@ func NewParser() *Parser {
 // ParseFile parses a usage profile from a file.
 // The file format is automatically detected based on the file extension (.yaml/.yml for YAML, .json for JSON).
 func (p *Parser) ParseFile(filePath string) (*UsageProfile, error) {
-	data, err := os.ReadFile(filePath)
+	// Validate and sanitize the file path.
+	validatedPath, err := validation.ValidateFilePathAllowAbsolute(filePath)
+	if err != nil {
+		return nil, fmt.Errorf("invalid usage profile file path: %w", err)
+	}
+
+	// Validate file exists and is a regular file.
+	if err := validation.ValidateFileExists(validatedPath); err != nil {
+		return nil, fmt.Errorf("usage profile file validation failed: %w", err)
+	}
+
+	// Validate file size before reading.
+	if err := validation.ValidateFileSize(validatedPath, validation.DefaultMaxUsageFileSize); err != nil {
+		return nil, fmt.Errorf("usage profile file size validation failed: %w", err)
+	}
+
+	// Validate file extension.
+	if err := validation.ValidateConfigFile(validatedPath); err != nil {
+		return nil, fmt.Errorf("usage profile file extension validation failed: %w", err)
+	}
+
+	data, err := os.ReadFile(validatedPath)
 	if err != nil {
 		return nil, fmt.Errorf("failed to read usage profile file: %w", err)
 	}

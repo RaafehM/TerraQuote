@@ -21,6 +21,8 @@ import (
 	"github.com/raafeh/terraquote/internal/pricing/offline"
 	"github.com/raafeh/terraquote/internal/threshold"
 	"github.com/raafeh/terraquote/internal/usage"
+	"github.com/raafeh/terraquote/internal/validation"
+	"github.com/raafeh/terraquote/internal/logging"
 	"github.com/spf13/cobra"
 )
 
@@ -107,10 +109,19 @@ func runEstimate(cmd *cobra.Command, args []string) error {
 	applyPricingDefaults(cmd, &estimatePricingOverride)
 	applyThresholdDefaults(cmd, estimateEnvironment, planFile, &estimateThresholdMonthly, &estimateThresholdPercentage, &estimateThresholdAction, &estimateThresholdBaseline)
 
-	// Validate plan file exists.
-	if _, err := os.Stat(planFile); os.IsNotExist(err) {
-		return fmt.Errorf("plan file not found: %s", planFile)
+	// Validate and sanitize plan file path.
+	validatedPath, err := validation.ValidateFilePathAllowAbsolute(planFile)
+	if err != nil {
+		return fmt.Errorf("invalid plan file path: %w", err)
 	}
+
+	// Validate file exists and is a regular file.
+	if err := validation.ValidateFileExists(validatedPath); err != nil {
+		return fmt.Errorf("plan file validation failed: %w", err)
+	}
+
+	// Use validated path for further operations.
+	planFile = validatedPath
 
 	// Validate format flag.
 	validFormats := map[string]bool{
@@ -138,14 +149,14 @@ func runEstimate(cmd *cobra.Command, args []string) error {
 	resourceChanges := parser.ExtractResourceChanges(plan)
 
 	if estimateVerboseFlag {
-		fmt.Fprintf(os.Stderr, "Parsing plan file: %s\n", planFile)
-		fmt.Fprintf(os.Stderr, "Plan format version: %s\n", plan.FormatVersion)
-		fmt.Fprintf(os.Stderr, "Terraform version: %s\n", plan.TerraformVersion)
-		fmt.Fprintf(os.Stderr, "Resource changes: %d\n", len(resourceChanges))
-		fmt.Fprintf(os.Stderr, "Output format: %s\n", estimateFormatFlag)
-		if estimateOutputFlag != "" {
-			fmt.Fprintf(os.Stderr, "Output file: %s\n", estimateOutputFlag)
-		}
+		logger := globalLogger.With("plan_file", planFile)
+		logger.Info("parsing_plan_file",
+			"format_version", plan.FormatVersion,
+			"terraform_version", plan.TerraformVersion,
+			"resource_changes", len(resourceChanges),
+			"output_format", estimateFormatFlag,
+			"output_file", estimateOutputFlag,
+		)
 	}
 
 	// Initialize database and lookup engine.
@@ -165,7 +176,7 @@ func runEstimate(cmd *cobra.Command, args []string) error {
 	if estimateOfflineFlag {
 		lookupEngine.SetOffline(true)
 		if estimateVerboseFlag {
-			fmt.Fprintf(os.Stderr, "Offline mode: enabled (explicit)\n")
+			globalLogger.Info("offline_mode_enabled", "reason", "explicit")
 		}
 	} else {
 		// Auto-detect offline mode if not explicitly set.
@@ -174,7 +185,7 @@ func runEstimate(cmd *cobra.Command, args []string) error {
 		if err == nil && isOffline {
 			lookupEngine.SetOffline(true)
 			if estimateVerboseFlag {
-				fmt.Fprintf(os.Stderr, "Offline mode: enabled (auto-detected)\n")
+				globalLogger.Info("offline_mode_enabled", "reason", "auto-detected")
 			}
 		}
 	}
@@ -193,7 +204,7 @@ func runEstimate(cmd *cobra.Command, args []string) error {
 		}
 
 		if estimateVerboseFlag {
-			fmt.Fprintf(os.Stderr, "Custom pricing file loaded: %s\n", estimatePricingOverride)
+			globalLogger.Info("custom_pricing_loaded", "file", estimatePricingOverride)
 		}
 
 		// Recreate lookup engine with custom pricing.

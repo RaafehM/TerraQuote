@@ -56,5 +56,39 @@ else
     exit 1
 fi
 
+# Run goimports check
+echo "Checking imports..."
+if command -v goimports > /dev/null; then
+    if [ -n "$(goimports -l $STAGED_GO_FILES)" ]; then
+        echo "✗ Import formatting issues found. Run 'make format' to fix."
+        goimports -l $STAGED_GO_FILES
+        exit 1
+    else
+        echo "✓ Import formatting OK"
+    fi
+else
+    echo "⚠ goimports not found, skipping import check"
+fi
+
+# Check for large files
+echo "Checking file sizes..."
+MAX_FILE_SIZE=10485760  # 10MB
+for file in $STAGED_GO_FILES; do
+    if [ -f "$file" ]; then
+        size=$(stat -f%z "$file" 2>/dev/null || stat -c%s "$file" 2>/dev/null || echo "0")
+        if [ "$size" -gt "$MAX_FILE_SIZE" ]; then
+            echo "✗ File $file is too large ($size bytes)"
+            exit 1
+        fi
+    fi
+done
+echo "✓ File size check passed"
+
+# Basic security check with go vet
+echo "Running security checks..."
+if go vet -unsafeptr=false ./... 2>&1 | grep -q "unsafe"; then
+    echo "⚠ Potential unsafe code detected (review recommended)"
+fi
+
 echo ""
 echo "✓ All pre-commit checks passed"
