@@ -9,6 +9,7 @@ import (
 )
 
 // mockLookupEngine is a mock lookup engine for testing.
+//nolint:unused // Used in tests via interface
 type mockLookupEngine struct {
 	lookups map[lookup.Request]*lookup.Result
 }
