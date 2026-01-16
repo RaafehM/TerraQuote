@@ -88,7 +88,7 @@ func (e *Exporter) Export(ctx context.Context, config ExportConfig) error {
 	outputPath := config.OutputPath
 	if config.Compress {
 		if filepath.Ext(outputPath) != ".gz" {
-			outputPath = outputPath + ".gz"
+			outputPath += ".gz"
 		}
 	}
 
