@@ -52,7 +52,6 @@ func main() {
 		fmt.Fprintf(os.Stderr, "Error initializing pricing cache: %v\n", err)
 		os.Exit(1)
 	}
-	defer db.Close()
 
 	lookupEngine, err := lookup.NewEngine(lookup.Config{DB: db})
 	if err != nil {
@@ -60,6 +59,7 @@ func main() {
 		fmt.Fprintf(os.Stderr, "Error creating lookup engine: %v\n", err)
 		os.Exit(1)
 	}
+	defer db.Close()
 
 	// Register handlers.
 	registry := handlers.NewRegistry()
