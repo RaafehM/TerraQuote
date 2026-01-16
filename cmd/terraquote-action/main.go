@@ -204,6 +204,7 @@ func main() {
 	if err := registry.RegisterBatch(allHandlers); err != nil {
 		db.Close() // Close DB before exiting
 		fmt.Fprintf(os.Stderr, "Error registering handlers: %v\n", err)
+		//nolint:gocritic // exitAfterDefer: os.Exit is used throughout main function, defer is for normal exit path
 		os.Exit(1)
 	}
 

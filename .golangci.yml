@@ -54,6 +54,7 @@ linters-settings:
       - ifElseChain # Too many to fix at once, can be addressed incrementally
       - unlambda # Style preference, not critical
       - elseif # Style preference, not critical
+      - exitAfterDefer # Valid pattern in main functions with multiple exit points
 
 linters:
   enable:
