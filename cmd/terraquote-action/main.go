@@ -201,6 +201,7 @@ func main() {
 		gcp.NewBigQueryHandler(),
 	}
 	if err := registry.RegisterBatch(allHandlers); err != nil {
+		db.Close() // Close DB before exiting
 		fmt.Fprintf(os.Stderr, "Error registering handlers: %v\n", err)
 		os.Exit(1)
 	}
