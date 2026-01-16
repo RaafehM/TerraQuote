@@ -3,7 +3,6 @@ package integration
 
 import (
 	"context"
-	"fmt"
 	"os"
 	"path/filepath"
 	"testing"
@@ -29,7 +28,7 @@ func NewTestHelper(t *testing.T) *TestHelper {
 
 	// Create cache database in temp directory.
 	cachePath := filepath.Join(tmpDir, "pricing.db")
-	db, err := cache.NewDB(cachePath)
+	db, err := cache.NewDB(cache.Config{DBPath: cachePath})
 	if err != nil {
 		t.Fatalf("failed to create test cache: %v", err)
 	}
