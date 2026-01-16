@@ -498,7 +498,7 @@ func applyEnvOverrides(config *Config) {
 	}
 
 	if autoSync := os.Getenv("TERRAQUOTE_PRICING_AUTO_SYNC"); autoSync != "" {
-		config.Pricing.AutoSync = strings.ToLower(autoSync) == "true"
+		config.Pricing.AutoSync = strings.EqualFold(autoSync, "true")
 	}
 
 	if syncInterval := os.Getenv("TERRAQUOTE_PRICING_SYNC_INTERVAL"); syncInterval != "" {
@@ -519,7 +519,7 @@ func applyEnvOverrides(config *Config) {
 	}
 
 	if showDetails := os.Getenv("TERRAQUOTE_SHOW_DETAILS"); showDetails != "" {
-		config.Output.ShowDetails = strings.ToLower(showDetails) == "true"
+		config.Output.ShowDetails = strings.EqualFold(showDetails, "true")
 	}
 
 	// CI overrides.

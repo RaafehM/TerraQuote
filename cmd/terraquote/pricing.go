@@ -949,7 +949,7 @@ func runImportCUR(cmd *cobra.Command, args []string) error {
 		return fmt.Errorf("failed to marshal pricing file: %w", err)
 	}
 
-	if err := os.WriteFile(importCurOutputFlag, data, 0600); err != nil {
+	if err := os.WriteFile(importCurOutputFlag, data, 0o600); err != nil {
 		return fmt.Errorf("failed to write output file: %w", err)
 	}
 
@@ -993,7 +993,7 @@ func runImportAzure(cmd *cobra.Command, args []string) error {
 		return fmt.Errorf("failed to marshal pricing file: %w", err)
 	}
 
-	if err := os.WriteFile(importAzureOutputFlag, data, 0600); err != nil {
+	if err := os.WriteFile(importAzureOutputFlag, data, 0o600); err != nil {
 		return fmt.Errorf("failed to write output file: %w", err)
 	}
 
@@ -1037,7 +1037,7 @@ func runImportGCP(cmd *cobra.Command, args []string) error {
 		return fmt.Errorf("failed to marshal pricing file: %w", err)
 	}
 
-	if err := os.WriteFile(importGCPOutputFlag, data, 0600); err != nil {
+	if err := os.WriteFile(importGCPOutputFlag, data, 0o600); err != nil {
 		return fmt.Errorf("failed to write output file: %w", err)
 	}
 
