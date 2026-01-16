@@ -17,6 +17,7 @@ import (
 	"github.com/raafeh/terraquote/internal/parser"
 	"github.com/raafeh/terraquote/internal/pricing/cache"
 	"github.com/raafeh/terraquote/internal/pricing/lookup"
+	"github.com/raafeh/terraquote/internal/validation"
 	"github.com/spf13/cobra"
 )
 
@@ -75,11 +76,20 @@ func runCheck(cmd *cobra.Command, args []string) error {
 		path = args[0]
 	}
 
-	// Validate path.
-	info, err := os.Stat(path)
-	if os.IsNotExist(err) {
-		return fmt.Errorf("path not found: %s", path)
+	// Validate and sanitize path.
+	validatedPath, err := validation.ValidateFilePathAllowAbsolute(path)
+	if err != nil {
+		return fmt.Errorf("invalid path: %w", err)
 	}
+
+	// Validate path exists.
+	info, err := os.Stat(validatedPath)
+	if os.IsNotExist(err) {
+		return fmt.Errorf("path not found: %s", validatedPath)
+	}
+
+	// Use validated path for further operations.
+	path = validatedPath
 
 	// Determine if path is file or directory.
 	var hclFiles []*hcl.File
