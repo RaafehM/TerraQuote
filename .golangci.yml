@@ -58,6 +58,9 @@ linters-settings:
       - rangeValCopy # Performance suggestion, can be optimized later
       - deferInLoop # Can be addressed if it causes actual issues
       - unnamedResult # Style preference
+      - octalLiteral # Style preference (0o644 vs 0644), can be fixed incrementally
+      - equalFold # Style preference, can be fixed incrementally
+      - emptyStringTest # Style preference, can be fixed incrementally
 
 linters:
   enable:
