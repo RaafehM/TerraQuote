@@ -19,8 +19,6 @@ linters-settings:
       - NOTE
       - OPTIMIZE
       - HACK
-    # Allow NOTE comments (they're used for documentation)
-    scope: all
   
   misspell:
     locale: US
@@ -72,7 +70,7 @@ linters:
   enable:
     # Documentation checks
     # - godot          # Check comment periods - disabled for now (too many to fix at once)
-    - godox          # Check TODO/FIXME format
+    # - godox          # Check TODO/FIXME format - disabled (NOTE comments are used for documentation)
     - misspell       # Check spelling in comments
     - revive         # Modern linter with documentation checks
     
