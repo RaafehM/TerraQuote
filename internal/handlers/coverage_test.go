@@ -110,15 +110,15 @@ func TestCoverageTracker_CalculateCoverage(t *testing.T) {
 			tracker := NewCoverageTracker()
 			tt.trackResources(tracker)
 
-		coverage := tracker.CalculateCoverage()
-		// Use approximate comparison for floating point values.
-		diff := coverage - tt.wantCoverage
-		if diff < 0 {
-			diff = -diff
-		}
-		if diff > 0.0001 {
-			t.Errorf("CalculateCoverage() = %v, want %v (diff: %v)", coverage, tt.wantCoverage, diff)
-		}
+			coverage := tracker.CalculateCoverage()
+			// Use approximate comparison for floating point values.
+			diff := coverage - tt.wantCoverage
+			if diff < 0 {
+				diff = -diff
+			}
+			if diff > 0.0001 {
+				t.Errorf("CalculateCoverage() = %v, want %v (diff: %v)", coverage, tt.wantCoverage, diff)
+			}
 		})
 	}
 }

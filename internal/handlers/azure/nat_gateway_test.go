@@ -82,9 +82,8 @@ func TestNATGatewayHandler_EstimateCost(t *testing.T) {
 			wantConfidence: handlers.ConfidenceEstimate,
 		},
 		{
-			name: "Missing location (uses default)",
-			resourceConfig: map[string]interface{}{
-			},
+			name:           "Missing location (uses default)",
+			resourceConfig: map[string]interface{}{},
 			wantFound:      true,
 			wantCost:       32.85,
 			wantConfidence: handlers.ConfidenceEstimate,

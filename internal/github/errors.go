@@ -75,10 +75,10 @@ func HandleAPIError(err error, resp *github.Response) error {
 		rateLimitInfo := extractRateLimitInfo(resp)
 		if rateLimitInfo != nil && rateLimitInfo.Remaining == 0 {
 			return &APIError{
-				Message:      "GitHub API rate limit exceeded",
-				StatusCode:   resp.StatusCode,
+				Message:       "GitHub API rate limit exceeded",
+				StatusCode:    resp.StatusCode,
 				RateLimitInfo: rateLimitInfo,
-				Err:          ErrRateLimitExceeded,
+				Err:           ErrRateLimitExceeded,
 			}
 		}
 	}

@@ -63,7 +63,7 @@ func TestEvaluator_EvaluateThresholds(t *testing.T) {
 			thresholdConfig: &config.ThresholdConfig{
 				Default: config.ThresholdRule{
 					PercentageIncrease: 25.0,
-					Action:            "fail",
+					Action:             "fail",
 				},
 			},
 			baseline: &Baseline{
@@ -80,7 +80,7 @@ func TestEvaluator_EvaluateThresholds(t *testing.T) {
 			thresholdConfig: &config.ThresholdConfig{
 				Default: config.ThresholdRule{
 					PercentageIncrease: 25.0,
-					Action:            "fail",
+					Action:             "fail",
 				},
 			},
 			baseline: &Baseline{

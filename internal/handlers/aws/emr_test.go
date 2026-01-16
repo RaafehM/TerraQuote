@@ -66,7 +66,7 @@ func TestEMRHandler_EstimateCost(t *testing.T) {
 			name: "valid EMR cluster with master and core instances",
 			resourceConfig: map[string]interface{}{
 				"master_instance_type": "m5.xlarge",
-				"core_instance_type":  "m5.large",
+				"core_instance_type":   "m5.large",
 				"core_instance_count":  3,
 				"region":               "us-east-1",
 			},
@@ -80,7 +80,7 @@ func TestEMRHandler_EstimateCost(t *testing.T) {
 					"instance_type": "m5.xlarge",
 				},
 				"core_instance_group": map[string]interface{}{
-					"instance_type": "m5.large",
+					"instance_type":  "m5.large",
 					"instance_count": 2,
 				},
 				"region": "us-east-1",
@@ -97,8 +97,8 @@ func TestEMRHandler_EstimateCost(t *testing.T) {
 						"instance_type": "m5.xlarge",
 					},
 					map[string]interface{}{
-						"instance_role": "core",
-						"instance_type": "m5.large",
+						"instance_role":  "core",
+						"instance_type":  "m5.large",
 						"instance_count": 4,
 					},
 				},
@@ -111,11 +111,11 @@ func TestEMRHandler_EstimateCost(t *testing.T) {
 			name: "EMR cluster with task instances",
 			resourceConfig: map[string]interface{}{
 				"master_instance_type": "m5.xlarge",
-				"core_instance_type":  "m5.large",
+				"core_instance_type":   "m5.large",
 				"core_instance_count":  2,
-				"task_instance_type":  "m5.large",
+				"task_instance_type":   "m5.large",
 				"task_instance_count":  2,
-				"region":              "us-east-1",
+				"region":               "us-east-1",
 			},
 			wantCost:       0.0,
 			wantConfidence: handlers.ConfidenceEstimate,
@@ -124,7 +124,7 @@ func TestEMRHandler_EstimateCost(t *testing.T) {
 			name: "missing master_instance_type",
 			resourceConfig: map[string]interface{}{
 				"core_instance_type": "m5.large",
-				"region":            "us-east-1",
+				"region":             "us-east-1",
 			},
 			wantCost:       0.0,
 			wantConfidence: handlers.ConfidenceUnknown,
@@ -133,7 +133,7 @@ func TestEMRHandler_EstimateCost(t *testing.T) {
 			name: "missing core_instance_type",
 			resourceConfig: map[string]interface{}{
 				"master_instance_type": "m5.xlarge",
-				"region":              "us-east-1",
+				"region":               "us-east-1",
 			},
 			wantCost:       0.0,
 			wantConfidence: handlers.ConfidenceUnknown,
@@ -142,7 +142,7 @@ func TestEMRHandler_EstimateCost(t *testing.T) {
 			name: "missing region defaults to us-east-1",
 			resourceConfig: map[string]interface{}{
 				"master_instance_type": "m5.xlarge",
-				"core_instance_type":  "m5.large",
+				"core_instance_type":   "m5.large",
 				"core_instance_count":  2,
 			},
 			wantCost:       0.0,
@@ -208,7 +208,7 @@ func TestEMRHandler_extractMasterInstanceType(t *testing.T) {
 				"instance_groups": []interface{}{
 					map[string]interface{}{
 						"instance_role": "master",
-						"instance_type":  "m5.xlarge",
+						"instance_type": "m5.xlarge",
 					},
 				},
 			},
@@ -257,7 +257,7 @@ func TestEMRHandler_extractCoreInstanceTypeAndCount(t *testing.T) {
 			name: "core_instance_type from core_instance_group",
 			resourceConfig: map[string]interface{}{
 				"core_instance_group": map[string]interface{}{
-					"instance_type": "m5.xlarge",
+					"instance_type":  "m5.xlarge",
 					"instance_count": 2,
 				},
 			},
@@ -269,8 +269,8 @@ func TestEMRHandler_extractCoreInstanceTypeAndCount(t *testing.T) {
 			resourceConfig: map[string]interface{}{
 				"instance_groups": []interface{}{
 					map[string]interface{}{
-						"instance_role": "core",
-						"instance_type": "m5.large",
+						"instance_role":  "core",
+						"instance_type":  "m5.large",
 						"instance_count": 4,
 					},
 				},
@@ -320,7 +320,7 @@ func TestEMRHandler_extractTaskInstanceTypeAndCount(t *testing.T) {
 			name: "task_instance_type from task_instance_group",
 			resourceConfig: map[string]interface{}{
 				"task_instance_group": map[string]interface{}{
-					"instance_type": "m5.xlarge",
+					"instance_type":  "m5.xlarge",
 					"instance_count": 3,
 				},
 			},
@@ -332,8 +332,8 @@ func TestEMRHandler_extractTaskInstanceTypeAndCount(t *testing.T) {
 			resourceConfig: map[string]interface{}{
 				"instance_groups": []interface{}{
 					map[string]interface{}{
-						"instance_role": "task",
-						"instance_type": "m5.large",
+						"instance_role":  "task",
+						"instance_type":  "m5.large",
 						"instance_count": 5,
 					},
 				},

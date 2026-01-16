@@ -67,8 +67,8 @@ func TestEBSHandler_EstimateCost(t *testing.T) {
 		{
 			name: "valid EBS volume with pricing found",
 			resourceConfig: map[string]interface{}{
-				"type": "gp3",
-				"size": 100,
+				"type":   "gp3",
+				"size":   100,
 				"region": "us-east-1",
 			},
 			wantFound:      true,
@@ -120,8 +120,8 @@ func TestEBSHandler_EstimateCost(t *testing.T) {
 		{
 			name: "region from availability_zone",
 			resourceConfig: map[string]interface{}{
-				"type":             "gp3",
-				"size":             100,
+				"type":              "gp3",
+				"size":              100,
 				"availability_zone": "us-west-2a",
 			},
 			wantFound:      false, // Pricing not in us-west-2

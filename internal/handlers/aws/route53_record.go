@@ -19,7 +19,7 @@ func NewRoute53RecordHandler() *Route53RecordHandler {
 	return &Route53RecordHandler{
 		BaseHandler: handlers.NewBaseHandlerWithUsageCostKeys(
 			"aws_route53_record",
-			[]string{}, // No usage keys needed
+			[]string{},          // No usage keys needed
 			[]string{"queries"}, // Query costs are usage-based
 		),
 	}

@@ -77,9 +77,9 @@ func TestCognitiveAccountHandler_EstimateCost(t *testing.T) {
 		{
 			name: "Cognitive Account with kind, SKU, and location",
 			resourceConfig: map[string]interface{}{
-				"location":  "eastus",
-				"kind":      "ComputerVision",
-				"sku_name":  "S0",
+				"location": "eastus",
+				"kind":     "ComputerVision",
+				"sku_name": "S0",
 			},
 			wantConfidence: handlers.ConfidenceUnknown,
 		},
@@ -103,7 +103,7 @@ func TestCognitiveAccountHandler_EstimateCost(t *testing.T) {
 		{
 			name:           "Cognitive Account with minimal config",
 			resourceConfig: map[string]interface{}{},
-			wantConfidence:  handlers.ConfidenceUnknown,
+			wantConfidence: handlers.ConfidenceUnknown,
 		},
 	}
 

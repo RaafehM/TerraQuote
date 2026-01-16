@@ -421,12 +421,12 @@ func (c *Calculator) extractProviderInfo(resourceType string, resourceConfig map
 func (c *Calculator) mapResourceTypeToService(resourceType string) string {
 	// Map common resource types to service names.
 	serviceMap := map[string]string{
-		"aws_s3_bucket":        "s3",
-		"aws_lambda_function":  "lambda",
-		"aws_dynamodb_table":   "dynamodb",
-		"aws_db_instance":      "rds",
-		"aws_instance":         "ec2",
-		"aws_ebs_volume":       "ebs",
+		"aws_s3_bucket":           "s3",
+		"aws_lambda_function":     "lambda",
+		"aws_dynamodb_table":      "dynamodb",
+		"aws_db_instance":         "rds",
+		"aws_instance":            "ec2",
+		"aws_ebs_volume":          "ebs",
 		"azurerm_storage_account": "storage",
 		"azurerm_virtual_machine": "vm",
 		"google_storage_bucket":   "storage",

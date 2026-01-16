@@ -29,12 +29,12 @@ func TestAPIError(t *testing.T) {
 
 func TestHandleAPIError(t *testing.T) {
 	tests := []struct {
-		name        string
-		err         error
-		resp        *http.Response
-		wantErr     bool
-		errType     error
-		checkFunc   func(error) bool
+		name      string
+		err       error
+		resp      *http.Response
+		wantErr   bool
+		errType   error
+		checkFunc func(error) bool
 	}{
 		{
 			name:    "nil error",

@@ -75,9 +75,9 @@ func TestPublicIPHandler_EstimateCost(t *testing.T) {
 		{
 			name: "Basic SKU Public IP (free)",
 			resourceConfig: map[string]interface{}{
-				"sku":             "Basic",
+				"sku":               "Basic",
 				"allocation_method": "Static",
-				"location":        "eastus",
+				"location":          "eastus",
 			},
 			wantFound:      true,
 			wantCost:       0,
@@ -86,9 +86,9 @@ func TestPublicIPHandler_EstimateCost(t *testing.T) {
 		{
 			name: "Standard Static Public IP",
 			resourceConfig: map[string]interface{}{
-				"sku":             "Standard",
+				"sku":               "Standard",
 				"allocation_method": "Static",
-				"location":        "eastus",
+				"location":          "eastus",
 			},
 			wantFound:      true,
 			wantCost:       3.65, // $0.005/hour * 730 hours/month
@@ -97,9 +97,9 @@ func TestPublicIPHandler_EstimateCost(t *testing.T) {
 		{
 			name: "Standard Dynamic Public IP",
 			resourceConfig: map[string]interface{}{
-				"sku":             "Standard",
+				"sku":               "Standard",
 				"allocation_method": "Dynamic",
-				"location":        "eastus",
+				"location":          "eastus",
 			},
 			wantFound:      true,
 			wantCost:       3.65, // $0.005/hour * 730 hours/month (conservative estimate)
@@ -117,7 +117,7 @@ func TestPublicIPHandler_EstimateCost(t *testing.T) {
 		{
 			name: "Missing location (uses default)",
 			resourceConfig: map[string]interface{}{
-				"sku":             "Standard",
+				"sku":               "Standard",
 				"allocation_method": "Static",
 			},
 			wantFound:      true,

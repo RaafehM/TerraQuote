@@ -68,9 +68,9 @@ thresholds:
 			want: &Config{
 				Thresholds: ThresholdConfig{
 					Default: ThresholdRule{
-						MonthlyIncrease:   500,
+						MonthlyIncrease:    500,
 						PercentageIncrease: 25,
-						Action:           "fail",
+						Action:             "fail",
 					},
 					Environments: map[string]ThresholdRule{
 						"production": {
@@ -149,10 +149,10 @@ ci:
 					Paths:        make(map[string]ThresholdRule),
 				},
 				Pricing: &PricingConfig{
-					CachePath:        "/tmp/cache.db",
-					DefaultProviders: []string{"aws", "azure"},
-					AutoSync:         true,
-					SyncInterval:     "24h",
+					CachePath:         "/tmp/cache.db",
+					DefaultProviders:  []string{"aws", "azure"},
+					AutoSync:          true,
+					SyncInterval:      "24h",
 					CustomPricingFile: "/tmp/custom.yaml",
 				},
 				Output: &OutputConfig{
@@ -181,7 +181,7 @@ ci:
 				tmpDir := t.TempDir()
 				customPricingFile := tmpDir + "/custom.yaml"
 				usageFile := tmpDir + "/usage.yaml"
-				
+
 				// Create empty files
 				if err := os.WriteFile(customPricingFile, []byte(""), 0644); err != nil {
 					t.Fatalf("failed to create custom pricing file: %v", err)
@@ -189,12 +189,12 @@ ci:
 				if err := os.WriteFile(usageFile, []byte(""), 0644); err != nil {
 					t.Fatalf("failed to create usage file: %v", err)
 				}
-				
+
 				// Replace paths in YAML with temp paths
 				yaml := tt.yaml
 				yaml = strings.ReplaceAll(yaml, "/tmp/custom.yaml", customPricingFile)
 				yaml = strings.ReplaceAll(yaml, "/tmp/usage.yaml", usageFile)
-				
+
 				// Update expected config with temp paths
 				want := tt.want
 				if want != nil && want.Pricing != nil {
@@ -203,7 +203,7 @@ ci:
 				if want != nil && want.Usage != nil {
 					want.Usage.ProfilesFile = usageFile
 				}
-				
+
 				parser := NewParser()
 				got, err := parser.ParseYAML([]byte(yaml))
 				if (err != nil) != tt.wantErr {
@@ -217,7 +217,7 @@ ci:
 				}
 				return
 			}
-			
+
 			parser := NewParser()
 			got, err := parser.ParseYAML([]byte(tt.yaml))
 			if (err != nil) != tt.wantErr {

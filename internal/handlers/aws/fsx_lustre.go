@@ -279,4 +279,5 @@ func (h *FSxLustreHandler) extractRegion(resourceConfig map[string]interface{}) 
 
 	return ""
 }
+
 // Package aws provides AWS resource handlers for cost estimation.

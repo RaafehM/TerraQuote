@@ -62,7 +62,7 @@ func TestFSxOpenZFSHandler_EstimateCost(t *testing.T) {
 			name: "FSx OpenZFS with storage",
 			resourceConfig: map[string]interface{}{
 				"storage_capacity": 1024,
-				"region":          "us-east-1",
+				"region":           "us-east-1",
 			},
 			wantFound:      true,
 			wantCost:       0.16 * 1024, // $163.84 per month

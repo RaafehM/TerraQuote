@@ -117,7 +117,7 @@ func CreateBundle(sourceDBPath, outputDir, version string, entryCounts map[strin
 		return nil, fmt.Errorf("failed to marshal metadata: %w", err)
 	}
 
-	if err := os.WriteFile(metadataPath, metadataJSON, 0644); err != nil {
+	if err := os.WriteFile(metadataPath, metadataJSON, 0600); err != nil {
 		return nil, fmt.Errorf("failed to write metadata file: %w", err)
 	}
 

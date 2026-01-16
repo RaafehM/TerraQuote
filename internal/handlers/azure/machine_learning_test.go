@@ -91,7 +91,7 @@ func TestMachineLearningWorkspaceHandler_EstimateCost(t *testing.T) {
 		{
 			name:           "Machine Learning Workspace with minimal config",
 			resourceConfig: map[string]interface{}{},
-			wantConfidence:  handlers.ConfidenceUnknown,
+			wantConfidence: handlers.ConfidenceUnknown,
 		},
 	}
 

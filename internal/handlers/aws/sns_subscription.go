@@ -19,7 +19,7 @@ func NewSNSSubscriptionHandler() *SNSSubscriptionHandler {
 	return &SNSSubscriptionHandler{
 		BaseHandler: handlers.NewBaseHandlerWithUsageCostKeys(
 			"aws_sns_topic_subscription",
-			[]string{}, // No usage keys needed - costs come from topic
+			[]string{},           // No usage keys needed - costs come from topic
 			[]string{"messages"}, // Usage cost key for reference
 		),
 	}

@@ -7,9 +7,9 @@ import (
 
 func TestParser_ParseYAML(t *testing.T) {
 	tests := []struct {
-		name    string
-		data    string
-		wantErr bool
+		name     string
+		data     string
+		wantErr  bool
 		validate func(*testing.T, *PricingFile)
 	}{
 		{
@@ -167,9 +167,9 @@ overrides:
 
 func TestParser_ParseJSON(t *testing.T) {
 	tests := []struct {
-		name    string
-		data    string
-		wantErr bool
+		name     string
+		data     string
+		wantErr  bool
 		validate func(*testing.T, *PricingFile)
 	}{
 		{
@@ -238,9 +238,9 @@ func TestParser_validateOverride(t *testing.T) {
 	parser := NewParser()
 
 	tests := []struct {
-		name    string
+		name     string
 		override Override
-		wantErr bool
+		wantErr  bool
 	}{
 		{
 			name: "valid override",

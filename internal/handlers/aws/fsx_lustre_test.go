@@ -97,10 +97,10 @@ func TestFSxLustreHandler_EstimateCost(t *testing.T) {
 		{
 			name: "FSx Lustre PERSISTENT_1 with throughput",
 			resourceConfig: map[string]interface{}{
-				"deployment_type":                "PERSISTENT_1",
-				"storage_capacity":               1200,
-				"per_unit_storage_throughput":   200,
-				"region": "us-east-1",
+				"deployment_type":             "PERSISTENT_1",
+				"storage_capacity":            1200,
+				"per_unit_storage_throughput": 200,
+				"region":                      "us-east-1",
 			},
 			wantFound:      true,
 			wantCost:       0.148*1200 + 0.0001*240, // Storage + throughput (200 * 1200 / 1000 = 240 MB/s)

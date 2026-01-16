@@ -134,7 +134,7 @@ func TestEKSHandler_EstimateCost_NodeGroup(t *testing.T) {
 			resourceConfig: map[string]interface{}{
 				"instance_type": "t3.medium",
 				"desired_size":  3,
-				"region":       "us-east-1",
+				"region":        "us-east-1",
 			},
 			wantFound:      true,
 			wantCost:       0.0416 * 730 * 3, // 3 nodes

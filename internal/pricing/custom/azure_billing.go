@@ -139,20 +139,20 @@ func (i *AzureBillingImporter) ImportFromJSONReader(reader io.Reader) (*PricingF
 
 // azureCSVColumnIndices holds the indices of required columns in Azure billing CSV.
 type azureCSVColumnIndices struct {
-	meterID         int
-	meterName       int
-	unitOfMeasure   int
-	unitPrice       int
+	meterID          int
+	meterName        int
+	unitOfMeasure    int
+	unitPrice        int
 	resourceLocation int
 }
 
 // findCSVColumnIndices finds the indices of required columns in the header.
 func (i *AzureBillingImporter) findCSVColumnIndices(header []string) azureCSVColumnIndices {
 	indices := azureCSVColumnIndices{
-		meterID:         -1,
-		meterName:       -1,
-		unitOfMeasure:   -1,
-		unitPrice:       -1,
+		meterID:          -1,
+		meterName:        -1,
+		unitOfMeasure:    -1,
+		unitPrice:        -1,
 		resourceLocation: -1,
 	}
 

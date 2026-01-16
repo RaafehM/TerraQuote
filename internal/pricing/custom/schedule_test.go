@@ -9,9 +9,9 @@ func TestScheduleEvaluator_EvaluateSchedule(t *testing.T) {
 	evaluator := NewScheduleEvaluator()
 
 	tests := []struct {
-		name     string
-		schedule []PricingScheduleEntry
-		date     time.Time
+		name      string
+		schedule  []PricingScheduleEntry
+		date      time.Time
 		wantPrice float64
 		wantFound bool
 	}{
@@ -28,7 +28,7 @@ func TestScheduleEvaluator_EvaluateSchedule(t *testing.T) {
 					Price: 0.0104,
 				},
 			},
-			date:     time.Date(2025, 3, 15, 0, 0, 0, 0, time.UTC),
+			date:      time.Date(2025, 3, 15, 0, 0, 0, 0, time.UTC),
 			wantPrice: 0.008,
 			wantFound: true,
 		},
@@ -45,7 +45,7 @@ func TestScheduleEvaluator_EvaluateSchedule(t *testing.T) {
 					Price: 0.0104,
 				},
 			},
-			date:     time.Date(2025, 8, 15, 0, 0, 0, 0, time.UTC),
+			date:      time.Date(2025, 8, 15, 0, 0, 0, 0, time.UTC),
 			wantPrice: 0.0104,
 			wantFound: true,
 		},
@@ -57,7 +57,7 @@ func TestScheduleEvaluator_EvaluateSchedule(t *testing.T) {
 					Price: 0.008,
 				},
 			},
-			date:     time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC),
+			date:      time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC),
 			wantPrice: 0.008,
 			wantFound: true,
 		},
@@ -69,7 +69,7 @@ func TestScheduleEvaluator_EvaluateSchedule(t *testing.T) {
 					Price: 0.008,
 				},
 			},
-			date:     time.Date(2024, 12, 31, 0, 0, 0, 0, time.UTC),
+			date:      time.Date(2024, 12, 31, 0, 0, 0, 0, time.UTC),
 			wantPrice: 0,
 			wantFound: false,
 		},
@@ -82,14 +82,14 @@ func TestScheduleEvaluator_EvaluateSchedule(t *testing.T) {
 					Price: 0.008,
 				},
 			},
-			date:     time.Date(2025, 7, 1, 0, 0, 0, 0, time.UTC),
+			date:      time.Date(2025, 7, 1, 0, 0, 0, 0, time.UTC),
 			wantPrice: 0,
 			wantFound: false,
 		},
 		{
-			name:     "empty schedule",
-			schedule: []PricingScheduleEntry{},
-			date:     time.Date(2025, 3, 15, 0, 0, 0, 0, time.UTC),
+			name:      "empty schedule",
+			schedule:  []PricingScheduleEntry{},
+			date:      time.Date(2025, 3, 15, 0, 0, 0, 0, time.UTC),
 			wantPrice: 0,
 			wantFound: false,
 		},

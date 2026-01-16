@@ -143,7 +143,7 @@ func (ct *CoverageTracker) GenerateReport() *CoverageReport {
 		CoveragePercentage: coveragePercentage,
 		SupportedTypes:     supportedTypes,
 		UnsupportedTypes:   unsupportedTypes,
-		ProviderBreakdown:   providerBreakdown,
+		ProviderBreakdown:  providerBreakdown,
 	}
 }
 

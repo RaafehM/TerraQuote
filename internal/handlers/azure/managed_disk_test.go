@@ -61,9 +61,9 @@ func TestManagedDiskHandler_EstimateCost(t *testing.T) {
 		{
 			name: "Managed disk with all attributes",
 			resourceConfig: map[string]interface{}{
-				"location":            "eastus",
+				"location":             "eastus",
 				"storage_account_type": "Premium_LRS",
-				"disk_size_gb":        128,
+				"disk_size_gb":         128,
 			},
 			wantConfidence: handlers.ConfidenceUnknown, // Will be unknown if pricing not found
 			wantError:      false,
@@ -80,7 +80,7 @@ func TestManagedDiskHandler_EstimateCost(t *testing.T) {
 		{
 			name: "Managed disk without disk_size_gb",
 			resourceConfig: map[string]interface{}{
-				"location":            "eastus",
+				"location":             "eastus",
 				"storage_account_type": "Premium_LRS",
 			},
 			wantConfidence: handlers.ConfidenceUnknown,
@@ -89,9 +89,9 @@ func TestManagedDiskHandler_EstimateCost(t *testing.T) {
 		{
 			name: "UltraSSD disk",
 			resourceConfig: map[string]interface{}{
-				"location":            "eastus",
+				"location":             "eastus",
 				"storage_account_type": "UltraSSD_LRS",
-				"disk_size_gb":        256,
+				"disk_size_gb":         256,
 			},
 			wantConfidence: handlers.ConfidenceUnknown,
 			wantError:      false,

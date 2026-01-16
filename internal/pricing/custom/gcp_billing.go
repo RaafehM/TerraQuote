@@ -101,11 +101,11 @@ func (i *GCPBillingImporter) ImportFromCSVReader(reader io.Reader) (*PricingFile
 
 // gcpColumnIndices holds the indices of required columns in GCP billing CSV.
 type gcpColumnIndices struct {
-	skuID        int
-	skuDesc      int
-	unitPrice    int
-	currency     int
-	region       int
+	skuID     int
+	skuDesc   int
+	unitPrice int
+	currency  int
+	region    int
 }
 
 // findColumnIndices finds the indices of required columns in the header.

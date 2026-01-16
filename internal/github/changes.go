@@ -22,7 +22,7 @@ type ChangeThreshold struct {
 func DefaultChangeThreshold() ChangeThreshold {
 	return ChangeThreshold{
 		AbsoluteThreshold: 50.0,
-		PercentThreshold:   10.0,
+		PercentThreshold:  10.0,
 	}
 }
 

@@ -105,8 +105,8 @@ func TestOpenSearchHandler_EstimateCost(t *testing.T) {
 				},
 				"ebs_options": map[string]interface{}{
 					"ebs_enabled": true,
-					"volume_size":  100,
-					"volume_type":  "gp3",
+					"volume_size": 100,
+					"volume_type": "gp3",
 				},
 				"region": "us-east-1",
 			},
@@ -265,7 +265,7 @@ func TestOpenSearchHandler_extractStorageGB(t *testing.T) {
 			resourceConfig: map[string]interface{}{
 				"ebs_options": map[string]interface{}{
 					"ebs_enabled": true,
-					"volume_size":  100,
+					"volume_size": 100,
 				},
 			},
 			want: 100,
@@ -275,7 +275,7 @@ func TestOpenSearchHandler_extractStorageGB(t *testing.T) {
 			resourceConfig: map[string]interface{}{
 				"ebs_options": map[string]interface{}{
 					"ebs_enabled": false,
-					"volume_size":  100,
+					"volume_size": 100,
 				},
 			},
 			want: 0,

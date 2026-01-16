@@ -261,7 +261,6 @@ func formatConfidenceForGitLab(confidence handlers.Confidence) string {
 	}
 }
 
-
 // formatThresholdStatus formats the threshold status section.
 func (f *GitLabFormatter) formatThresholdStatus(w io.Writer) {
 	eval := f.thresholdEval
@@ -344,4 +343,3 @@ func (f *GitLabFormatter) formatThresholdStatus(w io.Writer) {
 		fmt.Fprintf(w, "\n")
 	}
 }
-

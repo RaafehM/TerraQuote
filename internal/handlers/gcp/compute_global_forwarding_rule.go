@@ -80,7 +80,6 @@ func (h *ComputeGlobalForwardingRuleHandler) EstimateCost(ctx context.Context, r
 	}, nil
 }
 
-
 // extractRegion extracts the GCP region from the resource configuration.
 func (h *ComputeGlobalForwardingRuleHandler) extractRegion(resourceConfig map[string]interface{}) string {
 	// Try region attribute first.

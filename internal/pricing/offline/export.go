@@ -160,7 +160,7 @@ func (e *Exporter) Export(ctx context.Context, config ExportConfig) error {
 		return fmt.Errorf("failed to marshal metadata: %w", err)
 	}
 
-	if err := os.WriteFile(metadataPath, metadataJSON, 0644); err != nil {
+	if err := os.WriteFile(metadataPath, metadataJSON, 0600); err != nil {
 		return fmt.Errorf("failed to write metadata file: %w", err)
 	}
 

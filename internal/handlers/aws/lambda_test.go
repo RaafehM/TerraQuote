@@ -234,36 +234,36 @@ func TestLambdaHandler_calculateMonthlyCost(t *testing.T) {
 	handler := NewLambdaHandler()
 
 	tests := []struct {
-		name        string
-		amount      float64
-		unit        string
+		name         string
+		amount       float64
+		unit         string
 		memorySizeMB int
-		want        float64
-		description string
+		want         float64
+		description  string
 	}{
 		{
-			name:        "per GB-second pricing",
-			amount:      0.0000166667,
-			unit:        "GB-Second",
+			name:         "per GB-second pricing",
+			amount:       0.0000166667,
+			unit:         "GB-Second",
 			memorySizeMB: 128,
-			want:        0.0000166667 * (128.0 / 1024.0) * 2592000, // ~$5.40
-			description: "Standard Lambda pricing per GB-second",
+			want:         0.0000166667 * (128.0 / 1024.0) * 2592000, // ~$5.40
+			description:  "Standard Lambda pricing per GB-second",
 		},
 		{
-			name:        "per GB-month pricing",
-			amount:      0.20,
-			unit:        "GB-Mo",
+			name:         "per GB-month pricing",
+			amount:       0.20,
+			unit:         "GB-Mo",
 			memorySizeMB: 256,
-			want:        0.20 * (256.0 / 1024.0), // $0.05
-			description: "Lambda pricing per GB-month",
+			want:         0.20 * (256.0 / 1024.0), // $0.05
+			description:  "Lambda pricing per GB-month",
 		},
 		{
-			name:        "unknown unit defaults to per GB-second",
-			amount:      0.0000166667,
-			unit:        "Unknown",
+			name:         "unknown unit defaults to per GB-second",
+			amount:       0.0000166667,
+			unit:         "Unknown",
 			memorySizeMB: 128,
-			want:        0.0000166667 * (128.0 / 1024.0) * 2592000,
-			description: "Unknown unit defaults to per GB-second",
+			want:         0.0000166667 * (128.0 / 1024.0) * 2592000,
+			description:  "Unknown unit defaults to per GB-second",
 		},
 	}
 
@@ -282,28 +282,28 @@ func TestLambdaHandler_estimateBaseCost(t *testing.T) {
 	handler := NewLambdaHandler()
 
 	tests := []struct {
-		name        string
+		name         string
 		memorySizeMB int
-		want        float64
-		description string
+		want         float64
+		description  string
 	}{
 		{
-			name:        "128MB memory",
+			name:         "128MB memory",
 			memorySizeMB: 128,
-			want:        0.0000166667 * (128.0 / 1024.0) * 2592000, // ~$5.40
-			description: "Base cost for 128MB Lambda function",
+			want:         0.0000166667 * (128.0 / 1024.0) * 2592000, // ~$5.40
+			description:  "Base cost for 128MB Lambda function",
 		},
 		{
-			name:        "256MB memory",
+			name:         "256MB memory",
 			memorySizeMB: 256,
-			want:        0.0000166667 * (256.0 / 1024.0) * 2592000, // ~$10.80
-			description: "Base cost for 256MB Lambda function",
+			want:         0.0000166667 * (256.0 / 1024.0) * 2592000, // ~$10.80
+			description:  "Base cost for 256MB Lambda function",
 		},
 		{
-			name:        "512MB memory",
+			name:         "512MB memory",
 			memorySizeMB: 512,
-			want:        0.0000166667 * (512.0 / 1024.0) * 2592000, // ~$21.60
-			description: "Base cost for 512MB Lambda function",
+			want:         0.0000166667 * (512.0 / 1024.0) * 2592000, // ~$21.60
+			description:  "Base cost for 512MB Lambda function",
 		},
 	}
 

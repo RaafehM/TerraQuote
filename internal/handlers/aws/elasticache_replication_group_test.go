@@ -86,10 +86,10 @@ func TestElastiCacheReplicationGroupHandler_EstimateCost(t *testing.T) {
 		{
 			name: "valid ElastiCache replication group with pricing found",
 			resourceConfig: map[string]interface{}{
-				"node_type":         "cache.t3.micro",
-				"engine":            "redis",
+				"node_type":          "cache.t3.micro",
+				"engine":             "redis",
 				"num_cache_clusters": 2,
-				"region":            "us-east-1",
+				"region":             "us-east-1",
 			},
 			wantFound:      true,
 			wantCost:       0.017 * 730 * 2, // $24.82 per month (2 nodes)
@@ -98,11 +98,11 @@ func TestElastiCacheReplicationGroupHandler_EstimateCost(t *testing.T) {
 		{
 			name: "ElastiCache replication group with node groups",
 			resourceConfig: map[string]interface{}{
-				"node_type":            "cache.t3.micro",
-				"engine":               "redis",
-				"num_node_groups":      2,
+				"node_type":               "cache.t3.micro",
+				"engine":                  "redis",
+				"num_node_groups":         2,
 				"replicas_per_node_group": 1,
-				"region":               "us-east-1",
+				"region":                  "us-east-1",
 			},
 			wantFound:      true,
 			wantCost:       0.017 * 730 * 4, // $49.64 per month (2 node groups × 2 nodes each = 4 total)
@@ -111,9 +111,9 @@ func TestElastiCacheReplicationGroupHandler_EstimateCost(t *testing.T) {
 		{
 			name: "missing node_type",
 			resourceConfig: map[string]interface{}{
-				"engine":            "redis",
+				"engine":             "redis",
 				"num_cache_clusters": 2,
-				"region":            "us-east-1",
+				"region":             "us-east-1",
 			},
 			wantFound:      false,
 			wantCost:       0,
@@ -122,10 +122,10 @@ func TestElastiCacheReplicationGroupHandler_EstimateCost(t *testing.T) {
 		{
 			name: "node_type with no pricing found",
 			resourceConfig: map[string]interface{}{
-				"node_type":         "cache.r6g.xlarge",
-				"engine":            "redis",
+				"node_type":          "cache.r6g.xlarge",
+				"engine":             "redis",
 				"num_cache_clusters": 2,
-				"region":            "us-east-1",
+				"region":             "us-east-1",
 			},
 			wantFound:      false,
 			wantCost:       0,
@@ -134,9 +134,9 @@ func TestElastiCacheReplicationGroupHandler_EstimateCost(t *testing.T) {
 		{
 			name: "ElastiCache replication group without engine specified",
 			resourceConfig: map[string]interface{}{
-				"node_type":         "cache.t3.micro",
+				"node_type":          "cache.t3.micro",
 				"num_cache_clusters": 2,
-				"region":            "us-east-1",
+				"region":             "us-east-1",
 			},
 			wantFound:      true,
 			wantCost:       0.017 * 730 * 2,
@@ -209,7 +209,7 @@ func TestElastiCacheReplicationGroupHandler_extractTotalNodes(t *testing.T) {
 		{
 			name: "num_node_groups × replicas_per_node_group",
 			resourceConfig: map[string]interface{}{
-				"num_node_groups":       2,
+				"num_node_groups":         2,
 				"replicas_per_node_group": 1,
 			},
 			want: 4, // 2 node groups × (1 primary + 1 replica) = 4 nodes
@@ -217,7 +217,7 @@ func TestElastiCacheReplicationGroupHandler_extractTotalNodes(t *testing.T) {
 		{
 			name: "num_node_groups × replicas_per_node_group (more replicas)",
 			resourceConfig: map[string]interface{}{
-				"num_node_groups":       2,
+				"num_node_groups":         2,
 				"replicas_per_node_group": 2,
 			},
 			want: 6, // 2 node groups × (1 primary + 2 replicas) = 6 nodes

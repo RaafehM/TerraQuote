@@ -87,7 +87,7 @@ func TestDocumentDBHandler_EstimateCost(t *testing.T) {
 			name: "valid DocumentDB cluster with pricing found",
 			resourceConfig: map[string]interface{}{
 				"instance_class": "db.r5.large",
-				"region":        "us-east-1",
+				"region":         "us-east-1",
 			},
 			wantFound:      true,
 			wantCost:       0.277 * 730, // $202.21 per month (1 instance)
@@ -96,9 +96,9 @@ func TestDocumentDBHandler_EstimateCost(t *testing.T) {
 		{
 			name: "DocumentDB cluster with multiple instances",
 			resourceConfig: map[string]interface{}{
-				"instance_class":  "db.r5.large",
-				"instance_count":  "3",
-				"region":          "us-east-1",
+				"instance_class": "db.r5.large",
+				"instance_count": "3",
+				"region":         "us-east-1",
 			},
 			wantFound:      true,
 			wantCost:       0.277 * 730 * 3, // $606.63 per month (3 instances)
@@ -107,9 +107,9 @@ func TestDocumentDBHandler_EstimateCost(t *testing.T) {
 		{
 			name: "DocumentDB cluster with storage",
 			resourceConfig: map[string]interface{}{
-				"instance_class":   "db.r5.large",
+				"instance_class":    "db.r5.large",
 				"allocated_storage": 100,
-				"region":           "us-east-1",
+				"region":            "us-east-1",
 			},
 			wantFound:      true,
 			wantCost:       0.277*730 + 0.10*100, // Instance cost + storage cost
@@ -128,7 +128,7 @@ func TestDocumentDBHandler_EstimateCost(t *testing.T) {
 			name: "instance_class with no pricing found",
 			resourceConfig: map[string]interface{}{
 				"instance_class": "db.t3.xlarge",
-				"region":        "us-east-1",
+				"region":         "us-east-1",
 			},
 			wantFound:      false,
 			wantCost:       0,
@@ -288,7 +288,7 @@ func TestDocumentDBHandler_extractRegion(t *testing.T) {
 		{
 			name: "region from direct attribute takes precedence",
 			resourceConfig: map[string]interface{}{
-				"region":            "us-east-1",
+				"region":             "us-east-1",
 				"availability_zones": []interface{}{"us-west-2a"},
 			},
 			wantRegion: "us-east-1",

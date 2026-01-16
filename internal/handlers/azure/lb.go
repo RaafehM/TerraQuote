@@ -45,7 +45,7 @@ func (h *LoadBalancerHandler) EstimateCost(ctx context.Context, resourceConfig m
 		details := fmt.Sprintf("Load Balancer - SKU: Basic, Location: %s. Basic SKU is free", location)
 		return &handlers.Estimate{
 			Cost:       0,
-			Confidence:  handlers.ConfidenceExact,
+			Confidence: handlers.ConfidenceExact,
 			Source:     lookup.SourceBundled,
 			Details:    details,
 		}, nil

@@ -7,9 +7,9 @@ import (
 
 func TestCURImporter_ImportFromReader(t *testing.T) {
 	tests := []struct {
-		name    string
-		csvData string
-		wantErr bool
+		name     string
+		csvData  string
+		wantErr  bool
 		validate func(*testing.T, *PricingFile)
 	}{
 		{

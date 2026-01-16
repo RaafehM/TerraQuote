@@ -217,7 +217,7 @@ func TestSpotInstanceRequestHandler_EstimateCost_EdgeCases(t *testing.T) {
 		{
 			name: "region from availability zone",
 			resourceConfig: map[string]interface{}{
-				"instance_type":   "t3.micro",
+				"instance_type":     "t3.micro",
 				"availability_zone": "us-east-1a",
 			},
 			wantConfidence: handlers.ConfidenceUnknown,
@@ -302,7 +302,7 @@ func TestSpotInstanceRequestHandler_extractRegion(t *testing.T) {
 		{
 			name: "region from direct attribute takes precedence",
 			resourceConfig: map[string]interface{}{
-				"region":           "us-east-1",
+				"region":            "us-east-1",
 				"availability_zone": "us-west-2a",
 			},
 			wantRegion: "us-east-1",

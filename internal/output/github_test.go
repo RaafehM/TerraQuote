@@ -57,7 +57,7 @@ func TestGitHubFormatter_Format_WithChanges(t *testing.T) {
 		TotalCost:     100.0,
 		FixedCost:     100.0,
 		ProviderCosts: map[string]float64{"aws": 100.0},
-		Confidence:   handlers.ConfidenceExact,
+		Confidence:    handlers.ConfidenceExact,
 	}
 
 	var buf bytes.Buffer

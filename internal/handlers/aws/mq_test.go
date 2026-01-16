@@ -259,10 +259,10 @@ func TestMQHandler_calculateMonthlyCost(t *testing.T) {
 	handler := NewMQHandler()
 
 	tests := []struct {
-		name     string
-		amount   float64
-		unit     string
-		want     float64
+		name   string
+		amount float64
+		unit   string
+		want   float64
 	}{
 		{
 			name:   "hourly pricing",
