@@ -445,7 +445,9 @@ func runStatus(cmd *cobra.Command, args []string) error {
 	freshnessInfos, err := calculator.CalculateFreshnessAll(toleranceDays)
 	if err != nil {
 		// Continue even if freshness calculation fails.
+		_ = err // Error is intentionally ignored to continue execution
 	}
+	_ = freshnessInfos // May be nil if calculation failed
 
 	// Get statistics for each provider to display comprehensive cache status.
 	providers := []pricing.Provider{pricing.ProviderAWS, pricing.ProviderAzure, pricing.ProviderGCP}

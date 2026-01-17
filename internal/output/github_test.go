@@ -12,7 +12,7 @@ import (
 func TestNewGitHubFormatter(t *testing.T) {
 	formatter := NewGitHubFormatter()
 	if formatter == nil {
-		t.Error("NewGitHubFormatter() returned nil")
+		t.Fatal("NewGitHubFormatter() returned nil")
 	}
 	if formatter.significantChanges == nil {
 		t.Error("NewGitHubFormatter() significantChanges is nil")

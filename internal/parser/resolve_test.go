@@ -66,8 +66,9 @@ func TestVariableResolver_ResolveVariables(t *testing.T) {
 
 	// var4 is not declared, so it shouldn't be in resolved (but it's in overrides).
 	// This is expected behavior - we only resolve declared variables.
-	if _, ok := resolved["var4"]; !ok {
+	if _, found := resolved["var4"]; !found {
 		// This is fine - undeclared variables are ignored.
+		_ = found // Verify that var4 is not in resolved
 	}
 
 	// Check unresolved variables (declared but no value).

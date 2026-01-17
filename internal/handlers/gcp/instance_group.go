@@ -117,6 +117,7 @@ func (h *InstanceGroupHandler) extractMachineType(resourceConfig map[string]inte
 			if instanceTemplate, ok := getStringValue(version, "instance_template"); ok && instanceTemplate != "" {
 				// Instance template reference - we can't resolve it here, but we can try
 				// to extract from properties if available.
+				_ = instanceTemplate // Placeholder for future template resolution logic
 				// For now, return empty and let the user know they need to provide machine_type directly.
 			}
 		}

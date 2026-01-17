@@ -45,6 +45,9 @@ func (s *CommentService) CreateComment(ctx context.Context, mrIID int, body stri
 		s.client.GetProjectID(),
 		mrIID,
 		&gitlab.CreateMergeRequestNoteOptions{
+			// TODO: Migrate from github.com/xanzy/go-gitlab to gitlab.com/gitlab-org/api/client-go
+			// Replace gitlab.String() with gitlab.Ptr() in new client
+			//nolint:staticcheck // SA1019: gitlab.String is deprecated, use Ptr instead
 			Body: gitlab.String(body),
 		},
 		gitlab.WithContext(ctx),
@@ -71,6 +74,9 @@ func (s *CommentService) FindExistingComment(ctx context.Context, mrIID int) (*g
 		s.client.GetProjectID(),
 		mrIID,
 		&gitlab.ListMergeRequestNotesOptions{
+			// TODO: Migrate from github.com/xanzy/go-gitlab to gitlab.com/gitlab-org/api/client-go
+			// Replace gitlab.String() with gitlab.Ptr() in new client
+			//nolint:staticcheck // SA1019: gitlab.String is deprecated, use Ptr instead
 			Sort: gitlab.String("asc"),
 		},
 		gitlab.WithContext(ctx),
@@ -135,6 +141,9 @@ func (s *CommentService) UpdateMergeRequestNote(ctx context.Context, mrIID, note
 		mrIID,
 		noteID,
 		&gitlab.UpdateMergeRequestNoteOptions{
+			// TODO: Migrate from github.com/xanzy/go-gitlab to gitlab.com/gitlab-org/api/client-go
+			// Replace gitlab.String() with gitlab.Ptr() in new client
+			//nolint:staticcheck // SA1019: gitlab.String is deprecated, use Ptr instead
 			Body: gitlab.String(body),
 		},
 		gitlab.WithContext(ctx),
