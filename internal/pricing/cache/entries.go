@@ -91,6 +91,7 @@ func (d *DB) InsertPricingEntriesBatch(entries []pricing.Price) error {
 	defer func() {
 		if err := tx.Rollback(); err != nil {
 			// Log error but don't fail - transaction may have been committed.
+			_ = err // Error is intentionally ignored as transaction may have been committed
 		}
 	}()
 

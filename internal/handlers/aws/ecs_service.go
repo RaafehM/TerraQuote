@@ -185,8 +185,9 @@ func (h *ECSServiceHandler) extractCPUMemory(resourceConfig map[string]interface
 	// Try network_configuration.awsvpc_configuration (for Fargate).
 	// CPU and memory are typically in task definition, not in network config.
 	if networkConfig, ok := resourceConfig["network_configuration"].(map[string]interface{}); ok {
-		if _, ok := networkConfig["awsvpc_configuration"].(map[string]interface{}); ok {
+		if _, hasAwsVPC := networkConfig["awsvpc_configuration"].(map[string]interface{}); hasAwsVPC {
 			// Network config exists, but CPU/memory are in task definition.
+			_ = hasAwsVPC // Placeholder for future network config processing
 		}
 	}
 

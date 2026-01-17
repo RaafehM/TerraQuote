@@ -7,6 +7,9 @@ import (
 	"os"
 	"strings"
 
+	"golang.org/x/text/cases"
+	"golang.org/x/text/language"
+
 	"github.com/raafeh/terraquote/internal/config"
 	"github.com/raafeh/terraquote/internal/estimate"
 	"github.com/raafeh/terraquote/internal/handlers"
@@ -876,7 +879,7 @@ func runUsageComparison(
 		}
 
 		fmt.Fprintf(os.Stdout, "%-15s %12s %12s %12s %7.1f%%\n",
-			strings.Title(profileName),
+			cases.Title(language.English).String(profileName),
 			fixedStr,
 			usageStr,
 			totalStr,

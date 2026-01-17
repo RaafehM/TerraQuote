@@ -221,6 +221,10 @@ func TestSyncDynamoDB(t *testing.T) {
 
 // TestSyncAllServices tests syncing all services.
 func TestSyncAllServices(t *testing.T) {
+	// This will take a while and make many API calls.
+	// Skip in normal test runs unless explicitly testing.
+	t.Skip("Skipping SyncAllServices test (makes many API calls)")
+
 	ctx := context.Background()
 
 	client, err := NewClient(ctx, Config{})
@@ -230,10 +234,7 @@ func TestSyncAllServices(t *testing.T) {
 		}
 		t.Fatalf("Failed to create client: %v", err)
 	}
-
-	// This will take a while and make many API calls.
-	// Skip in normal test runs unless explicitly testing.
-	t.Skip("Skipping SyncAllServices test (makes many API calls)")
+	_ = client // Client would be used if test wasn't skipped
 
 	prices, err := client.SyncAllServices(ctx, "us-east-1")
 	if err != nil {

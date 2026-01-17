@@ -6,6 +6,9 @@ import (
 	"fmt"
 	"strings"
 
+	"golang.org/x/text/cases"
+	"golang.org/x/text/language"
+
 	"github.com/raafeh/terraquote/internal/handlers"
 	"github.com/raafeh/terraquote/internal/pricing"
 	"github.com/raafeh/terraquote/internal/pricing/lookup"
@@ -51,7 +54,7 @@ func (h *ServiceBusNamespaceHandler) EstimateCost(ctx context.Context, resourceC
 	}
 
 	// Normalize SKU.
-	sku = strings.Title(strings.ToLower(sku))
+	sku = cases.Title(language.English).String(strings.ToLower(sku))
 
 	// Extract capacity (messaging units for Premium).
 	capacity, _ := getIntValue(resourceConfig, "capacity")

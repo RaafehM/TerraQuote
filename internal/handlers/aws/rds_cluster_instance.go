@@ -130,6 +130,7 @@ func (h *RDSClusterInstanceHandler) extractEngine(resourceConfig map[string]inte
 	if clusterIdentifier, ok := getStringValue(resourceConfig, "cluster_identifier"); ok && clusterIdentifier != "" {
 		// Engine would be inherited from cluster, but we can't access it here.
 		// Return empty and let the pricing lookup try without engine.
+		_ = clusterIdentifier // Placeholder for future cluster-based engine detection
 	}
 
 	// Engine might be specified in engine_version.

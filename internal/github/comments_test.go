@@ -30,7 +30,7 @@ func TestNewCommentService(t *testing.T) {
 
 	service := NewCommentService(client)
 	if service == nil {
-		t.Error("NewCommentService() returned nil")
+		t.Fatal("NewCommentService() returned nil")
 	}
 	if service.client != client {
 		t.Error("NewCommentService() client mismatch")

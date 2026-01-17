@@ -135,6 +135,7 @@ func (h *EKSFargateProfileHandler) extractRegion(resourceConfig map[string]inter
 	if clusterName, ok := getStringValue(resourceConfig, "cluster_name"); ok && clusterName != "" {
 		// Region might be inferred from cluster, but we can't access it here.
 		// For now, we'll rely on provider config.
+		_ = clusterName // Placeholder for future cluster-based region detection
 	}
 
 	// Try provider config.

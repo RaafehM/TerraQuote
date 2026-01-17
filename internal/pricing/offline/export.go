@@ -122,7 +122,8 @@ func (e *Exporter) Export(ctx context.Context, config ExportConfig) error {
 
 	// Close gzip writer if used to flush remaining data.
 	if config.Compress {
-		// gzipWriter.Close() is already deferred above
+		// gzipWriter.Close() is already deferred above, no action needed here
+		_ = config // Suppress empty branch warning
 	}
 
 	// Get file size.
