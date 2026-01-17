@@ -40,7 +40,7 @@ version:
 # Run all tests
 test:
 	@echo "Running tests..."
-	@go test ./...
+	@go test -tags=unit,integration ./...
 
 # Run tests with coverage
 test-coverage:

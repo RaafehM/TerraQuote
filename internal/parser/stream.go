@@ -117,7 +117,7 @@ func parsePlanFileStreaming(filePath string) (*Plan, error) {
 	}
 
 	// Validate plan format.
-	if err := validatePlan(&plan); err != nil {
+	if err := ValidatePlan(&plan); err != nil {
 		return nil, fmt.Errorf("invalid plan format: %w", err)
 	}
 
