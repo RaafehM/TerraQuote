@@ -44,9 +44,9 @@ func (f *TableFormatter) Format(w io.Writer, result *estimate.Result) error {
 	// Resource changes table.
 	fmt.Fprintf(w, "Resource Changes:\n")
 	for _, resEst := range result.ResourceEstimates {
-		actionSymbol := getActionSymbol(resEst.Actions)
-		fixedCostStr := formatCost(resEst.Estimate.Cost)
-		confidenceStr := formatConfidence(resEst.Estimate.Confidence)
+		actionSymbol := GetActionSymbol(resEst.Actions)
+		fixedCostStr := FormatCost(resEst.Estimate.Cost)
+		confidenceStr := FormatConfidence(resEst.Estimate.Confidence)
 
 		// Show fixed cost.
 		fmt.Fprintf(w, "  %s %-40s %12s", actionSymbol, resEst.Address, fixedCostStr)
@@ -56,7 +56,7 @@ func (f *TableFormatter) Format(w io.Writer, result *estimate.Result) error {
 
 		// Show usage cost if available.
 		if resEst.UsageCost != nil && resEst.UsageCost.TotalCost != 0 {
-			usageCostStr := formatCost(resEst.UsageCost.TotalCost)
+			usageCostStr := FormatCost(resEst.UsageCost.TotalCost)
 			fmt.Fprintf(w, " + usage: %s", usageCostStr)
 		}
 		fmt.Fprintf(w, "\n")
@@ -67,9 +67,9 @@ func (f *TableFormatter) Format(w io.Writer, result *estimate.Result) error {
 
 	// Show fixed vs usage cost breakdown if usage costs exist.
 	if result.UsageCost != 0 {
-		fmt.Fprintf(w, "Fixed Costs (Provisioned): %s\n", formatCost(result.FixedCost))
-		fmt.Fprintf(w, "Usage-Based Costs: %s\n", formatCost(result.UsageCost))
-		fmt.Fprintf(w, "Total Monthly Cost Change: %s\n", formatCost(result.TotalCost))
+		fmt.Fprintf(w, "Fixed Costs (Provisioned): %s\n", FormatCost(result.FixedCost))
+		fmt.Fprintf(w, "Usage-Based Costs: %s\n", FormatCost(result.UsageCost))
+		fmt.Fprintf(w, "Total Monthly Cost Change: %s\n", FormatCost(result.TotalCost))
 
 		// Show percentage breakdown.
 		if result.TotalCost != 0 {
@@ -78,7 +78,7 @@ func (f *TableFormatter) Format(w io.Writer, result *estimate.Result) error {
 			fmt.Fprintf(w, "  Fixed: %.1f%% | Usage: %.1f%%\n", fixedPercent, usagePercent)
 		}
 	} else {
-		fmt.Fprintf(w, "Total Monthly Cost Change: %s\n", formatCost(result.TotalCost))
+		fmt.Fprintf(w, "Total Monthly Cost Change: %s\n", FormatCost(result.TotalCost))
 	}
 
 	// Provider breakdown.
@@ -86,13 +86,13 @@ func (f *TableFormatter) Format(w io.Writer, result *estimate.Result) error {
 		fmt.Fprintf(w, "\nBy Provider:\n")
 		for provider, cost := range result.ProviderCosts {
 			if cost != 0 {
-				fmt.Fprintf(w, "  %s: %s\n", strings.ToUpper(provider), formatCost(cost))
+				fmt.Fprintf(w, "  %s: %s\n", strings.ToUpper(provider), FormatCost(cost))
 			}
 		}
 	}
 
 	// Confidence.
-	fmt.Fprintf(w, "Confidence: %s\n", formatConfidence(result.Confidence))
+	fmt.Fprintf(w, "Confidence: %s\n", FormatConfidence(result.Confidence))
 
 	// Unknown resources warning.
 	if len(result.UnknownResources) > 0 {
@@ -249,9 +249,9 @@ func (f *DetailedFormatter) Format(w io.Writer, result *estimate.Result) error {
 		fmt.Fprintf(w, "%s Resources:\n", strings.ToUpper(provider))
 		providerTotal := 0.0
 		for _, resEst := range resources {
-			actionSymbol := getActionSymbol(resEst.Actions)
-			fixedCostStr := formatCost(resEst.Estimate.Cost)
-			confidenceStr := formatConfidence(resEst.Estimate.Confidence)
+			actionSymbol := GetActionSymbol(resEst.Actions)
+			fixedCostStr := FormatCost(resEst.Estimate.Cost)
+			confidenceStr := FormatConfidence(resEst.Estimate.Confidence)
 
 			fmt.Fprintf(w, "  %s %-40s %12s (%s)\n", actionSymbol, resEst.Address, fixedCostStr, confidenceStr)
 
@@ -262,12 +262,12 @@ func (f *DetailedFormatter) Format(w io.Writer, result *estimate.Result) error {
 					if compCost.Found && compCost.Cost > 0 {
 						fmt.Fprintf(w, "        - %s: %s (%.2f × $%.4f)\n",
 							compCost.Component,
-							formatCost(compCost.Cost),
+							FormatCost(compCost.Cost),
 							compCost.Usage,
 							compCost.UnitPrice)
 					}
 				}
-				fmt.Fprintf(w, "      Total Usage: %s\n", formatCost(resEst.UsageCost.TotalCost))
+				fmt.Fprintf(w, "      Total Usage: %s\n", FormatCost(resEst.UsageCost.TotalCost))
 			}
 
 			if resEst.Estimate.Details != "" {
@@ -283,20 +283,20 @@ func (f *DetailedFormatter) Format(w io.Writer, result *estimate.Result) error {
 			}
 			providerTotal += totalResourceCost
 		}
-		fmt.Fprintf(w, "  Total %s: %s\n\n", strings.ToUpper(provider), formatCost(providerTotal))
+		fmt.Fprintf(w, "  Total %s: %s\n\n", strings.ToUpper(provider), FormatCost(providerTotal))
 	}
 
 	// Grand total.
-	fmt.Fprintf(w, "Grand Total Monthly Cost Change: %s\n", formatCost(result.TotalCost))
+	fmt.Fprintf(w, "Grand Total Monthly Cost Change: %s\n", FormatCost(result.TotalCost))
 	if result.UsageCost != 0 {
-		fmt.Fprintf(w, "  Fixed: %s | Usage: %s\n", formatCost(result.FixedCost), formatCost(result.UsageCost))
+		fmt.Fprintf(w, "  Fixed: %s | Usage: %s\n", FormatCost(result.FixedCost), FormatCost(result.UsageCost))
 		if result.TotalCost != 0 {
 			fixedPercent := (result.FixedCost / result.TotalCost) * 100
 			usagePercent := (result.UsageCost / result.TotalCost) * 100
 			fmt.Fprintf(w, "  Fixed: %.1f%% | Usage: %.1f%%\n", fixedPercent, usagePercent)
 		}
 	}
-	fmt.Fprintf(w, "Overall Confidence: %s\n", formatConfidence(result.Confidence))
+	fmt.Fprintf(w, "Overall Confidence: %s\n", FormatConfidence(result.Confidence))
 
 	// Unknown resources.
 	if len(result.UnknownResources) > 0 {
@@ -312,7 +312,9 @@ func (f *DetailedFormatter) Format(w io.Writer, result *estimate.Result) error {
 }
 
 // getActionSymbol returns a symbol for the action.
-func getActionSymbol(actions []string) string {
+// GetActionSymbol returns the symbol for a list of actions.
+// This function is exported for testing purposes.
+func GetActionSymbol(actions []string) string {
 	if len(actions) == 0 {
 		return "?"
 	}
@@ -350,7 +352,9 @@ func getActionSymbol(actions []string) string {
 }
 
 // formatCost formats a cost value as a currency string.
-func formatCost(cost float64) string {
+// FormatCost formats a cost value as a string.
+// This function is exported for testing purposes.
+func FormatCost(cost float64) string {
 	if cost == 0 {
 		return "$0.00/month"
 	}
@@ -361,7 +365,9 @@ func formatCost(cost float64) string {
 }
 
 // formatConfidence formats a confidence level as a human-readable string.
-func formatConfidence(confidence handlers.Confidence) string {
+// FormatConfidence formats a confidence level as a human-readable string.
+// This function is exported for testing purposes.
+func FormatConfidence(confidence handlers.Confidence) string {
 	switch confidence {
 	case handlers.ConfidenceExact:
 		return "High (exact pricing)"

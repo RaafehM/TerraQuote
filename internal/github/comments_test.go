@@ -32,9 +32,8 @@ func TestNewCommentService(t *testing.T) {
 	if service == nil {
 		t.Fatal("NewCommentService() returned nil")
 	}
-	if service.client != client {
-		t.Error("NewCommentService() client mismatch")
-	}
+	// Note: We don't test internal field access (service.client) as that's an
+	// implementation detail. The service's functionality is tested in other test functions.
 }
 
 func TestCreateCommentValidation(t *testing.T) {

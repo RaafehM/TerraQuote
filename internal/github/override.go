@@ -132,7 +132,7 @@ func (s *OverrideService) checkComments(ctx context.Context, prNumber int) (*Ove
 				}
 
 				// Try to extract reason from comment (text after command).
-				reason := s.extractReason(*comment.Body, cmd)
+				reason := s.ExtractReason(*comment.Body, cmd)
 
 				return &OverrideStatus{
 					Approved: true,
@@ -147,9 +147,10 @@ func (s *OverrideService) checkComments(ctx context.Context, prNumber int) (*Ove
 	return &OverrideStatus{Approved: false}, nil
 }
 
-// extractReason extracts a reason from a comment after an approval command.
+// ExtractReason extracts a reason from a comment after an approval command.
 // Looks for text on the same line or next line after the command.
-func (s *OverrideService) extractReason(commentBody, command string) string {
+// This function is exported for testing purposes.
+func (s *OverrideService) ExtractReason(commentBody, command string) string {
 	lines := strings.Split(commentBody, "\n")
 	commandLower := strings.ToLower(command)
 

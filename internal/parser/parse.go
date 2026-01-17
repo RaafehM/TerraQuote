@@ -26,7 +26,7 @@ func ParsePlanJSON(data []byte) (*Plan, error) {
 	}
 
 	// Validate plan format.
-	if err := validatePlan(&plan); err != nil {
+	if err := ValidatePlan(&plan); err != nil {
 		return nil, &errors.ParseError{
 			Message: "invalid plan format",
 			Err:     err,
@@ -36,8 +36,9 @@ func ParsePlanJSON(data []byte) (*Plan, error) {
 	return &plan, nil
 }
 
-// validatePlan validates that a plan has the required fields and a supported format version.
-func validatePlan(plan *Plan) error {
+// ValidatePlan validates that a plan has the required fields and a supported format version.
+// This function is exported for testing purposes.
+func ValidatePlan(plan *Plan) error {
 	// Check format_version is present.
 	if plan.FormatVersion == "" {
 		return fmt.Errorf("missing required field: format_version")

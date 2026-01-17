@@ -52,12 +52,12 @@ func ValidatePrice(price pricing.Price) []error {
 	}
 
 	// Validate SKU.
-	if err := validateSKU(price.Provider, price.SKU); err != nil {
+	if err := ValidateSKU(price.Provider, price.SKU); err != nil {
 		errors = append(errors, err)
 	}
 
 	// Validate region.
-	if err := validateRegion(price.Provider, price.Region); err != nil {
+	if err := ValidateRegion(price.Provider, price.Region); err != nil {
 		errors = append(errors, err)
 	}
 
@@ -130,14 +130,15 @@ func validateService(service string) error {
 	return nil
 }
 
-// validateSKU validates the SKU field based on provider-specific patterns.
+// ValidateSKU validates the SKU field based on provider-specific patterns.
 // Each cloud provider has different SKU naming conventions:
 //   - AWS: Alphanumeric with dots, dashes, underscores (e.g., "t3.medium", "gp3")
 //   - Azure: Alphanumeric with spaces, dashes, underscores (e.g., "Standard_D2s_v3")
 //   - GCP: Alphanumeric with dashes (e.g., "n1-standard-1")
 //
 // The validation ensures SKUs match the expected format for their provider.
-func validateSKU(provider, sku string) error {
+// This function is exported for testing purposes.
+func ValidateSKU(provider, sku string) error {
 	if sku == "" {
 		return &ValidationError{
 			Field:   "sku",
@@ -199,14 +200,15 @@ func validateSKU(provider, sku string) error {
 	return nil
 }
 
-// validateRegion validates the region field based on provider-specific patterns.
+// ValidateRegion validates the region field based on provider-specific patterns.
 // Each cloud provider has different region naming conventions:
 //   - AWS: Format "us-east-1", "eu-west-1" (country-code-location-number)
 //   - Azure: Format "eastus", "westus2" (location + optional number, no dashes)
 //   - GCP: Format "us-central1", "europe-west1" (location-location-number)
 //
 // The special value "global" is valid for all providers and indicates a global service.
-func validateRegion(provider, region string) error {
+// This function is exported for testing purposes.
+func ValidateRegion(provider, region string) error {
 	if region == "" {
 		return &ValidationError{
 			Field:   "region",

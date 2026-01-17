@@ -40,9 +40,9 @@ func TestOverrideService_CheckOverride(t *testing.T) {
 
 		for _, tt := range tests {
 			t.Run(tt.name, func(t *testing.T) {
-				got := service.extractReason(tt.comment, tt.command)
+				got := service.ExtractReason(tt.comment, tt.command)
 				if got != tt.want {
-					t.Errorf("extractReason() = %q, want %q", got, tt.want)
+					t.Errorf("ExtractReason() = %q, want %q", got, tt.want)
 				}
 			})
 		}
