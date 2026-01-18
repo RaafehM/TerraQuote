@@ -150,7 +150,7 @@ func TestNewMySQLDatabaseHandler(t *testing.T) {
 
 func TestMySQLDatabaseHandler_EstimateCost(t *testing.T) {
 	ctx := context.Background()
-	handler := azure.NewMySQLServerHandler()
+	handler := azure.NewMySQLDatabaseHandler()
 
 	// Create test database and lookup engine.
 	db, err := cache.NewDB(cache.Config{})

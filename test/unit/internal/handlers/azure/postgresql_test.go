@@ -150,7 +150,7 @@ func TestNewPostgreSQLDatabaseHandler(t *testing.T) {
 
 func TestPostgreSQLDatabaseHandler_EstimateCost(t *testing.T) {
 	ctx := context.Background()
-	handler := azure.NewPostgreSQLServerHandler()
+	handler := azure.NewPostgreSQLDatabaseHandler()
 
 	// Create test database and lookup engine.
 	db, err := cache.NewDB(cache.Config{})
