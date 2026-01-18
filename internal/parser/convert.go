@@ -17,11 +17,12 @@ import (
 func ConvertHCLToResourceChanges(files []*hcl.File, resolver *VariableResolver, evaluator *EvalContext) ([]ResourceChange, []string, error) {
 	var resourceChanges []ResourceChange
 	var warnings []string
-	unresolvedVars := []string{}
 
 	// Resolve variables.
 	resolvedVars, unresolved := resolver.ResolveVariables()
-	unresolvedVars = append(unresolvedVars, unresolved...)
+	if len(unresolved) > 0 {
+		warnings = append(warnings, fmt.Sprintf("unresolved variables: %v", unresolved))
+	}
 
 	// Update evaluator with resolved variables.
 	if evaluator == nil {
@@ -112,13 +113,13 @@ func ConvertHCLToResourceChanges(files []*hcl.File, resolver *VariableResolver, 
 
 				// Create ResourceChange.
 				resourceChange := ResourceChange{
-					Address:       instanceAddress,
-					Type:          resourceType,
-					Name:          resourceName,
-					ProviderName:  extractProvider(resourceType),
+					Address:      instanceAddress,
+					Type:         resourceType,
+					Name:         resourceName,
+					ProviderName: extractProvider(resourceType),
 					Change: Change{
 						Actions: []string{"create"}, // HCL resources are always creates.
-						Before:  nil,                 // No before state for HCL.
+						Before:  nil,                // No before state for HCL.
 						After:   config,
 					},
 				}

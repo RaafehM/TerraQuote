@@ -19,7 +19,7 @@ func NewKeyVaultCertificateHandler() *KeyVaultCertificateHandler {
 	return &KeyVaultCertificateHandler{
 		BaseHandler: handlers.NewBaseHandlerWithUsageCostKeys(
 			"azurerm_key_vault_certificate",
-			[]string{}, // No usage keys - costs come from vault
+			[]string{},             // No usage keys - costs come from vault
 			[]string{"operations"}, // Operations cost is usage-based
 		),
 	}

@@ -22,6 +22,8 @@ func NewCalculator(lookupEngine *lookup.Engine) *Calculator {
 }
 
 // UsageCost represents the calculated cost for a usage component.
+//
+//nolint:revive // Stutter is acceptable for clarity in package name
 type UsageCost struct {
 	// Component is the usage component name (e.g., "storage_gb", "put_requests").
 	Component string
@@ -90,10 +92,10 @@ func (c *Calculator) CalculateUsageCost(
 			// If lookup fails, continue with other components.
 			componentCosts = append(componentCosts, UsageCost{
 				Component: usageKey,
-				Usage:      usageValue,
-				UnitPrice:  0,
-				Cost:       0,
-				Found:      false,
+				Usage:     usageValue,
+				UnitPrice: 0,
+				Cost:      0,
+				Found:     false,
 			})
 			continue
 		}
@@ -102,10 +104,10 @@ func (c *Calculator) CalculateUsageCost(
 			// Unit price not found - skip this component.
 			componentCosts = append(componentCosts, UsageCost{
 				Component: usageKey,
-				Usage:      usageValue,
-				UnitPrice:  0,
-				Cost:       0,
-				Found:      false,
+				Usage:     usageValue,
+				UnitPrice: 0,
+				Cost:      0,
+				Found:     false,
 			})
 			continue
 		}
@@ -117,10 +119,10 @@ func (c *Calculator) CalculateUsageCost(
 
 		componentCosts = append(componentCosts, UsageCost{
 			Component: usageKey,
-			Usage:      usageValue,
-			UnitPrice:  unitPrice,
-			Cost:       cost,
-			Found:      true,
+			Usage:     usageValue,
+			UnitPrice: unitPrice,
+			Cost:      cost,
+			Found:     true,
 		})
 
 		totalCost += cost
@@ -129,7 +131,7 @@ func (c *Calculator) CalculateUsageCost(
 	return &ResourceUsageCost{
 		ResourceType:   resourceType,
 		ComponentCosts: componentCosts,
-		TotalCost:       totalCost,
+		TotalCost:      totalCost,
 	}, nil
 }
 
@@ -147,7 +149,7 @@ func (c *Calculator) CalculateUsageCostFromProfile(
 		return &ResourceUsageCost{
 			ResourceType:   resourceType,
 			ComponentCosts: []UsageCost{},
-			TotalCost:       0,
+			TotalCost:      0,
 		}, nil
 	}
 

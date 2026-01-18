@@ -6,6 +6,9 @@ import (
 	"fmt"
 	"strings"
 
+	"golang.org/x/text/cases"
+	"golang.org/x/text/language"
+
 	"github.com/raafeh/terraquote/internal/handlers"
 	"github.com/raafeh/terraquote/internal/pricing"
 	"github.com/raafeh/terraquote/internal/pricing/lookup"
@@ -134,7 +137,7 @@ func (h *CosmosDBHandler) extractConsistencyLevel(resourceConfig map[string]inte
 	if consistencyPolicy, ok := resourceConfig["consistency_policy"].(map[string]interface{}); ok {
 		if level, ok := getStringValue(consistencyPolicy, "consistency_level"); ok && level != "" {
 			// Normalize consistency level.
-			level = strings.Title(strings.ToLower(level))
+			level = cases.Title(language.English).String(strings.ToLower(level))
 			return level
 		}
 	}

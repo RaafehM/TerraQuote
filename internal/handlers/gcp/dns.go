@@ -12,11 +12,15 @@ import (
 )
 
 // DnsHandler handles cost estimation for DNS Managed Zone.
+//
+//nolint:revive // DNS naming would be breaking change
 type DnsHandler struct {
 	*handlers.BaseHandler
 }
 
 // NewDnsHandler creates a new DNS Managed Zone handler.
+//
+//nolint:revive // DNS naming would be breaking change
 func NewDnsHandler() *DnsHandler {
 	return &DnsHandler{
 		BaseHandler: handlers.NewBaseHandler(

@@ -4,6 +4,9 @@ import (
 	"fmt"
 	"strings"
 
+	"golang.org/x/text/cases"
+	"golang.org/x/text/language"
+
 	"github.com/raafeh/terraquote/internal/pricing"
 )
 
@@ -78,7 +81,7 @@ func (g *WarningGenerator) GenerateSummary(infos map[pricing.Provider]*Freshness
 
 		statusIcon := g.getStatusIcon(info.Status)
 		parts = append(parts, fmt.Sprintf("  %s %s: %d days old (%s)",
-			statusIcon, provider, info.Age, strings.Title(string(info.Status))))
+			statusIcon, provider, info.Age, cases.Title(language.English).String(string(info.Status))))
 	}
 
 	parts = append(parts, fmt.Sprintf("Tolerance: %d days", g.toleranceDays))

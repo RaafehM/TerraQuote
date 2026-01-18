@@ -9,7 +9,7 @@ import (
 
 // Matcher provides functionality to match pricing requests against custom pricing overrides.
 type Matcher struct {
-	file    *PricingFile
+	file     *PricingFile
 	schedule *ScheduleEvaluator
 }
 
@@ -120,7 +120,7 @@ func (m *Matcher) Match(req MatchRequest, listPrice float64) *MatchResult {
 		return &MatchResult{
 			Price:  discountedPrice,
 			Unit:   "", // Unit comes from list price
-			Source:  SourceEnterpriseDiscount,
+			Source: SourceEnterpriseDiscount,
 			Found:  true,
 		}
 	}
@@ -132,7 +132,7 @@ func (m *Matcher) Match(req MatchRequest, listPrice float64) *MatchResult {
 			return &MatchResult{
 				Price:  discountedPrice,
 				Unit:   "", // Unit comes from list price
-				Source:  SourcePartnerDiscount,
+				Source: SourcePartnerDiscount,
 				Found:  true,
 			}
 		}

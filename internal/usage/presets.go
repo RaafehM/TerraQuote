@@ -15,15 +15,15 @@ func LowProfile() *Profile {
 		ResourceTypes: map[string]map[string]float64{
 			// S3 usage (per bucket)
 			"aws_s3_bucket": {
-				"storage_gb":       10,   // 10 GB storage
-				"put_requests":     1000, // 1K PUT requests
+				"storage_gb":       10,    // 10 GB storage
+				"put_requests":     1000,  // 1K PUT requests
 				"get_requests":     10000, // 10K GET requests
-				"data_transfer_gb": 1,    // 1 GB data transfer out
+				"data_transfer_gb": 1,     // 1 GB data transfer out
 			},
 			// Lambda usage (per function)
 			"aws_lambda_function": {
-				"invocations":        100000,      // 100K invocations
-				"duration_gb_seconds": 10,          // 10 GB-seconds
+				"invocations":         100000, // 100K invocations
+				"duration_gb_seconds": 10,     // 10 GB-seconds
 			},
 			// DynamoDB usage (per table)
 			"aws_dynamodb_table": {
@@ -33,14 +33,14 @@ func LowProfile() *Profile {
 			},
 			// RDS usage (per instance)
 			"aws_db_instance": {
-				"io_requests":         1000000, // 1M I/O requests
-				"backup_storage_gb":   10,      // 10 GB backup storage
+				"io_requests":       1000000, // 1M I/O requests
+				"backup_storage_gb": 10,      // 10 GB backup storage
 			},
 			// Data transfer (global)
 			"data_transfer": {
-				"outbound_gb":     5,  // 5 GB outbound
-				"cross_region_gb": 1,  // 1 GB cross-region
-				"internet_gb":     2,  // 2 GB internet egress
+				"outbound_gb":     5, // 5 GB outbound
+				"cross_region_gb": 1, // 1 GB cross-region
+				"internet_gb":     2, // 2 GB internet egress
 			},
 		},
 	}
@@ -53,14 +53,14 @@ func MediumProfile() *Profile {
 		ResourceTypes: map[string]map[string]float64{
 			// S3 usage (per bucket)
 			"aws_s3_bucket": {
-				"storage_gb":       100,   // 100 GB storage
-				"put_requests":     10000, // 10K PUT requests
+				"storage_gb":       100,    // 100 GB storage
+				"put_requests":     10000,  // 10K PUT requests
 				"get_requests":     100000, // 100K GET requests
-				"data_transfer_gb": 10,    // 10 GB data transfer out
+				"data_transfer_gb": 10,     // 10 GB data transfer out
 			},
 			// Lambda usage (per function)
 			"aws_lambda_function": {
-				"invocations":        1000000,   // 1M invocations
+				"invocations":         1000000, // 1M invocations
 				"duration_gb_seconds": 100,     // 100 GB-seconds
 			},
 			// DynamoDB usage (per table)
@@ -71,14 +71,14 @@ func MediumProfile() *Profile {
 			},
 			// RDS usage (per instance)
 			"aws_db_instance": {
-				"io_requests":         10000000, // 10M I/O requests
-				"backup_storage_gb":   50,       // 50 GB backup storage
+				"io_requests":       10000000, // 10M I/O requests
+				"backup_storage_gb": 50,       // 50 GB backup storage
 			},
 			// Data transfer (global)
 			"data_transfer": {
-				"outbound_gb":     50,  // 50 GB outbound
-				"cross_region_gb": 10,  // 10 GB cross-region
-				"internet_gb":     20,  // 20 GB internet egress
+				"outbound_gb":     50, // 50 GB outbound
+				"cross_region_gb": 10, // 10 GB cross-region
+				"internet_gb":     20, // 20 GB internet egress
 			},
 		},
 	}
@@ -91,14 +91,14 @@ func HighProfile() *Profile {
 		ResourceTypes: map[string]map[string]float64{
 			// S3 usage (per bucket)
 			"aws_s3_bucket": {
-				"storage_gb":       1000,   // 1 TB storage
+				"storage_gb":       1000,    // 1 TB storage
 				"put_requests":     100000,  // 100K PUT requests
 				"get_requests":     1000000, // 1M GET requests
 				"data_transfer_gb": 100,     // 100 GB data transfer out
 			},
 			// Lambda usage (per function)
 			"aws_lambda_function": {
-				"invocations":        10000000,  // 10M invocations
+				"invocations":         10000000, // 10M invocations
 				"duration_gb_seconds": 1000,     // 1K GB-seconds
 			},
 			// DynamoDB usage (per table)
@@ -109,14 +109,14 @@ func HighProfile() *Profile {
 			},
 			// RDS usage (per instance)
 			"aws_db_instance": {
-				"io_requests":         100000000, // 100M I/O requests
-				"backup_storage_gb":   500,        // 500 GB backup storage
+				"io_requests":       100000000, // 100M I/O requests
+				"backup_storage_gb": 500,       // 500 GB backup storage
 			},
 			// Data transfer (global)
 			"data_transfer": {
-				"outbound_gb":     500,  // 500 GB outbound
-				"cross_region_gb": 100,  // 100 GB cross-region
-				"internet_gb":     200,  // 200 GB internet egress
+				"outbound_gb":     500, // 500 GB outbound
+				"cross_region_gb": 100, // 100 GB cross-region
+				"internet_gb":     200, // 200 GB internet egress
 			},
 		},
 	}

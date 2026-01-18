@@ -100,7 +100,7 @@ func SaveBaseline(baseline *Baseline, filePath string) error {
 		return fmt.Errorf("failed to marshal baseline: %w", err)
 	}
 
-	if err := os.WriteFile(filePath, data, 0644); err != nil {
+	if err := os.WriteFile(filePath, data, 0600); err != nil {
 		return fmt.Errorf("failed to write baseline file: %w", err)
 	}
 

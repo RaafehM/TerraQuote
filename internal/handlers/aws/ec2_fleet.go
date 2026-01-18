@@ -139,7 +139,7 @@ func (h *EC2FleetHandler) EstimateCost(ctx context.Context, resourceConfig map[s
 
 			// Apply spot discount if applicable (spot prices are typically 50-90% of on-demand).
 			if allocationStrategy == "spot" {
-				hourlyPrice = hourlyPrice * 0.7 // Use 70% as average spot discount
+				hourlyPrice *= 0.7 // Use 70% as average spot discount
 			}
 
 			// Calculate monthly cost for this instance type.

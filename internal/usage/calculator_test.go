@@ -9,6 +9,8 @@ import (
 )
 
 // mockLookupEngine is a mock lookup engine for testing.
+//
+//nolint:unused // Used in tests via interface
 type mockLookupEngine struct {
 	lookups map[lookup.Request]*lookup.Result
 }
@@ -24,24 +26,24 @@ func TestCalculator_CalculateUsageCost(t *testing.T) {
 	ctx := context.Background()
 
 	tests := []struct {
-		name        string
-		provider    pricing.Provider
-		service     string
-		region      string
+		name         string
+		provider     pricing.Provider
+		service      string
+		region       string
 		resourceType string
-		usageKeys   []string
-		usageValues map[string]float64
-		lookups     map[lookup.Request]*lookup.Result
-		want        *ResourceUsageCost
-		wantErr     bool
+		usageKeys    []string
+		usageValues  map[string]float64
+		lookups      map[lookup.Request]*lookup.Result
+		want         *ResourceUsageCost
+		wantErr      bool
 	}{
 		{
-			name:        "calculate S3 storage cost",
-			provider:    pricing.ProviderAWS,
-			service:     "s3",
-			region:      "us-east-1",
+			name:         "calculate S3 storage cost",
+			provider:     pricing.ProviderAWS,
+			service:      "s3",
+			region:       "us-east-1",
 			resourceType: "aws_s3_bucket",
-			usageKeys:   []string{"storage_gb"},
+			usageKeys:    []string{"storage_gb"},
 			usageValues: map[string]float64{
 				"storage_gb": 100,
 			},
@@ -79,12 +81,12 @@ func TestCalculator_CalculateUsageCost(t *testing.T) {
 			wantErr: false,
 		},
 		{
-			name:        "calculate multiple usage components",
-			provider:    pricing.ProviderAWS,
-			service:     "s3",
-			region:      "us-east-1",
+			name:         "calculate multiple usage components",
+			provider:     pricing.ProviderAWS,
+			service:      "s3",
+			region:       "us-east-1",
 			resourceType: "aws_s3_bucket",
-			usageKeys:   []string{"storage_gb", "put_requests", "get_requests"},
+			usageKeys:    []string{"storage_gb", "put_requests", "get_requests"},
 			usageValues: map[string]float64{
 				"storage_gb":   100,
 				"put_requests": 10000,
@@ -158,12 +160,12 @@ func TestCalculator_CalculateUsageCost(t *testing.T) {
 			wantErr: false,
 		},
 		{
-			name:        "missing pricing data",
-			provider:    pricing.ProviderAWS,
-			service:     "s3",
-			region:      "us-east-1",
+			name:         "missing pricing data",
+			provider:     pricing.ProviderAWS,
+			service:      "s3",
+			region:       "us-east-1",
 			resourceType: "aws_s3_bucket",
-			usageKeys:   []string{"storage_gb"},
+			usageKeys:    []string{"storage_gb"},
 			usageValues: map[string]float64{
 				"storage_gb": 100,
 			},
@@ -184,12 +186,12 @@ func TestCalculator_CalculateUsageCost(t *testing.T) {
 			wantErr: false,
 		},
 		{
-			name:        "zero usage value",
-			provider:    pricing.ProviderAWS,
-			service:     "s3",
-			region:      "us-east-1",
+			name:         "zero usage value",
+			provider:     pricing.ProviderAWS,
+			service:      "s3",
+			region:       "us-east-1",
 			resourceType: "aws_s3_bucket",
-			usageKeys:   []string{"storage_gb"},
+			usageKeys:    []string{"storage_gb"},
 			usageValues: map[string]float64{
 				"storage_gb": 0,
 			},
@@ -202,12 +204,12 @@ func TestCalculator_CalculateUsageCost(t *testing.T) {
 			wantErr: false,
 		},
 		{
-			name:        "nil lookup engine",
-			provider:    pricing.ProviderAWS,
-			service:     "s3",
-			region:      "us-east-1",
+			name:         "nil lookup engine",
+			provider:     pricing.ProviderAWS,
+			service:      "s3",
+			region:       "us-east-1",
 			resourceType: "aws_s3_bucket",
-			usageKeys:   []string{"storage_gb"},
+			usageKeys:    []string{"storage_gb"},
 			usageValues: map[string]float64{
 				"storage_gb": 100,
 			},

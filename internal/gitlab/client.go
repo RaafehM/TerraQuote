@@ -13,6 +13,9 @@ import (
 // Client wraps the GitLab API client for MR comment operations.
 type Client struct {
 	// client is the underlying GitLab API client.
+	// TODO: Migrate from github.com/xanzy/go-gitlab to gitlab.com/gitlab-org/api/client-go
+	// See: https://gitlab.com/gitlab-org/api/client-go
+	//nolint:staticcheck // SA1019: gitlab.Client is deprecated, but migration requires extensive changes
 	client *gitlab.Client
 
 	// projectID is the GitLab project ID (can be numeric or path).
@@ -74,6 +77,9 @@ func NewClient(ctx context.Context, cfg Config) (*Client, error) {
 	}
 
 	// Create authenticated GitLab client.
+	// TODO: Migrate from github.com/xanzy/go-gitlab to gitlab.com/gitlab-org/api/client-go
+	// See: https://gitlab.com/gitlab-org/api/client-go
+	//nolint:staticcheck // SA1019: gitlab.NewClient is deprecated, but migration requires extensive changes
 	client, err := gitlab.NewClient(cfg.Token, gitlab.WithBaseURL(baseURL))
 	if err != nil {
 		return nil, fmt.Errorf("failed to create GitLab client: %w", err)
@@ -98,6 +104,11 @@ func (c *Client) GetBaseURL() string {
 
 // GetClient returns the underlying GitLab API client.
 // This provides direct access to the go-gitlab client for advanced use cases.
+//
+// TODO: Migrate from github.com/xanzy/go-gitlab to gitlab.com/gitlab-org/api/client-go
+// See: https://gitlab.com/gitlab-org/api/client-go
+//
+//nolint:staticcheck // SA1019: gitlab.Client is deprecated, but migration requires extensive changes
 func (c *Client) GetClient() *gitlab.Client {
 	return c.client
 }

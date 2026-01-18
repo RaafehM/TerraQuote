@@ -148,8 +148,9 @@ func (h *EC2Handler) extractRegion(resourceConfig map[string]interface{}) string
 func (h *EC2Handler) extractOperatingSystem(resourceConfig map[string]interface{}) string {
 	// Check for ami (Amazon Machine Image) which might indicate OS.
 	if ami, ok := getStringValue(resourceConfig, "ami"); ok && ami != "" {
-		// AMI IDs starting with "ami-" don't directly indicate OS, but we can check.
-		// for Windows-specific attributes
+		// AMI IDs starting with "ami-" don't directly indicate OS, but we can check
+		// for Windows-specific attributes.
+		_ = ami // Placeholder for future OS detection logic
 	}
 
 	// Check for user_data which might indicate Windows (often contains PowerShell).

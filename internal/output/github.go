@@ -48,6 +48,11 @@ func NewGitHubFormatter() *GitHubFormatter {
 	}
 }
 
+// GetSignificantChanges returns the significant changes. This is exported for testing purposes.
+func (f *GitHubFormatter) GetSignificantChanges() []SignificantChange {
+	return f.significantChanges
+}
+
 // SetSignificantChanges sets the list of significant changes to highlight.
 func (f *GitHubFormatter) SetSignificantChanges(changes []SignificantChange) {
 	f.significantChanges = changes
@@ -77,8 +82,8 @@ func (f *GitHubFormatter) Format(w io.Writer, result *estimate.Result) error {
 	fmt.Fprintf(w, "## 💰 Cost Estimate\n\n")
 
 	// Cost summary.
-	costChangeStr := formatCostForGitHub(result.TotalCost)
-	costEmoji := getCostEmoji(result.TotalCost)
+	costChangeStr := FormatCostForGitHub(result.TotalCost)
+	costEmoji := GetCostEmoji(result.TotalCost)
 	fmt.Fprintf(w, "**Monthly Cost Change:** %s %s\n\n", costChangeStr, costEmoji)
 
 	// Summary section.
@@ -150,7 +155,7 @@ func (f *GitHubFormatter) formatProviderBreakdown(w io.Writer, result *estimate.
 	for _, provider := range providers {
 		cost := result.ProviderCosts[provider]
 		if cost != 0 {
-			costStr := formatCostForGitHub(cost)
+			costStr := FormatCostForGitHub(cost)
 			fmt.Fprintf(w, "| %s      | %s            |\n", strings.ToUpper(provider), costStr)
 		} else {
 			fmt.Fprintf(w, "| %s      | $0.00               |\n", strings.ToUpper(provider))
@@ -163,7 +168,7 @@ func (f *GitHubFormatter) formatProviderBreakdown(w io.Writer, result *estimate.
 func (f *GitHubFormatter) formatSignificantChanges(w io.Writer) {
 	fmt.Fprintf(w, "### Significant Changes (> $50/month or > 10%%)\n\n")
 	for _, change := range f.significantChanges {
-		costStr := formatCostForGitHub(change.Cost)
+		costStr := FormatCostForGitHub(change.Cost)
 		actionEmoji := getActionEmoji(change.Action)
 		fmt.Fprintf(w, "- %s `%s`: %s\n", actionEmoji, change.Address, costStr)
 	}
@@ -172,7 +177,7 @@ func (f *GitHubFormatter) formatSignificantChanges(w io.Writer) {
 
 // formatConfidenceWarning formats the confidence warning section.
 func (f *GitHubFormatter) formatConfidenceWarning(w io.Writer, result *estimate.Result) {
-	confidenceStr := formatConfidenceForGitHub(result.Confidence)
+	confidenceStr := FormatConfidenceForGitHub(result.Confidence)
 	fmt.Fprintf(w, "### Confidence: %s\n\n", confidenceStr)
 
 	// Find resources with unknown confidence.
@@ -200,8 +205,8 @@ func (f *GitHubFormatter) formatDetailedBreakdown(w io.Writer, result *estimate.
 	fmt.Fprintf(w, "|----------|--------|--------------|------------|\n")
 
 	for _, resEst := range result.ResourceEstimates {
-		actionSymbol := getActionSymbolForGitHub(resEst.Actions)
-		costStr := formatCostForGitHub(getResourceCost(resEst))
+		actionSymbol := GetActionSymbolForGitHub(resEst.Actions)
+		costStr := FormatCostForGitHub(getResourceCost(resEst))
 		confidenceStr := formatConfidenceShort(resEst.Estimate.Confidence)
 
 		fmt.Fprintf(w, "| `%s` | %s | %s | %s |\n",
@@ -223,7 +228,9 @@ func (f *GitHubFormatter) formatUnknownResources(w io.Writer, result *estimate.R
 }
 
 // formatCostForGitHub formats a cost value for GitHub markdown.
-func formatCostForGitHub(cost float64) string {
+// FormatCostForGitHub formats a cost value for GitHub output.
+// This function is exported for testing purposes.
+func FormatCostForGitHub(cost float64) string {
 	if cost == 0 {
 		return "$0.00"
 	}
@@ -233,9 +240,10 @@ func formatCostForGitHub(cost float64) string {
 	return fmt.Sprintf("+$%.2f", cost)
 }
 
-
 // getActionSymbolForGitHub returns a symbol for the action.
-func getActionSymbolForGitHub(actions []string) string {
+// GetActionSymbolForGitHub returns the symbol for actions in GitHub format.
+// This function is exported for testing purposes.
+func GetActionSymbolForGitHub(actions []string) string {
 	if len(actions) == 0 {
 		return "?"
 	}
@@ -273,7 +281,9 @@ func getActionSymbolForGitHub(actions []string) string {
 }
 
 // formatConfidenceForGitHub formats confidence for GitHub markdown.
-func formatConfidenceForGitHub(confidence handlers.Confidence) string {
+// FormatConfidenceForGitHub formats a confidence level for GitHub output.
+// This function is exported for testing purposes.
+func FormatConfidenceForGitHub(confidence handlers.Confidence) string {
 	switch confidence {
 	case handlers.ConfidenceExact:
 		return "High"
@@ -285,7 +295,6 @@ func formatConfidenceForGitHub(confidence handlers.Confidence) string {
 		return "Unknown"
 	}
 }
-
 
 // formatThresholdStatus formats the threshold status section.
 func (f *GitHubFormatter) formatThresholdStatus(w io.Writer) {
@@ -322,19 +331,19 @@ func (f *GitHubFormatter) formatThresholdStatus(w io.Writer) {
 
 		// Monthly threshold info.
 		if eval.Rule.MonthlyIncrease > 0 {
-			fmt.Fprintf(w, "**Monthly Cost Change:** %s\n", formatCostForGitHub(details.MonthlyCostChange))
-			fmt.Fprintf(w, "**Threshold:** %s\n", formatCostForGitHub(eval.Rule.MonthlyIncrease))
+			fmt.Fprintf(w, "**Monthly Cost Change:** %s\n", FormatCostForGitHub(details.MonthlyCostChange))
+			fmt.Fprintf(w, "**Threshold:** %s\n", FormatCostForGitHub(eval.Rule.MonthlyIncrease))
 			if details.MonthlyExceeded {
-				fmt.Fprintf(w, "**Exceeded by:** %s\n", formatCostForGitHub(details.MonthlyExceededBy))
+				fmt.Fprintf(w, "**Exceeded by:** %s\n", FormatCostForGitHub(details.MonthlyExceededBy))
 			}
 			fmt.Fprintf(w, "\n")
 		}
 
 		// Percentage threshold info.
 		if eval.Rule.PercentageIncrease > 0 && details.BaselineCost > 0 {
-			fmt.Fprintf(w, "**Current Monthly Cost:** %s\n", formatCostForGitHub(details.BaselineCost))
-			fmt.Fprintf(w, "**Proposed Monthly Cost:** %s\n", formatCostForGitHub(details.BaselineCost+details.MonthlyCostChange))
-			fmt.Fprintf(w, "**Increase:** %s (%.1f%%)\n", formatCostForGitHub(details.MonthlyCostChange), details.PercentageChange)
+			fmt.Fprintf(w, "**Current Monthly Cost:** %s\n", FormatCostForGitHub(details.BaselineCost))
+			fmt.Fprintf(w, "**Proposed Monthly Cost:** %s\n", FormatCostForGitHub(details.BaselineCost+details.MonthlyCostChange))
+			fmt.Fprintf(w, "**Increase:** %s (%.1f%%)\n", FormatCostForGitHub(details.MonthlyCostChange), details.PercentageChange)
 			fmt.Fprintf(w, "**Threshold:** %.1f%%\n", eval.Rule.PercentageIncrease)
 			if details.PercentageExceeded {
 				fmt.Fprintf(w, "**Exceeded by:** %.1f percentage points\n", details.PercentageExceededBy)
@@ -361,7 +370,7 @@ func (f *GitHubFormatter) formatThresholdStatus(w io.Writer) {
 	} else {
 		fmt.Fprintf(w, "✅ **Cost within thresholds**\n\n")
 		if eval.Rule.MonthlyIncrease > 0 {
-			fmt.Fprintf(w, "Monthly threshold: %s\n", formatCostForGitHub(eval.Rule.MonthlyIncrease))
+			fmt.Fprintf(w, "Monthly threshold: %s\n", FormatCostForGitHub(eval.Rule.MonthlyIncrease))
 		}
 		if eval.Rule.PercentageIncrease > 0 {
 			fmt.Fprintf(w, "Percentage threshold: %.1f%%\n", eval.Rule.PercentageIncrease)
@@ -369,4 +378,3 @@ func (f *GitHubFormatter) formatThresholdStatus(w io.Writer) {
 		fmt.Fprintf(w, "\n")
 	}
 }
-

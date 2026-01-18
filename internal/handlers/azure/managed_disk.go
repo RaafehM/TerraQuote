@@ -143,10 +143,10 @@ func (h *ManagedDiskHandler) extractDiskType(resourceConfig map[string]interface
 	// Normalize disk type.
 	diskType = strings.ToUpper(diskType)
 	validTypes := map[string]bool{
-		"PREMIUM_LRS":    true,
-		"STANDARD_LRS":   true,
+		"PREMIUM_LRS":     true,
+		"STANDARD_LRS":    true,
 		"STANDARDSSD_LRS": true,
-		"ULTRASSD_LRS":   true,
+		"ULTRASSD_LRS":    true,
 	}
 
 	if validTypes[diskType] {

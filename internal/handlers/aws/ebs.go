@@ -120,18 +120,18 @@ func (h *EBSHandler) normalizeVolumeType(volumeType string) string {
 
 	// Map common volume type descriptions to standard names.
 	volumeTypeMap := map[string]string{
-		"general purpose ssd (gp3)": "gp3",
-		"general purpose ssd (gp2)": "gp2",
-		"provisioned iops ssd (io1)": "io1",
-		"provisioned iops ssd (io2)": "io2",
+		"general purpose ssd (gp3)":      "gp3",
+		"general purpose ssd (gp2)":      "gp2",
+		"provisioned iops ssd (io1)":     "io1",
+		"provisioned iops ssd (io2)":     "io2",
 		"throughput optimized hdd (st1)": "st1",
-		"cold hdd (sc1)": "sc1",
-		"gp3": "gp3",
-		"gp2": "gp2",
-		"io1": "io1",
-		"io2": "io2",
-		"st1": "st1",
-		"sc1": "sc1",
+		"cold hdd (sc1)":                 "sc1",
+		"gp3":                            "gp3",
+		"gp2":                            "gp2",
+		"io1":                            "io1",
+		"io2":                            "io2",
+		"st1":                            "st1",
+		"sc1":                            "sc1",
 	}
 
 	if normalized, ok := volumeTypeMap[volumeType]; ok {

@@ -48,6 +48,11 @@ Common workflows:
 	PersistentPreRunE: ensureAppConfig,
 }
 
+// GetRootCmd returns the root command. This is exported for testing purposes.
+func GetRootCmd() *cobra.Command {
+	return rootCmd
+}
+
 // Execute runs the CLI application.
 // This is the main entry point called from main.go. It parses command-line arguments,
 // routes to the appropriate command handler, and handles errors by printing them
@@ -61,9 +66,11 @@ func Execute() {
 
 func init() {
 	rootCmd.PersistentFlags().StringVar(&configFilePath, "config", "", "Path to configuration file (.terraquote.yml/.terraquote.yaml)")
-	
+
 	// Initialize global logger from environment or use defaults.
 	config := logging.LoadConfigFromEnv()
 	globalLogger = logging.NewLogger(config)
 	logging.SetDefault(globalLogger)
 }
+
+// Test comment

@@ -45,7 +45,7 @@ func (i *CURImporter) ImportFromFile(filePath string) (*PricingFile, error) {
 // ImportFromReader imports pricing data from an AWS CUR CSV reader.
 func (i *CURImporter) ImportFromReader(reader io.Reader) (*PricingFile, error) {
 	csvReader := csv.NewReader(reader)
-	
+
 	// Read header row to find column indices.
 	header, err := csvReader.Read()
 	if err != nil {
@@ -246,13 +246,13 @@ func (i *CURImporter) extractPricingFromRow(record []string, indices columnIndic
 func (i *CURImporter) normalizeServiceName(productCode string) string {
 	// Map common AWS product codes to service names.
 	serviceMap := map[string]string{
-		"AmazonEC2":        "ec2",
-		"AmazonRDS":        "rds",
+		"AmazonEC2":         "ec2",
+		"AmazonRDS":         "rds",
 		"AmazonS3":          "s3",
 		"AmazonEBS":         "ebs",
 		"AWSLambda":         "lambda",
 		"AmazonDynamoDB":    "dynamodb",
-		"AmazonCloudFront":   "cloudfront",
+		"AmazonCloudFront":  "cloudfront",
 		"AmazonElastiCache": "elasticache",
 		"AmazonVPC":         "vpc",
 		"AmazonRoute53":     "route53",

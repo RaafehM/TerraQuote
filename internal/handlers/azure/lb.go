@@ -6,6 +6,9 @@ import (
 	"fmt"
 	"strings"
 
+	"golang.org/x/text/cases"
+	"golang.org/x/text/language"
+
 	"github.com/raafeh/terraquote/internal/handlers"
 	"github.com/raafeh/terraquote/internal/pricing"
 	"github.com/raafeh/terraquote/internal/pricing/lookup"
@@ -45,7 +48,7 @@ func (h *LoadBalancerHandler) EstimateCost(ctx context.Context, resourceConfig m
 		details := fmt.Sprintf("Load Balancer - SKU: Basic, Location: %s. Basic SKU is free", location)
 		return &handlers.Estimate{
 			Cost:       0,
-			Confidence:  handlers.ConfidenceExact,
+			Confidence: handlers.ConfidenceExact,
 			Source:     lookup.SourceBundled,
 			Details:    details,
 		}, nil
@@ -115,7 +118,7 @@ func (h *LoadBalancerHandler) extractLocation(resourceConfig map[string]interfac
 // Defaults to "Basic" if not specified.
 func (h *LoadBalancerHandler) extractSKU(resourceConfig map[string]interface{}) string {
 	if sku, ok := getStringValue(resourceConfig, "sku"); ok && sku != "" {
-		sku = strings.Title(strings.ToLower(sku))
+		sku = cases.Title(language.English).String(strings.ToLower(sku))
 		if sku == "Standard" || sku == "Basic" {
 			return sku
 		}

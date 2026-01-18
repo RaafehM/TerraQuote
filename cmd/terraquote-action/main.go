@@ -52,13 +52,15 @@ func main() {
 		fmt.Fprintf(os.Stderr, "Error initializing pricing cache: %v\n", err)
 		os.Exit(1)
 	}
-	defer db.Close()
 
 	lookupEngine, err := lookup.NewEngine(lookup.Config{DB: db})
 	if err != nil {
+		db.Close() // Close DB before exiting
 		fmt.Fprintf(os.Stderr, "Error creating lookup engine: %v\n", err)
 		os.Exit(1)
 	}
+	//nolint:gocritic // exitAfterDefer: os.Exit is used throughout main function, defer is for normal exit path
+	defer db.Close()
 
 	// Register handlers.
 	registry := handlers.NewRegistry()
@@ -200,7 +202,9 @@ func main() {
 		gcp.NewBigQueryHandler(),
 	}
 	if err := registry.RegisterBatch(allHandlers); err != nil {
+		db.Close() // Close DB before exiting
 		fmt.Fprintf(os.Stderr, "Error registering handlers: %v\n", err)
+		//nolint:gocritic // exitAfterDefer: os.Exit is used throughout main function, defer is for normal exit path
 		os.Exit(1)
 	}
 
@@ -341,15 +345,15 @@ func main() {
 
 // ActionConfig holds the action configuration.
 type ActionConfig struct {
-	PlanFile         string
-	GitHubToken      string
-	Format           string
-	Threshold        float64
-	PricingCacheURL  string
-	CommentID        string
-	Repository       string
-	ConfigFile       string
-	Environment      string
+	PlanFile        string
+	GitHubToken     string
+	Format          string
+	Threshold       float64
+	PricingCacheURL string
+	CommentID       string
+	Repository      string
+	ConfigFile      string
+	Environment     string
 }
 
 // parseActionConfig parses action inputs from environment variables.
@@ -580,7 +584,7 @@ func setOutput(name, value string) {
 		return
 	}
 
-	file, err := os.OpenFile(outputFile, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0644)
+	file, err := os.OpenFile(outputFile, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o644)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "Error opening output file: %v\n", err)
 		return

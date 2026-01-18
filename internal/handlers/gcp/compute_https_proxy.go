@@ -12,11 +12,15 @@ import (
 )
 
 // ComputeHttpsProxyHandler handles cost estimation for HTTPS Proxy.
+//
+//nolint:revive // HTTPS naming would be breaking change
 type ComputeHttpsProxyHandler struct {
 	*handlers.BaseHandler
 }
 
 // NewComputeHttpsProxyHandler creates a new HTTPS Proxy handler.
+//
+//nolint:revive // HTTPS naming would be breaking change
 func NewComputeHttpsProxyHandler() *ComputeHttpsProxyHandler {
 	return &ComputeHttpsProxyHandler{
 		BaseHandler: handlers.NewBaseHandler(
@@ -79,7 +83,6 @@ func (h *ComputeHttpsProxyHandler) EstimateCost(ctx context.Context, resourceCon
 		Details:    details,
 	}, nil
 }
-
 
 // extractRegion extracts the GCP region from the resource configuration.
 func (h *ComputeHttpsProxyHandler) extractRegion(resourceConfig map[string]interface{}) string {

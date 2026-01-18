@@ -55,7 +55,7 @@ func (h *SecretsManagerHandler) EstimateCost(ctx context.Context, resourceConfig
 	}
 
 	var monthlyCost float64
-	var confidence handlers.Confidence = handlers.ConfidenceExact
+	var confidence handlers.Confidence
 	var details string
 
 	if result.Found {

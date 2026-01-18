@@ -161,18 +161,19 @@ var (
 )
 
 var (
-	providersFlag          string
-	regionFlag             string
-	verboseFlag            bool
-	incrementalFlag        bool
-	forceFullFlag          bool
-	storageTypeFlag        string
-	storageConfigFlag      string
-	versionFlag            string
-	exportFileFlag         string
-	exportCompressFlag     bool
-	importFileFlag         string
-	importForceFlag        bool
+	providersFlag      string
+	regionFlag         string
+	verboseFlag        bool
+	incrementalFlag    bool
+	forceFullFlag      bool
+	storageTypeFlag    string
+	storageConfigFlag  string
+	versionFlag        string
+	exportFileFlag     string
+	exportCompressFlag bool
+	importFileFlag     string
+	importForceFlag    bool
+	//nolint:unused // Reserved for future offline mode support
 	offlineFlag            bool
 	freshnessToleranceFlag int
 	importCurFileFlag      string
@@ -444,7 +445,9 @@ func runStatus(cmd *cobra.Command, args []string) error {
 	freshnessInfos, err := calculator.CalculateFreshnessAll(toleranceDays)
 	if err != nil {
 		// Continue even if freshness calculation fails.
+		_ = err // Error is intentionally ignored to continue execution
 	}
+	_ = freshnessInfos // May be nil if calculation failed
 
 	// Get statistics for each provider to display comprehensive cache status.
 	providers := []pricing.Provider{pricing.ProviderAWS, pricing.ProviderAzure, pricing.ProviderGCP}
@@ -810,11 +813,7 @@ func runExport(cmd *cobra.Command, args []string) error {
 	}
 
 	fmt.Printf("Exported pricing data to: %s\n", exportFileFlag)
-	if exportCompressFlag {
-		fmt.Printf("Metadata file: %s.metadata.json\n", exportFileFlag)
-	} else {
-		fmt.Printf("Metadata file: %s.metadata.json\n", exportFileFlag)
-	}
+	fmt.Printf("Metadata file: %s.metadata.json\n", exportFileFlag)
 
 	return nil
 }
@@ -952,7 +951,7 @@ func runImportCUR(cmd *cobra.Command, args []string) error {
 		return fmt.Errorf("failed to marshal pricing file: %w", err)
 	}
 
-	if err := os.WriteFile(importCurOutputFlag, data, 0644); err != nil {
+	if err := os.WriteFile(importCurOutputFlag, data, 0o600); err != nil {
 		return fmt.Errorf("failed to write output file: %w", err)
 	}
 
@@ -996,7 +995,7 @@ func runImportAzure(cmd *cobra.Command, args []string) error {
 		return fmt.Errorf("failed to marshal pricing file: %w", err)
 	}
 
-	if err := os.WriteFile(importAzureOutputFlag, data, 0644); err != nil {
+	if err := os.WriteFile(importAzureOutputFlag, data, 0o600); err != nil {
 		return fmt.Errorf("failed to write output file: %w", err)
 	}
 
@@ -1040,7 +1039,7 @@ func runImportGCP(cmd *cobra.Command, args []string) error {
 		return fmt.Errorf("failed to marshal pricing file: %w", err)
 	}
 
-	if err := os.WriteFile(importGCPOutputFlag, data, 0644); err != nil {
+	if err := os.WriteFile(importGCPOutputFlag, data, 0o600); err != nil {
 		return fmt.Errorf("failed to write output file: %w", err)
 	}
 

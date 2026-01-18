@@ -86,12 +86,12 @@ func (e *Evaluator) EvaluateThresholds(
 	exceeded := details.MonthlyExceeded || details.PercentageExceeded
 
 	return &Evaluation{
-		Exceeded:          exceeded,
-		Action:            rule.Action,
-		Rule:              rule,
-		MatchedPath:       e.findMatchedPath(thresholdConfig, resourceAddresses),
+		Exceeded:           exceeded,
+		Action:             rule.Action,
+		Rule:               rule,
+		MatchedPath:        e.findMatchedPath(thresholdConfig, resourceAddresses),
 		MatchedEnvironment: environment,
-		Details:           details,
+		Details:            details,
 	}, nil
 }
 
@@ -136,7 +136,7 @@ func (e *Evaluator) findMatchedPath(
 	var bestMatch string
 	var bestMatchLen int
 
-	for pathPattern, _ := range config.Paths {
+	for pathPattern := range config.Paths {
 		// Check if any resource address matches this path pattern.
 		for _, address := range resourceAddresses {
 			if e.matchesPath(address, pathPattern) {
@@ -214,8 +214,8 @@ func (e *Evaluator) evaluateThresholds(
 	baseline *Baseline,
 ) EvaluationDetails {
 	details := EvaluationDetails{
-		MonthlyCostChange: result.TotalCost,
-		MonthlyThreshold: rule.MonthlyIncrease,
+		MonthlyCostChange:   result.TotalCost,
+		MonthlyThreshold:    rule.MonthlyIncrease,
 		PercentageThreshold: rule.PercentageIncrease,
 	}
 

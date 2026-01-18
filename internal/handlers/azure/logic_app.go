@@ -6,6 +6,9 @@ import (
 	"fmt"
 	"strings"
 
+	"golang.org/x/text/cases"
+	"golang.org/x/text/language"
+
 	"github.com/raafeh/terraquote/internal/handlers"
 	"github.com/raafeh/terraquote/internal/pricing"
 	"github.com/raafeh/terraquote/internal/pricing/lookup"
@@ -46,7 +49,7 @@ func (h *LogicAppHandler) EstimateCost(ctx context.Context, resourceConfig map[s
 	}
 
 	// Normalize SKU name.
-	skuName = strings.Title(strings.ToLower(skuName))
+	skuName = cases.Title(language.English).String(strings.ToLower(skuName))
 
 	// Consumption plan is usage-based.
 	if skuName == "Consumption" {
