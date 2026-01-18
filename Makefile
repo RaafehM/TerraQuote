@@ -76,6 +76,7 @@ clean:
 	@echo "Cleaning..."
 	@rm -rf bin/
 	@rm -f coverage.out coverage.html
+	@rm -f *.test  # Add this line
 	@echo "Clean complete"
 
 # Install required development tools
