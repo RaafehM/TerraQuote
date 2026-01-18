@@ -6,6 +6,9 @@ import (
 	"fmt"
 	"strings"
 
+	"golang.org/x/text/cases"
+	"golang.org/x/text/language"
+
 	"github.com/raafeh/terraquote/internal/handlers"
 	"github.com/raafeh/terraquote/internal/pricing"
 	"github.com/raafeh/terraquote/internal/pricing/lookup"
@@ -54,7 +57,7 @@ func (h *SpringCloudHandler) EstimateCost(ctx context.Context, resourceConfig ma
 	}
 
 	// Normalize SKU name (Basic, Standard, Enterprise).
-	skuName = strings.Title(strings.ToLower(skuName))
+	skuName = cases.Title(language.English).String(strings.ToLower(skuName))
 
 	// Build lookup request.
 	// Azure Spring Cloud pricing uses service="Azure Spring Cloud", SKU=skuName, Region=location.

@@ -40,7 +40,7 @@ func (h *DynamoDBGlobalTableHandler) EstimateCost(ctx context.Context, resourceC
 
 	// Extract replica regions.
 	replicaRegions := h.extractReplicaRegions(resourceConfig)
-	
+
 	// Total number of regions = 1 (primary) + number of replicas.
 	totalRegions := 1 + len(replicaRegions)
 
@@ -103,9 +103,9 @@ func (h *DynamoDBGlobalTableHandler) EstimateCost(ctx context.Context, resourceC
 		// Write capacity: ~$0.00065 per WCU per hour = ~$0.475 per WCU per month
 		readCostPerMonth := 0.095
 		writeCostPerMonth := 0.475
-		
+
 		baseCost := (readCostPerMonth * float64(readCapacity)) + (writeCostPerMonth * float64(writeCapacity))
-		
+
 		// Apply replication multiplier: ~20% cost increase per additional region.
 		replicationMultiplier := 1.0 + (float64(len(replicaRegions)) * 0.20)
 		totalCost := baseCost * replicationMultiplier

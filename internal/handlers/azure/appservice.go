@@ -6,6 +6,9 @@ import (
 	"fmt"
 	"strings"
 
+	"golang.org/x/text/cases"
+	"golang.org/x/text/language"
+
 	"github.com/raafeh/terraquote/internal/handlers"
 	"github.com/raafeh/terraquote/internal/pricing"
 	"github.com/raafeh/terraquote/internal/pricing/lookup"
@@ -116,12 +119,6 @@ func NewAppServiceHandler() *AppServiceHandler {
 // The cost is determined by the referenced App Service Plan.
 // For MVP, we return a placeholder since we'd need to resolve the plan reference.
 func (h *AppServiceHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
-	// Extract location.
-	location := h.extractLocation(resourceConfig)
-	if location == "" {
-		location = "eastus" // Default location
-	}
-
 	// Check if app_service_plan_id is present.
 	planID, ok := getStringValue(resourceConfig, "app_service_plan_id")
 	if !ok || planID == "" {
@@ -157,7 +154,7 @@ func (h *AppServicePlanHandler) extractSKU(resourceConfig map[string]interface{}
 
 	// Normalize tier (Standard, Premium, Free, etc.)
 	if tier != "" {
-		tier = strings.Title(strings.ToLower(tier))
+		tier = cases.Title(language.English).String(strings.ToLower(tier))
 	}
 
 	return tier, size

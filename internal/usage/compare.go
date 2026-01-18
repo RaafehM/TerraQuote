@@ -88,10 +88,10 @@ func CompareScenarios(
 		}
 
 		scenarios = append(scenarios, ScenarioResult{
-			ProfileName:   profileName,
-			FixedCost:     result.FixedCost,
-			UsageCost:     result.UsageCost,
-			TotalCost:     result.TotalCost,
+			ProfileName:  profileName,
+			FixedCost:    result.FixedCost,
+			UsageCost:    result.UsageCost,
+			TotalCost:    result.TotalCost,
 			UsagePercent: usagePercent,
 		})
 	}

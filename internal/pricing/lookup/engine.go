@@ -307,7 +307,9 @@ func (e *Engine) LookupBatch(ctx context.Context, requests []Request) (map[Reque
 		queryResults, queryErrors := e.queryEngine.QueryBatch(ctx, queryRequests)
 		if queryErrors != nil {
 			// Some queries may have failed, but continue with successful ones.
+			_ = queryErrors // Errors are intentionally ignored to continue with successful queries
 		}
+		_ = queryResults // Results are used in subsequent processing
 
 		// Map query results back to lookup requests.
 		for i, req := range cacheMisses {

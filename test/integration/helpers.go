@@ -3,7 +3,6 @@ package integration
 
 import (
 	"context"
-	"fmt"
 	"os"
 	"path/filepath"
 	"testing"
@@ -29,7 +28,7 @@ func NewTestHelper(t *testing.T) *TestHelper {
 
 	// Create cache database in temp directory.
 	cachePath := filepath.Join(tmpDir, "pricing.db")
-	db, err := cache.NewDB(cachePath)
+	db, err := cache.NewDB(cache.Config{DBPath: cachePath})
 	if err != nil {
 		t.Fatalf("failed to create test cache: %v", err)
 	}
@@ -63,7 +62,7 @@ func (h *TestHelper) Cleanup() {
 // CreateTestPlanFile creates a test Terraform plan JSON file.
 func (h *TestHelper) CreateTestPlanFile(t *testing.T, filename string, content string) string {
 	filePath := filepath.Join(h.TempDir, filename)
-	if err := os.WriteFile(filePath, []byte(content), 0644); err != nil {
+	if err := os.WriteFile(filePath, []byte(content), 0o600); err != nil {
 		t.Fatalf("failed to create test plan file: %v", err)
 	}
 	return filePath
@@ -72,7 +71,7 @@ func (h *TestHelper) CreateTestPlanFile(t *testing.T, filename string, content s
 // CreateTestConfigFile creates a test configuration file.
 func (h *TestHelper) CreateTestConfigFile(t *testing.T, filename string, content string) string {
 	filePath := filepath.Join(h.TempDir, filename)
-	if err := os.WriteFile(filePath, []byte(content), 0644); err != nil {
+	if err := os.WriteFile(filePath, []byte(content), 0o600); err != nil {
 		t.Fatalf("failed to create test config file: %v", err)
 	}
 	return filePath

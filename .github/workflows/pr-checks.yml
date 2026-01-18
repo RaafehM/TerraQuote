@@ -4,7 +4,7 @@ on:
   pull_request:
     branches:
       - main
-      - develop
+      - dev
     types: [opened, synchronize, reopened, ready_for_review]
 
 permissions:
@@ -27,10 +27,15 @@ jobs:
       - name: Verify Go version
         run: |
           go version
-          if ! go version | grep -q "go1.21"; then
-            echo "Error: Go version mismatch. Expected 1.21"
+          # Verify Go 1.21 or higher is installed
+          GO_VERSION=$(go version | awk '{print $3}' | sed 's/go//')
+          GO_MAJOR=$(echo $GO_VERSION | cut -d. -f1)
+          GO_MINOR=$(echo $GO_VERSION | cut -d. -f2)
+          if [ "$GO_MAJOR" -lt 1 ] || ([ "$GO_MAJOR" -eq 1 ] && [ "$GO_MINOR" -lt 21 ]); then
+            echo "Error: Go version $GO_VERSION is too old. Required: 1.21+"
             exit 1
           fi
+          echo "Go version $GO_VERSION is acceptable (requires 1.21+)"
 
       - name: Install dependencies
         run: go mod download

@@ -59,10 +59,10 @@ func (s *CommentService) CreateComment(ctx context.Context, pullRequestID int, b
 	thread, err := gitClient.CreateThread(
 		ctx,
 		git.CreateThreadArgs{
-			RepositoryId:      &s.client.repositoryID,
-			PullRequestId:     &pullRequestID,
-			CommentThread:     commentThread,
-			Project:           &s.client.project,
+			RepositoryId:  &s.client.repositoryID,
+			PullRequestId: &pullRequestID,
+			CommentThread: commentThread,
+			Project:       &s.client.project,
 		},
 	)
 	if err != nil {

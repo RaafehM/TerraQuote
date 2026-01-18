@@ -80,7 +80,6 @@ func (h *ComputeRouterHandler) EstimateCost(ctx context.Context, resourceConfig 
 	}, nil
 }
 
-
 // extractRegion extracts the GCP region from the resource configuration.
 func (h *ComputeRouterHandler) extractRegion(resourceConfig map[string]interface{}) string {
 	// Try region attribute first.

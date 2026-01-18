@@ -19,7 +19,7 @@ func NewKeyVaultSecretHandler() *KeyVaultSecretHandler {
 	return &KeyVaultSecretHandler{
 		BaseHandler: handlers.NewBaseHandlerWithUsageCostKeys(
 			"azurerm_key_vault_secret",
-			[]string{}, // No usage keys - costs come from vault
+			[]string{},             // No usage keys - costs come from vault
 			[]string{"operations"}, // Operations cost is usage-based
 		),
 	}

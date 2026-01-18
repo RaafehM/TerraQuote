@@ -60,7 +60,7 @@ func (f *AzureDevOpsFormatter) Format(w io.Writer, result *estimate.Result) erro
 
 	// Cost summary.
 	costChangeStr := formatCostForAzureDevOps(result.TotalCost)
-	costEmoji := getCostEmoji(result.TotalCost)
+	costEmoji := GetCostEmoji(result.TotalCost)
 	fmt.Fprintf(w, "**Monthly Cost Change:** %s %s\n\n", costChangeStr, costEmoji)
 
 	// Summary section.

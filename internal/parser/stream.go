@@ -68,7 +68,22 @@ func ParsePlanFileStreaming(filePath string) (*Plan, error) {
 	}
 
 	// For smaller files, use the standard approach (more efficient).
-	return ParsePlanFile(validatedPath)
+	return parsePlanFileStandard(validatedPath)
+}
+
+// parsePlanFileStandard parses a plan file using the standard approach (read all + unmarshal).
+// This is more efficient for smaller files.
+func parsePlanFileStandard(filePath string) (*Plan, error) {
+	data, err := os.ReadFile(filePath)
+	if err != nil {
+		return nil, &errors.ParseError{
+			FilePath: filePath,
+			Message:  "failed to read plan file",
+			Err:      err,
+		}
+	}
+
+	return ParsePlanJSON(data)
 }
 
 // parsePlanFileStreaming parses a plan file using a streaming JSON decoder.
@@ -102,7 +117,7 @@ func parsePlanFileStreaming(filePath string) (*Plan, error) {
 	}
 
 	// Validate plan format.
-	if err := validatePlan(&plan); err != nil {
+	if err := ValidatePlan(&plan); err != nil {
 		return nil, fmt.Errorf("invalid plan format: %w", err)
 	}
 

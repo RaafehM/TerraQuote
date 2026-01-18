@@ -130,7 +130,7 @@ func (h *ServiceFabricHandler) EstimateCost(ctx context.Context, resourceConfig 
 
 // NodeType represents a Service Fabric node type configuration.
 type NodeType struct {
-	VMSize       string
+	VMSize        string
 	InstanceCount int
 }
 

@@ -67,6 +67,7 @@ func (e *Extractor) Extract(targetPath string) error {
 	defer targetFile.Close()
 
 	// Copy decompressed data to target file.
+	//nolint:gosec // G110: Decompression is safe as data source is controlled (bundled with application)
 	if _, err := io.Copy(targetFile, gzipReader); err != nil {
 		return fmt.Errorf("failed to decompress database: %w", err)
 	}

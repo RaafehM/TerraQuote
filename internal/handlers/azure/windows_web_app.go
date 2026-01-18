@@ -29,11 +29,8 @@ func NewWindowsWebAppHandler() *WindowsWebAppHandler {
 // The cost is determined by the referenced App Service Plan.
 // For MVP, we return a placeholder since we'd need to resolve the plan reference.
 func (h *WindowsWebAppHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
-	// Extract location.
-	location := h.extractLocation(resourceConfig)
-	if location == "" {
-		location = "eastus" // Default location
-	}
+	// Extract location (not used in MVP but kept for future use).
+	_ = h.extractLocation(resourceConfig)
 
 	// Check if app_service_plan_id is present.
 	planID, ok := getStringValue(resourceConfig, "app_service_plan_id")

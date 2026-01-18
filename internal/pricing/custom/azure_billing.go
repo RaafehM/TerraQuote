@@ -139,20 +139,20 @@ func (i *AzureBillingImporter) ImportFromJSONReader(reader io.Reader) (*PricingF
 
 // azureCSVColumnIndices holds the indices of required columns in Azure billing CSV.
 type azureCSVColumnIndices struct {
-	meterID         int
-	meterName       int
-	unitOfMeasure   int
-	unitPrice       int
+	meterID          int
+	meterName        int
+	unitOfMeasure    int
+	unitPrice        int
 	resourceLocation int
 }
 
 // findCSVColumnIndices finds the indices of required columns in the header.
 func (i *AzureBillingImporter) findCSVColumnIndices(header []string) azureCSVColumnIndices {
 	indices := azureCSVColumnIndices{
-		meterID:         -1,
-		meterName:       -1,
-		unitOfMeasure:   -1,
-		unitPrice:       -1,
+		meterID:          -1,
+		meterName:        -1,
+		unitOfMeasure:    -1,
+		unitPrice:        -1,
 		resourceLocation: -1,
 	}
 
@@ -212,12 +212,11 @@ func (i *AzureBillingImporter) extractPricingFromCSVRow(record []string, indices
 	}
 
 	// Extract service name from meter name or meter ID.
-	service := "virtual_machines" // Default
 	meterName := ""
 	if indices.meterName < len(record) {
 		meterName = record[indices.meterName]
 	}
-	service = i.normalizeAzureService(meterName, meterID)
+	service := i.normalizeAzureService(meterName, meterID)
 
 	// Extract SKU from meter name or meter ID.
 	sku := i.extractAzureSKU(meterName, meterID, service)

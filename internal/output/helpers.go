@@ -8,8 +8,9 @@ import (
 	"github.com/raafeh/terraquote/internal/handlers"
 )
 
-// getCostEmoji returns an emoji based on cost change.
-func getCostEmoji(cost float64) string {
+// GetCostEmoji returns an emoji based on cost change.
+// This function is exported for testing purposes.
+func GetCostEmoji(cost float64) string {
 	if cost < 0 {
 		return "✅" // Savings
 	}

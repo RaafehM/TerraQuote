@@ -12,11 +12,15 @@ import (
 )
 
 // DnsRecordHandler handles cost estimation for DNS Record Set.
+//
+//nolint:revive // DNS naming would be breaking change
 type DnsRecordHandler struct {
 	*handlers.BaseHandler
 }
 
 // NewDnsRecordHandler creates a new DNS Record Set handler.
+//
+//nolint:revive // DNS naming would be breaking change
 func NewDnsRecordHandler() *DnsRecordHandler {
 	return &DnsRecordHandler{
 		BaseHandler: handlers.NewBaseHandler(

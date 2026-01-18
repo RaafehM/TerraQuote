@@ -109,7 +109,7 @@ func (h *LogAnalyticsHandler) extractSKU(resourceConfig map[string]interface{}) 
 		skuLower := strings.ToLower(strings.TrimSpace(sku))
 		// Valid SKUs: PerGB2018, CapacityReservation, Free, PerNode
 		validSKUs := map[string]string{
-			"pergb2018":          "PerGB2018",
+			"pergb2018":           "PerGB2018",
 			"capacityreservation": "CapacityReservation",
 			"free":                "Free",
 			"pernode":             "PerNode",

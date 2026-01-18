@@ -109,9 +109,10 @@ func (h *S3Handler) extractRegion(resourceConfig map[string]interface{}) string 
 func (h *S3Handler) extractStorageClass(resourceConfig map[string]interface{}) string {
 	// Check for versioning configuration which might indicate storage class.
 	if versioning, ok := resourceConfig["versioning"].(map[string]interface{}); ok {
-		if _, ok := versioning["enabled"].(bool); ok {
+		if _, enabled := versioning["enabled"].(bool); enabled {
 			// Versioning enabled might affect storage costs.
 			// For MVP, we don't adjust pricing based on versioning.
+			_ = enabled // Placeholder for future versioning-based pricing logic
 		}
 	}
 

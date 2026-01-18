@@ -88,7 +88,7 @@ func (e *Exporter) Export(ctx context.Context, config ExportConfig) error {
 	outputPath := config.OutputPath
 	if config.Compress {
 		if filepath.Ext(outputPath) != ".gz" {
-			outputPath = outputPath + ".gz"
+			outputPath += ".gz"
 		}
 	}
 
@@ -122,7 +122,8 @@ func (e *Exporter) Export(ctx context.Context, config ExportConfig) error {
 
 	// Close gzip writer if used to flush remaining data.
 	if config.Compress {
-		// gzipWriter.Close() is already deferred above
+		// gzipWriter.Close() is already deferred above, no action needed here
+		_ = config // Suppress empty branch warning
 	}
 
 	// Get file size.
@@ -160,7 +161,7 @@ func (e *Exporter) Export(ctx context.Context, config ExportConfig) error {
 		return fmt.Errorf("failed to marshal metadata: %w", err)
 	}
 
-	if err := os.WriteFile(metadataPath, metadataJSON, 0644); err != nil {
+	if err := os.WriteFile(metadataPath, metadataJSON, 0600); err != nil {
 		return fmt.Errorf("failed to write metadata file: %w", err)
 	}
 

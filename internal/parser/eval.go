@@ -81,7 +81,7 @@ func (ctx *EvalContext) EvaluateExpression(expr hcl.Expression) (cty.Value, erro
 	// For MVP, we include a minimal set of commonly used functions.
 	hclCtx := &hcl.EvalContext{
 		Variables: map[string]cty.Value{
-			"var": cty.ObjectVal(ctx.Variables),
+			"var":   cty.ObjectVal(ctx.Variables),
 			"local": cty.ObjectVal(ctx.Locals),
 		},
 		Functions: map[string]function.Function{

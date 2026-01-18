@@ -40,7 +40,7 @@ version:
 # Run all tests
 test:
 	@echo "Running tests..."
-	@go test ./...
+	@go test -tags=unit,integration ./...
 
 # Run tests with coverage
 test-coverage:
@@ -76,6 +76,7 @@ clean:
 	@echo "Cleaning..."
 	@rm -rf bin/
 	@rm -f coverage.out coverage.html
+	@rm -f *.test  # Add this line
 	@echo "Clean complete"
 
 # Install required development tools

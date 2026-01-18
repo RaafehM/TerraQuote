@@ -39,7 +39,7 @@ func (h *KMSHandler) EstimateCost(ctx context.Context, resourceConfig map[string
 	isCustomerManaged := h.isCustomerManagedKey(resourceConfig)
 
 	var monthlyCost float64
-	var confidence handlers.Confidence = handlers.ConfidenceExact
+	var confidence handlers.Confidence
 	var details string
 
 	if isCustomerManaged {

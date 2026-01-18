@@ -6,6 +6,9 @@ import (
 	"fmt"
 	"strings"
 
+	"golang.org/x/text/cases"
+	"golang.org/x/text/language"
+
 	"github.com/raafeh/terraquote/internal/handlers"
 	"github.com/raafeh/terraquote/internal/pricing"
 	"github.com/raafeh/terraquote/internal/pricing/lookup"
@@ -49,7 +52,7 @@ func (h *PublicIPHandler) EstimateCost(ctx context.Context, resourceConfig map[s
 		details := fmt.Sprintf("Public IP - SKU: Basic, Allocation: %s, Location: %s. Basic SKU is free", allocationMethod, location)
 		return &handlers.Estimate{
 			Cost:       0,
-			Confidence:  handlers.ConfidenceExact,
+			Confidence: handlers.ConfidenceExact,
 			Source:     lookup.SourceBundled,
 			Details:    details,
 		}, nil
@@ -124,7 +127,7 @@ func (h *PublicIPHandler) extractLocation(resourceConfig map[string]interface{})
 // Defaults to "Basic" if not specified.
 func (h *PublicIPHandler) extractSKU(resourceConfig map[string]interface{}) string {
 	if sku, ok := getStringValue(resourceConfig, "sku"); ok && sku != "" {
-		sku = strings.Title(strings.ToLower(sku))
+		sku = cases.Title(language.English).String(strings.ToLower(sku))
 		if sku == "Standard" || sku == "Basic" {
 			return sku
 		}
@@ -138,7 +141,7 @@ func (h *PublicIPHandler) extractSKU(resourceConfig map[string]interface{}) stri
 // Defaults to "Dynamic" if not specified.
 func (h *PublicIPHandler) extractAllocationMethod(resourceConfig map[string]interface{}) string {
 	if method, ok := getStringValue(resourceConfig, "allocation_method"); ok && method != "" {
-		method = strings.Title(strings.ToLower(method))
+		method = cases.Title(language.English).String(strings.ToLower(method))
 		if method == "Static" || method == "Dynamic" {
 			return method
 		}

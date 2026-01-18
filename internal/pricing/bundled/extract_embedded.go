@@ -59,6 +59,7 @@ func ExtractEmbedded(databaseData, metadataData []byte, targetPath string) error
 	defer targetFile.Close()
 
 	// Copy decompressed data to target file.
+	//nolint:gosec // G110: Decompression is safe as data source is controlled (embedded in binary)
 	if _, err := io.Copy(targetFile, gzipReader); err != nil {
 		// If extraction fails, remove the partial file.
 		_ = os.Remove(targetPath)

@@ -182,7 +182,7 @@ func (c *Calculator) Calculate(ctx context.Context, resourceChanges []parser.Res
 		coverageTracker.TrackResource(change.Type, true)
 
 		// Determine which resource config to use based on action.
-		resourceConfig := c.getResourceConfig(change)
+		resourceConfig := c.GetResourceConfig(change)
 
 		// Estimate fixed cost using the handler.
 		estimate, err := handler.EstimateCost(ctx, resourceConfig, c.lookupEngine)
@@ -207,7 +207,7 @@ func (c *Calculator) Calculate(ctx context.Context, resourceChanges []parser.Res
 		}
 
 		// Adjust fixed cost based on action.
-		adjustedFixedCost := c.adjustCostForAction(estimate, change.Change.Actions)
+		adjustedFixedCost := c.AdjustCostForAction(estimate, change.Change.Actions)
 
 		// Adjust usage cost based on action (usage costs are always positive for create/update).
 		adjustedUsageCost := 0.0
@@ -235,7 +235,7 @@ func (c *Calculator) Calculate(ctx context.Context, resourceChanges []parser.Res
 	}
 
 	// Calculate overall confidence.
-	result.Confidence = c.calculateOverallConfidence(result.ResourceEstimates)
+	result.Confidence = c.CalculateOverallConfidence(result.ResourceEstimates)
 
 	// Generate coverage report.
 	result.CoverageReport = coverageTracker.GenerateReport()
@@ -247,7 +247,7 @@ func (c *Calculator) Calculate(ctx context.Context, resourceChanges []parser.Res
 // For create operations, uses the "after" configuration.
 // For delete operations, uses the "before" configuration.
 // For update operations, uses the "after" configuration (cost of new state).
-func (c *Calculator) getResourceConfig(change parser.ResourceChange) map[string]interface{} {
+func (c *Calculator) GetResourceConfig(change parser.ResourceChange) map[string]interface{} {
 	// Determine which config to use based on action type.
 	switch {
 	case parser.IsCreateAction(change.Change.Actions):
@@ -276,12 +276,13 @@ func (c *Calculator) getResourceConfig(change parser.ResourceChange) map[string]
 	return make(map[string]interface{})
 }
 
-// adjustCostForAction adjusts the cost based on the action being performed.
+// AdjustCostForAction adjusts the cost based on the action being performed.
 // For create operations, cost is positive (new expense).
 // For delete operations, cost is negative (savings).
 // For update operations, cost is the delta (positive for increases, negative for decreases).
 // For replace operations, cost is the net change (new cost - old cost).
-func (c *Calculator) adjustCostForAction(estimate *handlers.Estimate, actions []string) float64 {
+// This function is exported for testing purposes.
+func (c *Calculator) AdjustCostForAction(estimate *handlers.Estimate, actions []string) float64 {
 	if estimate == nil {
 		return 0
 	}
@@ -304,9 +305,10 @@ func (c *Calculator) adjustCostForAction(estimate *handlers.Estimate, actions []
 	return cost
 }
 
-// calculateOverallConfidence calculates the overall confidence level based on individual estimates.
+// CalculateOverallConfidence calculates the overall confidence level based on individual estimates.
 // Uses the lowest confidence level found (most conservative approach).
-func (c *Calculator) calculateOverallConfidence(estimates []ResourceEstimate) handlers.Confidence {
+// This function is exported for testing purposes.
+func (c *Calculator) CalculateOverallConfidence(estimates []ResourceEstimate) handlers.Confidence {
 	if len(estimates) == 0 {
 		return handlers.ConfidenceUnknown
 	}
@@ -421,12 +423,12 @@ func (c *Calculator) extractProviderInfo(resourceType string, resourceConfig map
 func (c *Calculator) mapResourceTypeToService(resourceType string) string {
 	// Map common resource types to service names.
 	serviceMap := map[string]string{
-		"aws_s3_bucket":        "s3",
-		"aws_lambda_function":  "lambda",
-		"aws_dynamodb_table":   "dynamodb",
-		"aws_db_instance":      "rds",
-		"aws_instance":         "ec2",
-		"aws_ebs_volume":       "ebs",
+		"aws_s3_bucket":           "s3",
+		"aws_lambda_function":     "lambda",
+		"aws_dynamodb_table":      "dynamodb",
+		"aws_db_instance":         "rds",
+		"aws_instance":            "ec2",
+		"aws_ebs_volume":          "ebs",
 		"azurerm_storage_account": "storage",
 		"azurerm_virtual_machine": "vm",
 		"google_storage_bucket":   "storage",

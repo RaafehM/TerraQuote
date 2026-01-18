@@ -101,17 +101,17 @@ func TestFormatComparison(t *testing.T) {
 	result := &ComparisonResult{
 		Scenarios: []ScenarioResult{
 			{
-				ProfileName:   "low",
-				FixedCost:     100.0,
-				UsageCost:     10.0,
-				TotalCost:     110.0,
+				ProfileName:  "low",
+				FixedCost:    100.0,
+				UsageCost:    10.0,
+				TotalCost:    110.0,
 				UsagePercent: 9.1,
 			},
 			{
-				ProfileName:   "high",
-				FixedCost:     100.0,
-				UsageCost:     200.0,
-				TotalCost:     300.0,
+				ProfileName:  "high",
+				FixedCost:    100.0,
+				UsageCost:    200.0,
+				TotalCost:    300.0,
 				UsagePercent: 66.7,
 			},
 		},

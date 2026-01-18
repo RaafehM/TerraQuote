@@ -10,10 +10,10 @@ import (
 
 func TestLoadBaseline(t *testing.T) {
 	tests := []struct {
-		name      string
-		fileData  string
-		wantCost  float64
-		wantErr   bool
+		name     string
+		fileData string
+		wantCost float64
+		wantErr  bool
 	}{
 		{
 			name: "valid baseline file",

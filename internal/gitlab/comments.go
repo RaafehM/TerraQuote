@@ -45,6 +45,9 @@ func (s *CommentService) CreateComment(ctx context.Context, mrIID int, body stri
 		s.client.GetProjectID(),
 		mrIID,
 		&gitlab.CreateMergeRequestNoteOptions{
+			// TODO: Migrate from github.com/xanzy/go-gitlab to gitlab.com/gitlab-org/api/client-go
+			// Replace gitlab.String() with gitlab.Ptr() in new client
+			//nolint:staticcheck // SA1019: gitlab.String is deprecated, use Ptr instead
 			Body: gitlab.String(body),
 		},
 		gitlab.WithContext(ctx),
@@ -71,6 +74,9 @@ func (s *CommentService) FindExistingComment(ctx context.Context, mrIID int) (*g
 		s.client.GetProjectID(),
 		mrIID,
 		&gitlab.ListMergeRequestNotesOptions{
+			// TODO: Migrate from github.com/xanzy/go-gitlab to gitlab.com/gitlab-org/api/client-go
+			// Replace gitlab.String() with gitlab.Ptr() in new client
+			//nolint:staticcheck // SA1019: gitlab.String is deprecated, use Ptr instead
 			Sort: gitlab.String("asc"),
 		},
 		gitlab.WithContext(ctx),
@@ -99,11 +105,6 @@ func (s *CommentService) UpdateComment(ctx context.Context, noteID int, body str
 	}
 	if body == "" {
 		return nil, fmt.Errorf("comment body cannot be empty")
-	}
-
-	// Ensure marker is in the body.
-	if !strings.Contains(body, CommentMarker) {
-		body = CommentMarker + "\n\n" + body
 	}
 
 	// Get MR IID from the note (we need it for the update call).
@@ -140,6 +141,9 @@ func (s *CommentService) UpdateMergeRequestNote(ctx context.Context, mrIID, note
 		mrIID,
 		noteID,
 		&gitlab.UpdateMergeRequestNoteOptions{
+			// TODO: Migrate from github.com/xanzy/go-gitlab to gitlab.com/gitlab-org/api/client-go
+			// Replace gitlab.String() with gitlab.Ptr() in new client
+			//nolint:staticcheck // SA1019: gitlab.String is deprecated, use Ptr instead
 			Body: gitlab.String(body),
 		},
 		gitlab.WithContext(ctx),
