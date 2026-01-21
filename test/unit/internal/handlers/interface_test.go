@@ -8,16 +8,17 @@ import (
 	"testing"
 
 	"github.com/raafeh/terraquote/internal/handlers"
+	"github.com/raafeh/terraquote/internal/pricing/cache"
 	"github.com/raafeh/terraquote/internal/pricing/lookup"
 )
 
 // mockHandler is a test implementation of ResourceHandler.
 type mockHandler struct {
 	*handlers.BaseHandler
-	estimateCostFunc func(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error)
+	estimateCostFunc func(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error)
 }
 
-func (m *mockHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (m *mockHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	if m.estimateCostFunc != nil {
 		return m.estimateCostFunc(ctx, resourceConfig, lookupEngine)
 	}
@@ -98,7 +99,7 @@ func TestResourceHandlerInterface(t *testing.T) {
 
 	handler := &mockHandler{
 		BaseHandler: handlers.NewBaseHandler("aws_instance", []string{"instance_type", "region"}),
-		estimateCostFunc: func(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+		estimateCostFunc: func(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 			return &handlers.Estimate{
 				Cost:       43.80,
 				Confidence: handlers.ConfidenceExact,
@@ -131,7 +132,10 @@ func TestResourceHandlerInterface(t *testing.T) {
 		"region":        "us-east-1",
 	}
 
-	estimate, err := handler.EstimateCost(ctx, resourceConfig, nil)
+	// Create a mock lookup engine for testing
+	db, _ := cache.NewDB(cache.Config{})
+	lookupEngine, _ := lookup.NewEngine(lookup.Config{DB: db})
+	estimate, err := handler.EstimateCost(ctx, resourceConfig, lookupEngine)
 	if err != nil {
 		t.Fatalf("EstimateCost() error = %v", err)
 	}

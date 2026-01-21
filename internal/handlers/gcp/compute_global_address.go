@@ -3,7 +3,6 @@ package gcp
 
 import (
 	"context"
-	"fmt"
 	"strings"
 
 	"github.com/raafeh/terraquote/internal/handlers"
@@ -90,7 +89,7 @@ func (h *ComputeGlobalAddressHandler) EstimateCost(ctx context.Context, resource
 		confidence = handlers.ConfidenceEstimate
 	}
 
-	details := fmt.Sprintf("Global static IP - typically free when attached to a global forwarding rule")
+	details := "Global static IP - typically free when attached to a global forwarding rule"
 
 	return &handlers.Estimate{
 		Cost:       monthlyCost,
