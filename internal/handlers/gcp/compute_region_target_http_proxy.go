@@ -11,14 +11,14 @@ import (
 	"github.com/raafeh/terraquote/internal/pricing/lookup"
 )
 
-// ComputeRegionTargetHttpProxyHandler handles cost estimation for Regional HTTP Proxy.
-type ComputeRegionTargetHttpProxyHandler struct {
+// ComputeRegionTargetHTTPProxyHandler handles cost estimation for Regional HTTP Proxy.
+type ComputeRegionTargetHTTPProxyHandler struct {
 	*handlers.BaseHandler
 }
 
-// NewComputeRegionTargetHttpProxyHandler creates a new Regional HTTP Proxy handler.
-func NewComputeRegionTargetHttpProxyHandler() *ComputeRegionTargetHttpProxyHandler {
-	return &ComputeRegionTargetHttpProxyHandler{
+// NewComputeRegionTargetHTTPProxyHandler creates a new Regional HTTP Proxy handler.
+func NewComputeRegionTargetHTTPProxyHandler() *ComputeRegionTargetHTTPProxyHandler {
+	return &ComputeRegionTargetHTTPProxyHandler{
 		BaseHandler: handlers.NewBaseHandler(
 			"google_compute_region_target_http_proxy",
 			[]string{"region"},
@@ -27,7 +27,7 @@ func NewComputeRegionTargetHttpProxyHandler() *ComputeRegionTargetHttpProxyHandl
 }
 
 // EstimateCost estimates the monthly cost for a Regional HTTP Proxy.
-func (h *ComputeRegionTargetHttpProxyHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
+func (h *ComputeRegionTargetHTTPProxyHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract region.
 	region := h.extractRegion(resourceConfig)
 	if region == "" {
@@ -81,7 +81,7 @@ func (h *ComputeRegionTargetHttpProxyHandler) EstimateCost(ctx context.Context, 
 }
 
 // extractRegion extracts the GCP region from the resource configuration.
-func (h *ComputeRegionTargetHttpProxyHandler) extractRegion(resourceConfig map[string]interface{}) string {
+func (h *ComputeRegionTargetHTTPProxyHandler) extractRegion(resourceConfig map[string]interface{}) string {
 	// Try region attribute first.
 	if region, ok := getStringValue(resourceConfig, "region"); ok && region != "" {
 		return normalizeRegion(region)
@@ -106,7 +106,7 @@ func (h *ComputeRegionTargetHttpProxyHandler) extractRegion(resourceConfig map[s
 }
 
 // calculateMonthlyCost calculates the monthly cost based on hourly pricing.
-func (h *ComputeRegionTargetHttpProxyHandler) calculateMonthlyCost(amount float64, unit string) float64 {
+func (h *ComputeRegionTargetHTTPProxyHandler) calculateMonthlyCost(amount float64, unit string) float64 {
 	unit = strings.ToLower(unit)
 
 	// Handle per-second pricing first.
