@@ -31,7 +31,7 @@ func NewGlobalAcceleratorHandler() *GlobalAcceleratorHandler {
 // EstimateCost estimates the monthly cost for an AWS Global Accelerator.
 // It extracts the region (though Global Accelerator is global) and looks up pricing.
 // Data transfer costs are handled via usage-based cost modeling.
-func (h *GlobalAcceleratorHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *GlobalAcceleratorHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract region (Global Accelerator is global, but we track for consistency).
 	region := h.extractRegion(resourceConfig)
 	if region == "" {

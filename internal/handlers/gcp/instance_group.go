@@ -28,7 +28,7 @@ func NewInstanceGroupHandler() *InstanceGroupHandler {
 // EstimateCost estimates the monthly cost for a GCP Instance Group Manager.
 // It extracts the machine type from the instance template, instance count from target_size or autoscaling,
 // and zone/region from the resource configuration.
-func (h *InstanceGroupHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *InstanceGroupHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract machine type from version[].instance_template or direct machine_type.
 	machineType := h.extractMachineType(resourceConfig)
 	if machineType == "" {

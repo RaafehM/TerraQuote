@@ -39,7 +39,7 @@ func NewSQLDatabaseHandler() *SQLDatabaseHandler {
 
 // EstimateCost estimates the monthly cost for an Azure SQL Database.
 // The cost is determined by the service tier (SKU name or edition + service objective).
-func (h *SQLDatabaseHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *SQLDatabaseHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract location.
 	location := h.extractLocation(resourceConfig)
 	if location == "" {

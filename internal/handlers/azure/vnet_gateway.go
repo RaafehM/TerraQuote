@@ -29,7 +29,7 @@ func NewVirtualNetworkGatewayHandler() *VirtualNetworkGatewayHandler {
 
 // EstimateCost estimates the monthly cost for an Azure Virtual Network Gateway.
 // Cost is based on SKU and includes data transfer costs.
-func (h *VirtualNetworkGatewayHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *VirtualNetworkGatewayHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract location.
 	location := h.extractLocation(resourceConfig)
 	if location == "" {

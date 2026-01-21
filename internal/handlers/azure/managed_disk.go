@@ -33,7 +33,7 @@ func NewManagedDiskHandler() *ManagedDiskHandler {
 // EstimateCost estimates the monthly cost for an Azure Managed Disk.
 // The cost is determined by disk type, size, and location.
 // For UltraSSD, IOPS pricing is also considered (usage-based).
-func (h *ManagedDiskHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *ManagedDiskHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract location (region).
 	location := h.extractLocation(resourceConfig)
 	if location == "" {

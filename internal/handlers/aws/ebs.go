@@ -30,7 +30,7 @@ func NewEBSHandler() *EBSHandler {
 // EstimateCost estimates the monthly cost for an AWS EBS volume.
 // It extracts the volume type, size, and region from the resource configuration
 // and looks up pricing from the lookup engine.
-func (h *EBSHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *EBSHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract volume type (gp3, gp2, io1, io2, st1, sc1).
 	volumeType, ok := getStringValue(resourceConfig, "type")
 	if !ok || volumeType == "" {

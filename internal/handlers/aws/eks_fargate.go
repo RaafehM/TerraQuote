@@ -31,7 +31,7 @@ func NewEKSFargateProfileHandler() *EKSFargateProfileHandler {
 // EstimateCost estimates the monthly cost for an AWS EKS Fargate profile.
 // It extracts vCPU and memory allocation from pod selectors and calculates costs.
 // Note: Requires pod configuration to determine actual usage.
-func (h *EKSFargateProfileHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *EKSFargateProfileHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract region.
 	region := h.extractRegion(resourceConfig)
 	if region == "" {

@@ -25,7 +25,7 @@ func NewVPCDHCPOptionsHandler() *VPCDHCPOptionsHandler {
 }
 
 // EstimateCost returns $0 with ConfidenceExact for VPC DHCP Options (free resource).
-func (h *VPCDHCPOptionsHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *VPCDHCPOptionsHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	return &handlers.Estimate{
 		Cost:       0,
 		Confidence: handlers.ConfidenceExact,

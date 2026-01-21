@@ -32,7 +32,7 @@ func NewAPIGatewayV2Handler() *APIGatewayV2Handler {
 // Base cost is $0. Actual costs depend on request/message volume.
 // HTTP API: $1.00 per million requests
 // WebSocket API: $1.00 per million messages
-func (h *APIGatewayV2Handler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *APIGatewayV2Handler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract protocol type (HTTP or WEBSOCKET).
 	protocolType := h.extractProtocolType(resourceConfig)
 

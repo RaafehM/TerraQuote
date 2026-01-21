@@ -25,7 +25,7 @@ func NewSubnetHandler() *SubnetHandler {
 }
 
 // EstimateCost returns $0 with ConfidenceExact for Subnet (free resource).
-func (h *SubnetHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *SubnetHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	return &handlers.Estimate{
 		Cost:       0,
 		Confidence: handlers.ConfidenceExact,

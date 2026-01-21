@@ -28,7 +28,7 @@ func NewKMSHandler() *KMSHandler {
 
 // EstimateCost estimates the monthly cost for an AWS KMS key.
 // Customer-managed keys cost $1.00 per key per month; AWS-managed keys are free.
-func (h *KMSHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *KMSHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract region.
 	region := h.extractRegion(resourceConfig)
 	if region == "" {

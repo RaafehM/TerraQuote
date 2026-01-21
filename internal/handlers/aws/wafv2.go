@@ -30,7 +30,7 @@ func NewWAFv2Handler() *WAFv2Handler {
 // EstimateCost estimates the monthly cost for an AWS WAFv2 Web ACL.
 // CloudFront scope: $1.00 per million requests.
 // Regional scope: $1.00 per million requests + $5.00 per web ACL per month.
-func (h *WAFv2Handler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *WAFv2Handler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract region.
 	region := h.extractRegion(resourceConfig)
 	if region == "" {

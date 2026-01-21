@@ -29,7 +29,7 @@ func NewSpotInstanceRequestHandler() *SpotInstanceRequestHandler {
 // EstimateCost estimates the monthly cost for an AWS Spot Instance request.
 // It extracts the instance type, region, and spot price (if provided).
 // If spot price is not provided, it uses on-demand pricing as an estimate.
-func (h *SpotInstanceRequestHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *SpotInstanceRequestHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract instance type.
 	instanceType, ok := getStringValue(resourceConfig, "instance_type")
 	if !ok || instanceType == "" {

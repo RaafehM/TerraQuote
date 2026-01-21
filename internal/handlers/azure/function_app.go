@@ -29,7 +29,7 @@ func NewFunctionAppHandler() *FunctionAppHandler {
 // The cost depends on the plan type:
 // - Consumption Plan: Pay-per-execution (usage-based)
 // - App Service Plan: Cost from the referenced plan
-func (h *FunctionAppHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *FunctionAppHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract app_service_plan_id to determine plan type.
 	planID, ok := getStringValue(resourceConfig, "app_service_plan_id")
 	if !ok || planID == "" {

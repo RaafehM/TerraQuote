@@ -31,7 +31,7 @@ func NewCloudFrontHandler() *CloudFrontHandler {
 // EstimateCost estimates the monthly cost for an AWS CloudFront distribution.
 // It extracts the distribution configuration and region from the resource configuration.
 // This provides a base cost estimate; actual costs depend heavily on data transfer.
-func (h *CloudFrontHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *CloudFrontHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract region (CloudFront is global, but pricing may vary by origin region).
 	region := h.extractRegion(resourceConfig)
 	if region == "" {

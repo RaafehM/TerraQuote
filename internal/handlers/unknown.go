@@ -30,7 +30,7 @@ func NewUnknownHandler() *UnknownHandler {
 // EstimateCost returns an estimate with unknown confidence for resources without handlers.
 // This allows the estimation process to continue gracefully without failing.
 // The Details field includes a clear warning message and contribution link.
-func (h *UnknownHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*Estimate, error) {
+func (h *UnknownHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*Estimate, error) {
 	// Extract resource type from config if available.
 	resourceType := "unknown"
 	if resType, ok := resourceConfig["resource_type"].(string); ok && resType != "" {

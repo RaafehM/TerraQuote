@@ -26,7 +26,7 @@ func NewAppSyncResolverHandler() *AppSyncResolverHandler {
 
 // EstimateCost estimates the monthly cost for an AWS AppSync resolver.
 // Resolvers have no direct cost; costs are incurred by the parent GraphQL API through requests.
-func (h *AppSyncResolverHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *AppSyncResolverHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Resolvers have no direct cost.
 	// Costs are incurred by the parent GraphQL API through requests.
 	return &handlers.Estimate{

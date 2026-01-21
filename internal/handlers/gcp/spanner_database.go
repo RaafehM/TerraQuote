@@ -26,7 +26,7 @@ func NewSpannerDatabaseHandler() *SpannerDatabaseHandler {
 
 // EstimateCost estimates the monthly cost for a Spanner database.
 // Storage costs come from the instance, so this returns a note about instance dependency.
-func (h *SpannerDatabaseHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *SpannerDatabaseHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	return &handlers.Estimate{
 		Cost:       0,
 		Confidence: handlers.ConfidenceExact,

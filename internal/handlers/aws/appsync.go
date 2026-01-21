@@ -28,7 +28,7 @@ func NewAppSyncHandler() *AppSyncHandler {
 
 // EstimateCost estimates the monthly cost for an AWS AppSync GraphQL API.
 // AppSync pricing is request-based with a free tier (first 250,000 requests/month).
-func (h *AppSyncHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *AppSyncHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract region.
 	region := h.extractRegion(resourceConfig)
 	if region == "" {

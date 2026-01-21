@@ -25,7 +25,7 @@ func NewOrganizationIAMBindingHandler() *OrganizationIAMBindingHandler {
 }
 
 // EstimateCost returns $0 with ConfidenceExact for OrganizationIAMBinding (free resource).
-func (h *OrganizationIAMBindingHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *OrganizationIAMBindingHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	return &handlers.Estimate{
 		Cost:       0,
 		Confidence: handlers.ConfidenceExact,

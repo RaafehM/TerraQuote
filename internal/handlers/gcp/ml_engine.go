@@ -27,7 +27,7 @@ func NewMlEngineHandler() *MlEngineHandler {
 }
 
 // EstimateCost estimates the monthly cost for a ML Engine.
-func (h *MlEngineHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *MlEngineHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract region.
 	region := h.extractRegion(resourceConfig)
 	if region == "" {

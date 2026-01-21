@@ -35,7 +35,7 @@ func (h *DataFactoryHandler) UsageCostKeys() []string {
 // EstimateCost estimates the monthly cost for an Azure Data Factory.
 // Data Factory costs are primarily usage-based (per-activity-run).
 // The base service itself has minimal fixed costs.
-func (h *DataFactoryHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *DataFactoryHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract location.
 	location := h.extractLocation(resourceConfig)
 	if location == "" {

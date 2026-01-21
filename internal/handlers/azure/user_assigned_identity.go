@@ -25,7 +25,7 @@ func NewUserAssignedIdentityHandler() *UserAssignedIdentityHandler {
 }
 
 // EstimateCost returns $0 with ConfidenceExact for User Assigned Identity (free resource).
-func (h *UserAssignedIdentityHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *UserAssignedIdentityHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	return &handlers.Estimate{
 		Cost:       0,
 		Confidence: handlers.ConfidenceExact,

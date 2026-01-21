@@ -31,7 +31,7 @@ func NewComputeHttpsProxyHandler() *ComputeHttpsProxyHandler {
 }
 
 // EstimateCost estimates the monthly cost for a HTTPS Proxy.
-func (h *ComputeHttpsProxyHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *ComputeHttpsProxyHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract region.
 	region := h.extractRegion(resourceConfig)
 	if region == "" {

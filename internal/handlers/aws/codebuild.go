@@ -29,7 +29,7 @@ func NewCodeBuildHandler() *CodeBuildHandler {
 
 // EstimateCost estimates the monthly cost for an AWS CodeBuild project.
 // CodeBuild pricing is per build minute, based on compute type.
-func (h *CodeBuildHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *CodeBuildHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract compute type.
 	computeType, ok := h.extractComputeType(resourceConfig)
 	if !ok || computeType == "" {

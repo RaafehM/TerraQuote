@@ -25,7 +25,7 @@ func NewFolderHandler() *FolderHandler {
 }
 
 // EstimateCost returns $0 with ConfidenceExact for Folder (free resource).
-func (h *FolderHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *FolderHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	return &handlers.Estimate{
 		Cost:       0,
 		Confidence: handlers.ConfidenceExact,

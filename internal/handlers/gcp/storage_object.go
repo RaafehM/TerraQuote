@@ -31,7 +31,7 @@ func NewStorageObjectHandler() *StorageObjectHandler {
 // EstimateCost estimates the monthly cost for a GCP Cloud Storage bucket object.
 // Storage objects inherit bucket location and storage class.
 // Operations are usage-based.
-func (h *StorageObjectHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *StorageObjectHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract bucket reference to get location and storage class.
 	bucket, ok := getStringValue(resourceConfig, "bucket")
 	if !ok || bucket == "" {

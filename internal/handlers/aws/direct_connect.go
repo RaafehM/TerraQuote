@@ -31,7 +31,7 @@ func NewDirectConnectHandler() *DirectConnectHandler {
 
 // EstimateCost estimates the monthly cost for an AWS Direct Connect connection.
 // It extracts the port speed and region from the resource configuration.
-func (h *DirectConnectHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *DirectConnectHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract bandwidth/port speed.
 	bandwidth := h.extractBandwidth(resourceConfig)
 

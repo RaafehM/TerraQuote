@@ -31,7 +31,7 @@ func NewEventBridgeHandler() *EventBridgeHandler {
 // EstimateCost estimates the monthly cost for an AWS EventBridge rule.
 // It extracts the event bus name and region from the resource configuration.
 // Note: Actual costs depend on custom_events from usage profile.
-func (h *EventBridgeHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *EventBridgeHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract region.
 	region := h.extractRegion(resourceConfig)
 	if region == "" {

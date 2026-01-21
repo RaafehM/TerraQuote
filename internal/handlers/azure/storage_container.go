@@ -32,7 +32,7 @@ func NewStorageContainerHandler() *StorageContainerHandler {
 // EstimateCost estimates the monthly cost for an Azure Storage Container.
 // The cost is determined by the storage account tier, replication type, and storage usage.
 // Operations are usage-based and require a usage profile.
-func (h *StorageContainerHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *StorageContainerHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract location (region).
 	location := h.extractLocation(resourceConfig)
 	if location == "" {

@@ -25,7 +25,7 @@ func NewComputeRouterPeerHandler() *ComputeRouterPeerHandler {
 }
 
 // EstimateCost returns $0 with ConfidenceExact for ComputeRouterPeer (free resource).
-func (h *ComputeRouterPeerHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *ComputeRouterPeerHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	return &handlers.Estimate{
 		Cost:       0,
 		Confidence: handlers.ConfidenceExact,

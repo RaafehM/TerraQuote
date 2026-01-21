@@ -27,7 +27,7 @@ func NewCloudfunctionsHandler() *CloudfunctionsHandler {
 }
 
 // EstimateCost estimates the monthly cost for a Cloud Functions.
-func (h *CloudfunctionsHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *CloudfunctionsHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract region.
 	region := h.extractRegion(resourceConfig)
 	if region == "" {

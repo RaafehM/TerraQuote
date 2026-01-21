@@ -34,7 +34,7 @@ func NewCosmosDBHandler() *CosmosDBHandler {
 // EstimateCost estimates the monthly cost for an Azure Cosmos DB account.
 // Most Cosmos DB costs are usage-based (RU/s, storage, requests), so this
 // provides a placeholder estimate noting that usage-based modeling is required.
-func (h *CosmosDBHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *CosmosDBHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract location.
 	location := h.extractLocation(resourceConfig)
 	if location == "" {

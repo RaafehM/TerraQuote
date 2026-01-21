@@ -27,7 +27,7 @@ func NewCodePipelineHandler() *CodePipelineHandler {
 
 // EstimateCost estimates the monthly cost for an AWS CodePipeline.
 // CodePipeline charges per active pipeline per month (first active pipeline is free).
-func (h *CodePipelineHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *CodePipelineHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract region.
 	region := h.extractRegion(resourceConfig)
 	if region == "" {

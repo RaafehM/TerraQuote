@@ -30,7 +30,7 @@ func NewEC2Handler() *EC2Handler {
 // EstimateCost estimates the monthly cost for an AWS EC2 instance.
 // It extracts the instance type, region, and operating system from the resource configuration.
 // and looks up pricing from the lookup engine.
-func (h *EC2Handler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *EC2Handler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract instance type.
 	instanceType, ok := getStringValue(resourceConfig, "instance_type")
 	if !ok || instanceType == "" {

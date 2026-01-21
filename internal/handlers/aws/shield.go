@@ -28,7 +28,7 @@ func NewShieldHandler() *ShieldHandler {
 
 // EstimateCost estimates the monthly cost for AWS Shield protection.
 // Shield Standard is free; Shield Advanced costs $3,000/month + data transfer costs.
-func (h *ShieldHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *ShieldHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract region.
 	region := h.extractRegion(resourceConfig)
 	if region == "" {

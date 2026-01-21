@@ -10,6 +10,7 @@ import (
 
 	"github.com/raafeh/terraquote/internal/estimate"
 	"github.com/raafeh/terraquote/internal/handlers"
+	"github.com/raafeh/terraquote/internal/parser"
 )
 
 // Formatter is the interface for output formatters.
@@ -45,18 +46,44 @@ func (f *TableFormatter) Format(w io.Writer, result *estimate.Result) error {
 	fmt.Fprintf(w, "Resource Changes:\n")
 	for _, resEst := range result.ResourceEstimates {
 		actionSymbol := GetActionSymbol(resEst.Actions)
-		fixedCostStr := FormatCost(resEst.Estimate.Cost)
 		confidenceStr := FormatConfidence(resEst.Estimate.Confidence)
+
+		// Determine if this is a delete action (saving money - green).
+		isDelete := parser.IsDeleteAction(resEst.Actions)
+
+		// Format fixed cost with color coding.
+		var fixedCostStr string
+		if resEst.Estimate != nil {
+			if isDelete {
+				// Delete actions save money - show in green.
+				fixedCostStr = ApplyGreen(FormatCost(resEst.Estimate.Cost))
+			} else if resEst.Estimate.Cost > 0 {
+				// Positive costs - show in red.
+				fixedCostStr = ApplyRed(FormatCost(resEst.Estimate.Cost))
+			} else {
+				// Zero or negative (already handled by delete case).
+				fixedCostStr = FormatCost(resEst.Estimate.Cost)
+			}
+		} else {
+			fixedCostStr = FormatCost(0)
+		}
 
 		// Show fixed cost.
 		fmt.Fprintf(w, "  %s %-40s %12s", actionSymbol, resEst.Address, fixedCostStr)
-		if resEst.Estimate.Confidence == handlers.ConfidenceUnknown {
+		if resEst.Estimate != nil && resEst.Estimate.Confidence == handlers.ConfidenceUnknown {
 			fmt.Fprintf(w, " (%s)", confidenceStr)
 		}
 
 		// Show usage cost if available.
 		if resEst.UsageCost != nil && resEst.UsageCost.TotalCost != 0 {
-			usageCostStr := FormatCost(resEst.UsageCost.TotalCost)
+			var usageCostStr string
+			if isDelete {
+				usageCostStr = ApplyGreen(FormatCost(resEst.UsageCost.TotalCost))
+			} else if resEst.UsageCost.TotalCost > 0 {
+				usageCostStr = ApplyRed(FormatCost(resEst.UsageCost.TotalCost))
+			} else {
+				usageCostStr = FormatCost(resEst.UsageCost.TotalCost)
+			}
 			fmt.Fprintf(w, " + usage: %s", usageCostStr)
 		}
 		fmt.Fprintf(w, "\n")
@@ -67,9 +94,9 @@ func (f *TableFormatter) Format(w io.Writer, result *estimate.Result) error {
 
 	// Show fixed vs usage cost breakdown if usage costs exist.
 	if result.UsageCost != 0 {
-		fmt.Fprintf(w, "Fixed Costs (Provisioned): %s\n", FormatCost(result.FixedCost))
-		fmt.Fprintf(w, "Usage-Based Costs: %s\n", FormatCost(result.UsageCost))
-		fmt.Fprintf(w, "Total Monthly Cost Change: %s\n", FormatCost(result.TotalCost))
+		fmt.Fprintf(w, "Fixed Costs (Provisioned): %s\n", ColorCost(result.FixedCost))
+		fmt.Fprintf(w, "Usage-Based Costs: %s\n", ColorCost(result.UsageCost))
+		fmt.Fprintf(w, "Total Monthly Cost Change: %s\n", ColorCost(result.TotalCost))
 
 		// Show percentage breakdown.
 		if result.TotalCost != 0 {
@@ -78,7 +105,7 @@ func (f *TableFormatter) Format(w io.Writer, result *estimate.Result) error {
 			fmt.Fprintf(w, "  Fixed: %.1f%% | Usage: %.1f%%\n", fixedPercent, usagePercent)
 		}
 	} else {
-		fmt.Fprintf(w, "Total Monthly Cost Change: %s\n", FormatCost(result.TotalCost))
+		fmt.Fprintf(w, "Total Monthly Cost Change: %s\n", ColorCost(result.TotalCost))
 	}
 
 	// Provider breakdown.
@@ -86,7 +113,7 @@ func (f *TableFormatter) Format(w io.Writer, result *estimate.Result) error {
 		fmt.Fprintf(w, "\nBy Provider:\n")
 		for provider, cost := range result.ProviderCosts {
 			if cost != 0 {
-				fmt.Fprintf(w, "  %s: %s\n", strings.ToUpper(provider), FormatCost(cost))
+				fmt.Fprintf(w, "  %s: %s\n", strings.ToUpper(provider), ColorCost(cost))
 			}
 		}
 	}

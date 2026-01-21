@@ -20,7 +20,7 @@ type Calculator struct {
 	registry *handlers.Registry
 
 	// lookupEngine is the pricing lookup engine for handlers to use.
-	lookupEngine *lookup.Engine
+	lookupEngine lookup.Engine
 
 	// usageProfile is the optional usage profile for usage-based cost modeling.
 	usageProfile *usage.Profile
@@ -35,7 +35,7 @@ type Config struct {
 	Registry *handlers.Registry
 
 	// LookupEngine is the pricing lookup engine.
-	LookupEngine *lookup.Engine
+	LookupEngine lookup.Engine
 
 	// UsageProfile is an optional usage profile for usage-based cost modeling.
 	UsageProfile *usage.Profile

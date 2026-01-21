@@ -30,7 +30,7 @@ func NewAthenaHandler() *AthenaHandler {
 // EstimateCost estimates the monthly cost for an AWS Athena database.
 // It extracts region from the resource configuration.
 // Note: Actual costs depend on data_scanned_tb from usage profile.
-func (h *AthenaHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *AthenaHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract region.
 	region := h.extractRegion(resourceConfig)
 	if region == "" {

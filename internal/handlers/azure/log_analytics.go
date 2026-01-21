@@ -32,7 +32,7 @@ func NewLogAnalyticsHandler() *LogAnalyticsHandler {
 // EstimateCost estimates the monthly cost for an Azure Log Analytics Workspace.
 // It extracts the SKU and location from the resource configuration.
 // Actual costs depend on data ingestion and storage, which require usage-based modeling.
-func (h *LogAnalyticsHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *LogAnalyticsHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract location (region).
 	location := h.extractLocation(resourceConfig)
 	if location == "" {

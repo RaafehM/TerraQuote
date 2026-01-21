@@ -25,7 +25,7 @@ func NewSecurityGroupHandler() *SecurityGroupHandler {
 }
 
 // EstimateCost returns $0 with ConfidenceExact for Security Group (free resource).
-func (h *SecurityGroupHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *SecurityGroupHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	return &handlers.Estimate{
 		Cost:       0,
 		Confidence: handlers.ConfidenceExact,

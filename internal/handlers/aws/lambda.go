@@ -32,7 +32,7 @@ func NewLambdaHandler() *LambdaHandler {
 // EstimateCost estimates the monthly cost for an AWS Lambda function.
 // It extracts the memory allocation and region from the resource configuration.
 // This provides a base cost estimate; actual costs depend on invocations and duration.
-func (h *LambdaHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *LambdaHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract memory size in MB.
 	memorySize, ok := h.extractMemorySize(resourceConfig)
 	if !ok || memorySize <= 0 {

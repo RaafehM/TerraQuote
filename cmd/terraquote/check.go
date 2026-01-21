@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"path/filepath"
 	"strings"
 
 	"github.com/hashicorp/hcl/v2"
@@ -40,7 +41,7 @@ The path can be a directory or a single .tf file.`,
   terraquote check . --var="instance_type=t3.medium" --var="region=us-west-2"
 
   # Exclude local modules and output JSON
-  terraquote check ./modules/network --include-modules=false --format json
+  terraquote check ./modules/network --exclude-modules --format json
 
   # Produce detailed output to a file
   terraquote check . --format detailed --output costs.txt`,
@@ -49,7 +50,7 @@ The path can be a directory or a single .tf file.`,
 
 	checkVarFilesFlag       []string
 	checkVarsFlag           []string
-	checkIncludeModulesFlag bool
+	checkExcludeModulesFlag bool
 	checkFormatFlag         string
 	checkOutputFlag         string
 )
@@ -61,7 +62,7 @@ func init() {
 	// Check command flags.
 	checkCmd.Flags().StringArrayVar(&checkVarFilesFlag, "var-file", []string{}, "Path to a variable file (.tfvars)")
 	checkCmd.Flags().StringArrayVar(&checkVarsFlag, "var", []string{}, "Set a variable value (format: key=value)")
-	checkCmd.Flags().BoolVar(&checkIncludeModulesFlag, "include-modules", true, "Include local modules in cost estimation")
+	checkCmd.Flags().BoolVar(&checkExcludeModulesFlag, "exclude-modules", false, "Exclude local modules from cost estimation")
 	checkCmd.Flags().StringVar(&checkFormatFlag, "format", "table", "Output format (table, json, detailed)")
 	checkCmd.Flags().StringVar(&checkOutputFlag, "output", "", "Output file path (default: stdout)")
 }
@@ -155,6 +156,33 @@ func runCheck(cmd *cobra.Command, args []string) error {
 	resourceChanges, warnings, err := parser.ConvertHCLToResourceChanges(hclFiles, resolver, evaluator)
 	if err != nil {
 		return fmt.Errorf("failed to convert HCL to resource changes: %w", err)
+	}
+
+	// Process modules if not excluded.
+	if !checkExcludeModulesFlag {
+		// Determine base directory for module resolution.
+		baseDir := path
+		if !info.IsDir() {
+			baseDir = filepath.Dir(path)
+		}
+
+		// Process modules recursively.
+		moduleResourceChanges, moduleWarnings, err := parser.ProcessModulesRecursively(
+			hclFiles,
+			baseDir,
+			"", // Root level, no prefix
+			resolver,
+			evaluator,
+			nil, // Visited map will be created internally
+		)
+		if err != nil {
+			// Log error but continue with direct resources.
+			warnings = append(warnings, fmt.Sprintf("failed to process modules: %v", err))
+		} else {
+			// Append module resources to main resource changes.
+			resourceChanges = append(resourceChanges, moduleResourceChanges...)
+			warnings = append(warnings, moduleWarnings...)
+		}
 	}
 
 	// Show warnings.
@@ -330,6 +358,8 @@ func runCheck(cmd *cobra.Command, args []string) error {
 		gcp.NewStorageObjectHandler(),
 		// Plan 3: Database handlers.
 		gcp.NewSQLDatabaseHandler(),
+		gcp.NewSQLUserHandler(),
+		gcp.NewSQLSSLCertHandler(),
 		gcp.NewSpannerHandler(),
 		gcp.NewSpannerDatabaseHandler(),
 		gcp.NewFirestoreHandler(),
@@ -338,11 +368,15 @@ func runCheck(cmd *cobra.Command, args []string) error {
 		gcp.NewBigtableTableHandler(),
 		gcp.NewRedisHandler(),
 		// Plan 4: Networking handlers.
+		gcp.NewComputeNetworkHandler(),
 		gcp.NewComputeAddressHandler(),
+		gcp.NewComputeGlobalAddressHandler(),
 		gcp.NewComputeForwardingRuleHandler(),
 		gcp.NewComputeBackendHandler(),
 		gcp.NewComputeUrlMapHandler(),
 		gcp.NewComputeHttpsProxyHandler(),
+		gcp.NewComputeTargetHttpProxyHandler(),
+		gcp.NewComputeRegionTargetHttpProxyHandler(),
 		gcp.NewComputeGlobalForwardingRuleHandler(),
 		gcp.NewDnsHandler(),
 		gcp.NewDnsRecordHandler(),
@@ -385,6 +419,16 @@ func runCheck(cmd *cobra.Command, args []string) error {
 		gcp.NewComposerHandler(),
 		gcp.NewApigeeHandler(),
 		gcp.NewApigeeEnvironmentHandler(),
+		// Plan 12: IAM and Identity handlers.
+		gcp.NewServiceAccountHandler(),
+		gcp.NewServiceAccountKeyHandler(),
+		gcp.NewProjectIAMBindingHandler(),
+		gcp.NewProjectIAMCustomRoleHandler(),
+		// Plan 13: Security and Secrets handlers.
+		gcp.NewSecretManagerSecretVersionHandler(),
+		gcp.NewSecretManagerSecretIAMBindingHandler(),
+		// Terraform provider resources.
+		handlers.NewNullResourceHandler(),
 	}
 	if err := registry.RegisterBatch(allHandlers); err != nil {
 		return fmt.Errorf("failed to register handlers: %w", err)

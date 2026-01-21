@@ -28,7 +28,7 @@ func NewWAFHandler() *WAFHandler {
 
 // EstimateCost estimates the monthly cost for an AWS WAF Classic Web ACL.
 // WAF Classic charges per web ACL per month + per million requests.
-func (h *WAFHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *WAFHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract region.
 	region := h.extractRegion(resourceConfig)
 	if region == "" {

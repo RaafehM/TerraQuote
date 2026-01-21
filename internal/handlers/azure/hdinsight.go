@@ -28,7 +28,7 @@ func NewHDInsightHandler() *HDInsightHandler {
 
 // EstimateCost estimates the monthly cost for an Azure HDInsight cluster.
 // HDInsight costs are calculated from the underlying VMs for each role (head, worker, zookeeper).
-func (h *HDInsightHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *HDInsightHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract location.
 	location := h.extractLocation(resourceConfig)
 	if location == "" {

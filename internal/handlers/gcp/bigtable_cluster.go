@@ -27,7 +27,7 @@ func NewBigtableClusterHandler() *BigtableClusterHandler {
 }
 
 // EstimateCost estimates the monthly cost for a Bigtable Cluster.
-func (h *BigtableClusterHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *BigtableClusterHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract region.
 	region := h.extractRegion(resourceConfig)
 	if region == "" {

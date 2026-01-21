@@ -31,7 +31,7 @@ func NewRedshiftHandler() *RedshiftHandler {
 // EstimateCost estimates the monthly cost for an AWS Redshift cluster.
 // It extracts the node type, node count, and region from the resource configuration
 // and looks up pricing from the lookup engine.
-func (h *RedshiftHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *RedshiftHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract node type (dc2.large, ra3.xlplus, etc.).
 	nodeType, ok := getStringValue(resourceConfig, "node_type")
 	if !ok || nodeType == "" {
@@ -153,7 +153,7 @@ func (h *RedshiftHandler) isRA3NodeType(nodeType string) bool {
 
 // calculateStorageCost calculates the storage cost for RA3 nodes.
 // RA3 nodes use managed storage which is billed separately.
-func (h *RedshiftHandler) calculateStorageCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine, region string) float64 {
+func (h *RedshiftHandler) calculateStorageCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine, region string) float64 {
 	// Extract allocated storage (optional, may not be specified).
 	var allocatedStorage int
 	if storage, ok := getStringValue(resourceConfig, "allocated_storage"); ok {

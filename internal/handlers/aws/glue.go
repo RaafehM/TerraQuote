@@ -31,7 +31,7 @@ func NewGlueHandler() *GlueHandler {
 // EstimateCost estimates the monthly cost for an AWS Glue job.
 // It extracts DPU allocation and region from the resource configuration.
 // Note: Actual costs depend on dpu_hours from usage profile.
-func (h *GlueHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *GlueHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract region.
 	region := h.extractRegion(resourceConfig)
 	if region == "" {

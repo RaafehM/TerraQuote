@@ -26,7 +26,7 @@ func NewECSClusterHandler() *ECSClusterHandler {
 
 // EstimateCost estimates the monthly cost for an AWS ECS cluster.
 // ECS clusters are free; this handler returns $0 with ConfidenceExact.
-func (h *ECSClusterHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *ECSClusterHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	return &handlers.Estimate{
 		Cost:       0,
 		Confidence: handlers.ConfidenceExact,

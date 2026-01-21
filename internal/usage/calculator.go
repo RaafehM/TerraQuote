@@ -11,11 +11,11 @@ import (
 // Calculator calculates usage-based costs for resources.
 type Calculator struct {
 	// lookupEngine is used to look up unit prices for usage components.
-	lookupEngine *lookup.Engine
+	lookupEngine lookup.Engine
 }
 
 // NewCalculator creates a new usage cost calculator.
-func NewCalculator(lookupEngine *lookup.Engine) *Calculator {
+func NewCalculator(lookupEngine lookup.Engine) *Calculator {
 	return &Calculator{
 		lookupEngine: lookupEngine,
 	}

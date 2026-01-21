@@ -34,7 +34,7 @@ func (h *SynapseHandler) UsageCostKeys() []string {
 
 // EstimateCost estimates the monthly cost for an Azure Synapse Analytics Workspace.
 // Synapse pricing is complex with multiple compute types (dedicated SQL pools, serverless SQL, Spark pools).
-func (h *SynapseHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *SynapseHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract location.
 	location := h.extractLocation(resourceConfig)
 	if location == "" {

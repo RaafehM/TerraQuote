@@ -13,10 +13,10 @@ import (
 	"github.com/raafeh/terraquote/internal/pricing/ondemand"
 )
 
-// Engine provides a unified interface for looking up pricing information.
+// CachedEngine provides a unified interface for looking up pricing information.
 // It integrates the pricing cache and on-demand query engine to provide.
 // fast lookups with automatic fallback to API queries when needed.
-type Engine struct {
+type CachedEngine struct {
 	// db is the pricing cache database for fast lookups.
 	db *cache.DB
 
@@ -51,12 +51,12 @@ type Config struct {
 // NewEngine creates a new pricing lookup engine.
 // The engine uses the cache for fast lookups and optionally falls back.
 // to on-demand API queries when cache data is unavailable.
-func NewEngine(config Config) (*Engine, error) {
+func NewEngine(config Config) (*CachedEngine, error) {
 	if config.DB == nil {
 		return nil, fmt.Errorf("database is required")
 	}
 
-	engine := &Engine{
+	engine := &CachedEngine{
 		db:          config.DB,
 		queryEngine: config.QueryEngine,
 		offline:     false, // Default to online mode
@@ -72,13 +72,26 @@ func NewEngine(config Config) (*Engine, error) {
 
 // SetOffline sets the offline mode for the engine.
 // When offline is true, API queries are skipped and only cache lookups are performed.
-func (e *Engine) SetOffline(offline bool) {
+func (e *CachedEngine) SetOffline(offline bool) {
 	e.offline = offline
 }
 
 // IsOffline returns whether the engine is in offline mode.
-func (e *Engine) IsOffline() bool {
+func (e *CachedEngine) IsOffline() bool {
 	return e.offline
+}
+
+// Engine is the interface for pricing lookup engines.
+// Both CachedEngine and LiveEngine implement this interface.
+// The interface name Engine is appropriate here as it's the primary abstraction.
+//
+//revive:disable:exported
+type Engine interface {
+	// Lookup retrieves pricing information for a resource.
+	Lookup(ctx context.Context, req Request) (*Result, error)
+
+	// LookupBatch retrieves pricing information for multiple resources.
+	LookupBatch(ctx context.Context, requests []Request) (map[Request]*Result, error)
 }
 
 // Request represents a request for pricing information.
@@ -131,7 +144,7 @@ const (
 // Returns a Result with Found=false if pricing cannot be found.
 //
 // API queries are skipped if the engine is in offline mode.
-func (e *Engine) Lookup(ctx context.Context, req Request) (*Result, error) {
+func (e *CachedEngine) Lookup(ctx context.Context, req Request) (*Result, error) {
 	// First, get list price from cache or API.
 	var listPrice float64
 	var listUnit string
@@ -230,7 +243,7 @@ func (e *Engine) Lookup(ctx context.Context, req Request) (*Result, error) {
 // batch cache queries and share on-demand query operations.
 //
 // API queries are skipped if the engine is in offline mode.
-func (e *Engine) LookupBatch(ctx context.Context, requests []Request) (map[Request]*Result, error) {
+func (e *CachedEngine) LookupBatch(ctx context.Context, requests []Request) (map[Request]*Result, error) {
 	results := make(map[Request]*Result)
 
 	// First, try cache lookups for all requests.

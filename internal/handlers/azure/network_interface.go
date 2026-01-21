@@ -25,7 +25,7 @@ func NewNetworkInterfaceHandler() *NetworkInterfaceHandler {
 }
 
 // EstimateCost returns $0 with ConfidenceExact for Network Interface (free resource).
-func (h *NetworkInterfaceHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *NetworkInterfaceHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	return &handlers.Estimate{
 		Cost:       0,
 		Confidence: handlers.ConfidenceExact,

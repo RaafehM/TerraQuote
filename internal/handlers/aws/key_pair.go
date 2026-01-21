@@ -25,7 +25,7 @@ func NewKeyPairHandler() *KeyPairHandler {
 }
 
 // EstimateCost returns $0 with ConfidenceExact for Key Pair (free resource).
-func (h *KeyPairHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *KeyPairHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	return &handlers.Estimate{
 		Cost:       0,
 		Confidence: handlers.ConfidenceExact,

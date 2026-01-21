@@ -27,7 +27,7 @@ func NewComputeRouterNatHandler() *ComputeRouterNatHandler {
 }
 
 // EstimateCost estimates the monthly cost for a Router NAT.
-func (h *ComputeRouterNatHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *ComputeRouterNatHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract region.
 	region := h.extractRegion(resourceConfig)
 	if region == "" {

@@ -27,7 +27,7 @@ func NewVMSSHandler() *VMSSHandler {
 
 // EstimateCost estimates the monthly cost for an Azure Virtual Machine Scale Set.
 // It extracts the VM size from sku.name, instance count from sku.capacity, and location.
-func (h *VMSSHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *VMSSHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract SKU configuration.
 	sku, ok := resourceConfig["sku"].(map[string]interface{})
 	if !ok {

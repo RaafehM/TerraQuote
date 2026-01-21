@@ -29,7 +29,7 @@ func NewRedisHandler() *RedisHandler {
 
 // EstimateCost estimates the monthly cost for a Redis instance.
 // Redis charges per instance per hour + memory costs.
-func (h *RedisHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *RedisHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract tier (BASIC, STANDARD_HA).
 	tier, ok := getStringValue(resourceConfig, "tier")
 	if !ok || tier == "" {

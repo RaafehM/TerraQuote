@@ -31,7 +31,7 @@ func NewBigQueryHandler() *BigQueryHandler {
 // EstimateCost estimates the monthly cost for a BigQuery dataset.
 // Most BigQuery costs are usage-based (storage, queries, streaming inserts),
 // so this provides a placeholder estimate noting that usage-based modeling is required.
-func (h *BigQueryHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *BigQueryHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract location.
 	location := h.extractLocation(resourceConfig)
 	if location == "" {
