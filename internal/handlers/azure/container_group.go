@@ -30,7 +30,7 @@ func NewContainerGroupHandler() *ContainerGroupHandler {
 // EstimateCost estimates the monthly cost for an Azure Container Group.
 // It extracts CPU, memory, and location from the resource configuration.
 // ACI uses vCPU + memory pricing model.
-func (h *ContainerGroupHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *ContainerGroupHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract location (region).
 	location := h.extractLocation(resourceConfig)
 	if location == "" {

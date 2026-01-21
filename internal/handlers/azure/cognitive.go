@@ -32,7 +32,7 @@ func NewCognitiveAccountHandler() *CognitiveAccountHandler {
 // EstimateCost estimates the monthly cost for an Azure Cognitive Services Account.
 // It extracts the kind, SKU name, and location from the resource configuration.
 // Actual costs depend on transaction volume, which requires usage-based modeling.
-func (h *CognitiveAccountHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *CognitiveAccountHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract location (region).
 	location := h.extractLocation(resourceConfig)
 	if location == "" {

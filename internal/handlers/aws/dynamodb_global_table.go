@@ -31,7 +31,7 @@ func NewDynamoDBGlobalTableHandler() *DynamoDBGlobalTableHandler {
 
 // EstimateCost estimates the monthly cost for an AWS DynamoDB global table.
 // It extracts the replica regions and calculates base table cost plus replication costs.
-func (h *DynamoDBGlobalTableHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *DynamoDBGlobalTableHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract region (primary region).
 	region := h.extractRegion(resourceConfig)
 	if region == "" {

@@ -26,7 +26,7 @@ func NewLaunchConfigurationHandler() *LaunchConfigurationHandler {
 
 // EstimateCost returns $0 with ConfidenceExact for Launch Configuration (free resource).
 // Note: Launch configurations are free, but the instances they launch incur costs.
-func (h *LaunchConfigurationHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *LaunchConfigurationHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	return &handlers.Estimate{
 		Cost:       0,
 		Confidence: handlers.ConfidenceExact,

@@ -29,7 +29,7 @@ func NewEventGridTopicHandler() *EventGridTopicHandler {
 // EstimateCost estimates the monthly cost for an Azure Event Grid Topic.
 // Event Grid charges per million operations, with first 100K operations/month free.
 // This is primarily usage-based, so we return a placeholder for fixed costs.
-func (h *EventGridTopicHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *EventGridTopicHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract location.
 	location := h.extractLocation(resourceConfig)
 	if location == "" {
@@ -82,7 +82,7 @@ func NewEventGridSubscriptionHandler() *EventGridSubscriptionHandler {
 
 // EstimateCost returns $0 with ConfidenceExact for Event Grid Subscription.
 // Costs come from the topic (events), not the subscription itself.
-func (h *EventGridSubscriptionHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *EventGridSubscriptionHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	return &handlers.Estimate{
 		Cost:       0,
 		Confidence: handlers.ConfidenceExact,

@@ -31,7 +31,7 @@ func NewContainerRegistryHandler() *ContainerRegistryHandler {
 // EstimateCost estimates the monthly cost for an Azure Container Registry.
 // It extracts the SKU (Basic, Standard, Premium) and location from the resource configuration
 // and looks up pricing from the lookup engine.
-func (h *ContainerRegistryHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *ContainerRegistryHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract location.
 	location := h.extractLocation(resourceConfig)
 	if location == "" {

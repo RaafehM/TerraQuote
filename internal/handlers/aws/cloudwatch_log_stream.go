@@ -25,7 +25,7 @@ func NewCloudWatchLogStreamHandler() *CloudWatchLogStreamHandler {
 }
 
 // EstimateCost returns $0 with ConfidenceExact for CloudWatch Log Stream (free resource).
-func (h *CloudWatchLogStreamHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *CloudWatchLogStreamHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	return &handlers.Estimate{
 		Cost:       0,
 		Confidence: handlers.ConfidenceExact,

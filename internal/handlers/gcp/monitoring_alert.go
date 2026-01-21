@@ -27,7 +27,7 @@ func NewMonitoringAlertHandler() *MonitoringAlertHandler {
 }
 
 // EstimateCost estimates the monthly cost for a Monitoring Alert.
-func (h *MonitoringAlertHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *MonitoringAlertHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract region.
 	region := h.extractRegion(resourceConfig)
 	if region == "" {

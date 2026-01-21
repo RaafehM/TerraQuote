@@ -26,7 +26,7 @@ func NewAutoscalerHandler() *AutoscalerHandler {
 
 // EstimateCost estimates the monthly cost for a GCP Compute Autoscaler.
 // Autoscalers are free; costs are incurred by the instances they scale.
-func (h *AutoscalerHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *AutoscalerHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Autoscaler is free; costs come from scaled instances.
 	return &handlers.Estimate{
 		Cost:       0,

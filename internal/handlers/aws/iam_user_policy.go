@@ -25,7 +25,7 @@ func NewIAMUserPolicyHandler() *IAMUserPolicyHandler {
 }
 
 // EstimateCost returns $0 with ConfidenceExact for IAM User Policy (free resource).
-func (h *IAMUserPolicyHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *IAMUserPolicyHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	return &handlers.Estimate{
 		Cost:       0,
 		Confidence: handlers.ConfidenceExact,

@@ -27,7 +27,7 @@ func NewSNSSubscriptionHandler() *SNSSubscriptionHandler {
 
 // EstimateCost estimates the monthly cost for an AWS SNS subscription.
 // SNS subscriptions are free - costs are incurred by the topic when messages are published.
-func (h *SNSSubscriptionHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *SNSSubscriptionHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	return &handlers.Estimate{
 		Cost:       0,
 		Confidence: handlers.ConfidenceExact,

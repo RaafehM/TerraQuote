@@ -28,7 +28,7 @@ func NewVPCPeeringHandler() *VPCPeeringHandler {
 
 // EstimateCost returns $0 with ConfidenceExact for VPC Peering Connection (free resource).
 // Note: VPC peering itself is free, but data transfer may incur costs.
-func (h *VPCPeeringHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *VPCPeeringHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	return &handlers.Estimate{
 		Cost:       0,
 		Confidence: handlers.ConfidenceExact,

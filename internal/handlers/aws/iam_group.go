@@ -25,7 +25,7 @@ func NewIAMGroupHandler() *IAMGroupHandler {
 }
 
 // EstimateCost returns $0 with ConfidenceExact for IAM Group (free resource).
-func (h *IAMGroupHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *IAMGroupHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	return &handlers.Estimate{
 		Cost:       0,
 		Confidence: handlers.ConfidenceExact,

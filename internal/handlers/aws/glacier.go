@@ -31,7 +31,7 @@ func NewGlacierHandler() *GlacierHandler {
 // and looks up pricing from the lookup engine.
 // Note: Actual storage costs depend on storage_gb from usage profile.
 // Retrieval costs are usage-based and require retrieval_requests.
-func (h *GlacierHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *GlacierHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract region.
 	region := h.extractRegion(resourceConfig)
 	if region == "" {

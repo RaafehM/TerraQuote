@@ -29,7 +29,7 @@ func NewSpannerHandler() *SpannerHandler {
 
 // EstimateCost estimates the monthly cost for a Spanner instance.
 // Spanner charges per node per hour + storage costs.
-func (h *SpannerHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *SpannerHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract config (regional vs multi-regional).
 	config, ok := getStringValue(resourceConfig, "config")
 	if !ok || config == "" {

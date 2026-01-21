@@ -34,7 +34,7 @@ func NewEventHubNamespaceHandler() *EventHubNamespaceHandler {
 // Pricing depends on SKU (Basic, Standard) and throughput units.
 // Basic: Pay-per-throughput-unit
 // Standard: Pay-per-throughput-unit + ingress/egress
-func (h *EventHubNamespaceHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *EventHubNamespaceHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract location.
 	location := h.extractLocation(resourceConfig)
 	if location == "" {
@@ -146,7 +146,7 @@ func NewEventHubHandler() *EventHubHandler {
 
 // EstimateCost returns a placeholder for Event Hub.
 // Costs come from the namespace (throughput units + data transfer).
-func (h *EventHubHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *EventHubHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract location.
 	location := h.extractLocation(resourceConfig)
 	if location == "" {

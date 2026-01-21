@@ -182,3 +182,80 @@ func extractProvider(resourceType string) string {
 	}
 	return ""
 }
+
+// ConvertModuleResourcesToResourceChanges converts resources from a module to ResourceChange format.
+// It prefixes resource addresses with the module path (e.g., "module.vpc.aws_instance.web")
+// and sets the ModuleAddress field. It creates a module-specific variable resolver and evaluator
+// that includes both parent variables and module input variables.
+func ConvertModuleResourcesToResourceChanges(
+	module *HCLModule,
+	moduleAddress string,
+	parentResolver *VariableResolver,
+	parentEvaluator *EvalContext,
+) ([]ResourceChange, []string, error) {
+	if module == nil {
+		return nil, nil, fmt.Errorf("module is nil")
+	}
+
+	var allResourceChanges []ResourceChange
+	var allWarnings []string
+
+	// Parse variable declarations from module files.
+	moduleVarDecls, err := ParseVariableDeclarations(module.Files)
+	if err != nil {
+		allWarnings = append(allWarnings, fmt.Sprintf("failed to parse variable declarations in module %s: %v", moduleAddress, err))
+		// Continue with empty declarations
+		moduleVarDecls = make(map[string]VariableDecl)
+	}
+
+	// Create module-specific variable resolver.
+	// Module variables come from the module block attributes (already in module.Variables).
+	// Parent variables are available through the parent resolver.
+	// We need to merge parent variables with module input variables.
+	parentVars, _ := parentResolver.ResolveVariables()
+
+	// Merge parent variables with module input variables.
+	// Module input variables take precedence for variable resolution within the module.
+	mergedVars := make(map[string]interface{})
+	for k, v := range parentVars {
+		mergedVars[k] = v
+	}
+	for k, v := range module.Variables {
+		mergedVars[k] = v
+	}
+
+	// Create module variable resolver with module's variable declarations and merged variables.
+	// Module variables are passed as overrides (highest priority).
+	moduleResolver := NewVariableResolver(moduleVarDecls, nil, module.Variables)
+
+	// Create module-specific evaluator with merged variables.
+	moduleEvaluator := NewEvalContext(mergedVars)
+
+	// Convert module resources to ResourceChange format.
+	moduleResourceChanges, moduleWarnings, err := ConvertHCLToResourceChanges(module.Files, moduleResolver, moduleEvaluator)
+	if err != nil {
+		return nil, allWarnings, fmt.Errorf("failed to convert module %s resources: %w", moduleAddress, err)
+	}
+
+	allWarnings = append(allWarnings, moduleWarnings...)
+
+	// Prefix all resource addresses with module path and set ModuleAddress.
+	for _, rc := range moduleResourceChanges {
+		// Build module-prefixed address.
+		prefixedAddress := fmt.Sprintf("%s.%s", moduleAddress, rc.Address)
+
+		// Create new ResourceChange with module addressing.
+		moduleResourceChange := ResourceChange{
+			Address:       prefixedAddress,
+			ModuleAddress: moduleAddress,
+			Type:          rc.Type,
+			Name:          rc.Name,
+			ProviderName:  rc.ProviderName,
+			Change:        rc.Change,
+		}
+
+		allResourceChanges = append(allResourceChanges, moduleResourceChange)
+	}
+
+	return allResourceChanges, allWarnings, nil
+}

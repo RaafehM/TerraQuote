@@ -31,7 +31,7 @@ func NewFSxLustreHandler() *FSxLustreHandler {
 // EstimateCost estimates the monthly cost for an AWS FSx for Lustre file system.
 // It extracts the deployment type, storage capacity, and region from the resource configuration
 // and looks up pricing from the lookup engine.
-func (h *FSxLustreHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *FSxLustreHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract deployment type (SCRATCH_1, SCRATCH_2, PERSISTENT_1, PERSISTENT_2).
 	deploymentType := h.extractDeploymentType(resourceConfig)
 

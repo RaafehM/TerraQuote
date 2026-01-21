@@ -30,7 +30,7 @@ func NewS3Handler() *S3Handler {
 // EstimateCost estimates the monthly cost for an AWS S3 bucket.
 // For MVP, this provides a simplified estimate based on storage class and region.
 // More detailed estimation (storage size, requests, data transfer) will be added in future phases.
-func (h *S3Handler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *S3Handler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract region.
 	region := h.extractRegion(resourceConfig)
 	if region == "" {

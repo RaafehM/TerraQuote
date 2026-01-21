@@ -32,7 +32,7 @@ func NewDynamoDBHandler() *DynamoDBHandler {
 
 // EstimateCost estimates the monthly cost for an AWS DynamoDB table.
 // It extracts the billing mode, read/write capacity, and region from the resource configuration.
-func (h *DynamoDBHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *DynamoDBHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract billing mode (on-demand or provisioned).
 	billingMode := h.extractBillingMode(resourceConfig)
 

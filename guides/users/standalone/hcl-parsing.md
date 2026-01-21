@@ -16,7 +16,7 @@ Estimate costs directly from `.tf` files without running `terraform plan`.
      --var="instance_type=t3.medium"
    ```
 3. Control scope and output:
-   - `--include-modules=false` to skip local modules
+   - `--exclude-modules` to skip local modules
    - `--format json` or `--format detailed`
    - `--output costs.txt` to write to a file
 

@@ -31,7 +31,7 @@ func NewStepFunctionsHandler() *StepFunctionsHandler {
 // It extracts the region from the resource configuration.
 // Note: Actual costs depend on state_transitions from usage profile.
 // First 4,000 transitions/month are free.
-func (h *StepFunctionsHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *StepFunctionsHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract region.
 	region := h.extractRegion(resourceConfig)
 	if region == "" {

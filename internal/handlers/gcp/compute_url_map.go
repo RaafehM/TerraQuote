@@ -31,7 +31,7 @@ func NewComputeUrlMapHandler() *ComputeUrlMapHandler {
 }
 
 // EstimateCost estimates the monthly cost for a URL Map.
-func (h *ComputeUrlMapHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *ComputeUrlMapHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract region.
 	region := h.extractRegion(resourceConfig)
 	if region == "" {

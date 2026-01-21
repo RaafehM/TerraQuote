@@ -28,7 +28,7 @@ func NewAppStreamHandler() *AppStreamHandler {
 
 // EstimateCost estimates the monthly cost for an AWS AppStream fleet.
 // AppStream pricing is per instance per hour, based on instance type.
-func (h *AppStreamHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *AppStreamHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract instance type.
 	instanceType, ok := getStringValue(resourceConfig, "instance_type")
 	if !ok || instanceType == "" {

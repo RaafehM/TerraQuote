@@ -28,7 +28,7 @@ func NewCloudSQLHandler() *CloudSQLHandler {
 
 // EstimateCost estimates the monthly cost for a Cloud SQL instance.
 // The cost is determined by the instance tier (machine type) and database version.
-func (h *CloudSQLHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *CloudSQLHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract region.
 	region := h.extractRegion(resourceConfig)
 	if region == "" {

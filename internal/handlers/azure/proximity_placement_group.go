@@ -25,7 +25,7 @@ func NewProximityPlacementGroupHandler() *ProximityPlacementGroupHandler {
 }
 
 // EstimateCost returns $0 with ConfidenceExact for Proximity Placement Group (free resource).
-func (h *ProximityPlacementGroupHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *ProximityPlacementGroupHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	return &handlers.Estimate{
 		Cost:       0,
 		Confidence: handlers.ConfidenceExact,

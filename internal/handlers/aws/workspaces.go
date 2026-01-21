@@ -28,7 +28,7 @@ func NewWorkSpacesHandler() *WorkSpacesHandler {
 
 // EstimateCost estimates the monthly cost for an AWS WorkSpaces workspace.
 // WorkSpaces pricing is per workspace per hour, based on bundle ID.
-func (h *WorkSpacesHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *WorkSpacesHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract bundle ID.
 	bundleID, ok := getStringValue(resourceConfig, "bundle_id")
 	if !ok || bundleID == "" {

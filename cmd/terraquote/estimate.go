@@ -16,12 +16,15 @@ import (
 	"github.com/raafeh/terraquote/internal/handlers/aws"
 	"github.com/raafeh/terraquote/internal/handlers/azure"
 	"github.com/raafeh/terraquote/internal/handlers/gcp"
+	"github.com/raafeh/terraquote/internal/logging"
 	"github.com/raafeh/terraquote/internal/output"
 	"github.com/raafeh/terraquote/internal/parser"
-	"github.com/raafeh/terraquote/internal/pricing/cache"
+	pricingaws "github.com/raafeh/terraquote/internal/pricing/aws"
+	pricingazure "github.com/raafeh/terraquote/internal/pricing/azure"
 	"github.com/raafeh/terraquote/internal/pricing/custom"
+	pricinggcp "github.com/raafeh/terraquote/internal/pricing/gcp"
 	"github.com/raafeh/terraquote/internal/pricing/lookup"
-	"github.com/raafeh/terraquote/internal/pricing/offline"
+	"github.com/raafeh/terraquote/internal/pricing/ondemand"
 	"github.com/raafeh/terraquote/internal/threshold"
 	"github.com/raafeh/terraquote/internal/usage"
 	"github.com/raafeh/terraquote/internal/validation"
@@ -31,13 +34,22 @@ import (
 var (
 	estimateCmd = &cobra.Command{
 		Use:   "estimate [plan-file]",
-		Short: "Estimate costs from a Terraform plan",
-		Long: `Estimate infrastructure costs from a Terraform plan JSON file.
+		Short: "Estimate costs from a Terraform plan using live API pricing",
+		Long: `Estimate infrastructure costs from a Terraform plan JSON file using live cloud provider APIs.
 
 This command parses a Terraform plan JSON file (generated with 'terraform show -json plan.out')
-and estimates the monthly cost impact of the planned infrastructure changes.
+and estimates the monthly cost impact of the planned infrastructure changes by querying
+cloud provider pricing APIs directly (AWS, Azure, GCP).
 
-The plan file should be a JSON file containing Terraform plan output in the standard format.`,
+The plan file should be a JSON file containing Terraform plan output in the standard format.
+
+The estimate command uses live API calls to get real-time pricing data. Cloud provider
+credentials are required (AWS credentials, GCP_PROJECT_ID for GCP, Azure uses public API).
+If credentials are not available for a provider, that provider's pricing will be unavailable
+but estimation will continue with available providers.
+
+Use --verbose to see detailed step-by-step logging of the estimation process, including
+resource processing, API calls, response parsing, and returned prices.`,
 		Args: cobra.ExactArgs(1),
 		Example: `  # Generate a Terraform plan JSON and estimate costs
   terraform plan -out=plan.out
@@ -58,8 +70,11 @@ The plan file should be a JSON file containing Terraform plan output in the stan
   terraquote estimate plan.json --threshold-monthly 500 --threshold-action warn
   terraquote estimate plan.json --threshold-percentage 15 --threshold-baseline baseline.json
 
-  # Use custom pricing and offline mode
-  terraquote estimate plan.json --pricing-override discounts.yaml --offline`,
+  # Use custom pricing overrides
+  terraquote estimate plan.json --pricing-override discounts.yaml
+
+  # Enable verbose output to see detailed API call logging
+  terraquote estimate plan.json --verbose`,
 		RunE: runEstimate,
 	}
 
@@ -85,7 +100,7 @@ func init() {
 	// Estimate command flags.
 	estimateCmd.Flags().StringVar(&estimateFormatFlag, "format", "table", "Output format (table, json, detailed)")
 	estimateCmd.Flags().StringVar(&estimateOutputFlag, "output", "", "Output file path (default: stdout)")
-	estimateCmd.Flags().BoolVar(&estimateVerboseFlag, "verbose", false, "Enable verbose output")
+	estimateCmd.Flags().BoolVar(&estimateVerboseFlag, "verbose", false, "Enable verbose output with detailed step-by-step logging (resource processing, API calls, parsing, prices)")
 	estimateCmd.Flags().StringVar(&estimateUsageProfile, "usage-profile", "", "Usage profile (low, medium, high) for usage-based cost modeling")
 	estimateCmd.Flags().StringVar(&estimateUsageFile, "usage-file", "", "Path to custom usage profile file (YAML or JSON)")
 	estimateCmd.Flags().StringVar(&estimateCompareUsage, "compare-usage", "", "Compare costs across multiple usage profiles (comma-separated, e.g., low,medium,high)")
@@ -94,7 +109,7 @@ func init() {
 	estimateCmd.Flags().StringVar(&estimateThresholdAction, "threshold-action", "", "Action when threshold exceeded: fail or warn (default: fail)")
 	estimateCmd.Flags().StringVar(&estimateThresholdBaseline, "threshold-baseline", "", "Path to baseline cost file for percentage calculations")
 	estimateCmd.Flags().StringVar(&estimateEnvironment, "environment", "", "Environment name for environment-specific thresholds")
-	estimateCmd.Flags().BoolVar(&estimateOfflineFlag, "offline", false, "Force offline mode (skip API calls, use only cached/bundled pricing)")
+	estimateCmd.Flags().BoolVar(&estimateOfflineFlag, "offline", false, "DEPRECATED: Offline mode is not applicable for estimate command (uses live API calls). This flag is ignored.")
 	estimateCmd.Flags().StringVar(&estimatePricingOverride, "pricing-override", "", "Path to custom pricing file (YAML or JSON) with negotiated rates and discounts")
 }
 
@@ -161,36 +176,102 @@ func runEstimate(cmd *cobra.Command, args []string) error {
 		)
 	}
 
-	// Initialize database and lookup engine.
+	// Initialize API clients and live lookup engine.
 	ctx := context.Background()
-	db, err := cache.NewDBWithBundledFallback(dbConfigFromAppConfig())
-	if err != nil {
-		return fmt.Errorf("failed to initialize pricing cache: %w", err)
-	}
-	defer db.Close()
 
-	lookupEngine, err := lookup.NewEngine(lookup.Config{DB: db})
-	if err != nil {
-		return fmt.Errorf("failed to create lookup engine: %w", err)
-	}
-
-	// Handle offline mode.
+	// Warn if offline flag is set (not applicable for live API mode).
 	if estimateOfflineFlag {
-		lookupEngine.SetOffline(true)
 		if estimateVerboseFlag {
-			globalLogger.Info("offline_mode_enabled", "reason", "explicit")
+			globalLogger.Warn("offline_flag_ignored", "reason", "estimate command uses live API calls, offline mode not applicable")
 		}
+		fmt.Fprintf(os.Stderr, "Warning: --offline flag is not applicable for estimate command (uses live API calls)\n")
+	}
+
+	// Create API clients for providers.
+	// Each provider uses its own authentication mechanism:
+	//   - AWS: Uses AWS SDK default credential chain (env vars, IAM role, ~/.aws/credentials)
+	//   - Azure: Public API (no auth required), but supports authentication for extensibility
+	//   - GCP: Requires GCP_PROJECT_ID environment variable and uses Application Default Credentials
+	//
+	// If a client fails to create, it's skipped (with a warning in verbose mode).
+	// This allows partial estimation when some providers aren't configured.
+	var awsClient *pricingaws.Client
+	var azureClient *pricingazure.Client
+	var gcpClient *pricinggcp.Client
+
+	// Create AWS client.
+	awsCfg := pricingaws.Config{}
+	awsClientInstance, err := pricingaws.NewClient(ctx, awsCfg)
+	if err != nil {
+		if estimateVerboseFlag {
+			globalLogger.Warn("aws_client_creation_failed", "error", err.Error())
+		}
+		fmt.Fprintf(os.Stderr, "Warning: Failed to create AWS client: %v (AWS pricing will be unavailable)\n", err)
 	} else {
-		// Auto-detect offline mode if not explicitly set.
-		detector := offline.NewDetector(offline.Config{})
-		isOffline, err := detector.IsOffline(ctx, false)
-		if err == nil && isOffline {
-			lookupEngine.SetOffline(true)
+		awsClient = awsClientInstance
+		if estimateVerboseFlag {
+			globalLogger.Info("aws_client_created")
+		}
+	}
+
+	// Create Azure client (public API, no auth required).
+	azureCfg := pricingazure.Config{}
+	azureClientInstance, err := pricingazure.NewClient(ctx, azureCfg)
+	if err != nil {
+		if estimateVerboseFlag {
+			globalLogger.Warn("azure_client_creation_failed", "error", err.Error())
+		}
+		fmt.Fprintf(os.Stderr, "Warning: Failed to create Azure client: %v (Azure pricing will be unavailable)\n", err)
+	} else {
+		azureClient = azureClientInstance
+		if estimateVerboseFlag {
+			globalLogger.Info("azure_client_created")
+		}
+	}
+
+	// Create GCP client (requires GCP_PROJECT_ID).
+	projectID := os.Getenv("GCP_PROJECT_ID")
+	if projectID == "" {
+		if estimateVerboseFlag {
+			globalLogger.Warn("gcp_client_skipped", "reason", "GCP_PROJECT_ID not set")
+		}
+		fmt.Fprintf(os.Stderr, "Warning: GCP_PROJECT_ID not set, skipping GCP client (GCP pricing will be unavailable)\n")
+	} else {
+		gcpCfg := pricinggcp.Config{ProjectID: projectID}
+		gcpClientInstance, err := pricinggcp.NewClient(ctx, gcpCfg)
+		if err != nil {
 			if estimateVerboseFlag {
-				globalLogger.Info("offline_mode_enabled", "reason", "auto-detected")
+				globalLogger.Warn("gcp_client_creation_failed", "error", err.Error())
+			}
+			fmt.Fprintf(os.Stderr, "Warning: Failed to create GCP client: %v (GCP pricing will be unavailable)\n", err)
+		} else {
+			gcpClient = gcpClientInstance
+			defer gcpClientInstance.Close() // GCP client needs explicit cleanup
+			if estimateVerboseFlag {
+				globalLogger.Info("gcp_client_created", "project_id", projectID)
 			}
 		}
 	}
+
+	// Check if we have at least one provider client.
+	if awsClient == nil && azureClient == nil && gcpClient == nil {
+		return fmt.Errorf("no cloud provider clients available - please configure credentials for at least one provider (AWS, Azure, or GCP)")
+	}
+
+	// Create on-demand query backends.
+	var backends []ondemand.QueryBackend
+	if awsClient != nil {
+		backends = append(backends, ondemand.NewAWSBackend(awsClient))
+	}
+	if azureClient != nil {
+		backends = append(backends, ondemand.NewAzureBackend(azureClient))
+	}
+	if gcpClient != nil {
+		backends = append(backends, ondemand.NewGCPBackend(gcpClient))
+	}
+
+	// Create query engine (no cache - live API only).
+	queryEngine := ondemand.NewQueryEngine(backends, nil) // nil cache = no caching
 
 	// Load custom pricing if provided.
 	var customPricingFile *custom.PricingFile
@@ -208,21 +289,28 @@ func runEstimate(cmd *cobra.Command, args []string) error {
 		if estimateVerboseFlag {
 			globalLogger.Info("custom_pricing_loaded", "file", estimatePricingOverride)
 		}
+	}
 
-		// Recreate lookup engine with custom pricing.
-		lookupEngine, err = lookup.NewEngine(lookup.Config{
-			DB:                db,
-			QueryEngine:       nil, // Will be set if needed
-			CustomPricingFile: customPricingFile,
-		})
-		if err != nil {
-			return fmt.Errorf("failed to create lookup engine with custom pricing: %w", err)
-		}
+	// Create live lookup engine.
+	var logger logging.Logger
+	if estimateVerboseFlag {
+		logger = globalLogger
+	}
 
-		// Re-apply offline mode if needed.
-		if estimateOfflineFlag {
-			lookupEngine.SetOffline(true)
-		}
+	lookupEngine, err := lookup.NewLiveEngine(lookup.LiveConfig{
+		QueryEngine:       queryEngine,
+		CustomPricingFile: customPricingFile,
+		Logger:            logger,
+		Verbose:           estimateVerboseFlag,
+	})
+	if err != nil {
+		return fmt.Errorf("failed to create live lookup engine: %w", err)
+	}
+
+	if estimateVerboseFlag {
+		globalLogger.Info("live_lookup_engine_created",
+			"providers", fmt.Sprintf("aws=%v,azure=%v,gcp=%v", awsClient != nil, azureClient != nil, gcpClient != nil),
+		)
 	}
 
 	// Register handlers.
@@ -605,6 +693,12 @@ func runEstimate(cmd *cobra.Command, args []string) error {
 	}
 
 	// Create calculator.
+	if estimateVerboseFlag {
+		globalLogger.Info("creating_cost_calculator",
+			"resource_count", len(resourceChanges),
+			"usage_profile", usageProfile != nil,
+		)
+	}
 	calculator, err := estimate.NewCalculator(estimate.Config{
 		Registry:     registry,
 		LookupEngine: lookupEngine,
@@ -615,9 +709,22 @@ func runEstimate(cmd *cobra.Command, args []string) error {
 	}
 
 	// Calculate costs.
+	if estimateVerboseFlag {
+		globalLogger.Info("starting_cost_calculation",
+			"resource_count", len(resourceChanges),
+		)
+	}
 	result, err := calculator.Calculate(ctx, resourceChanges)
 	if err != nil {
 		return fmt.Errorf("failed to calculate costs: %w", err)
+	}
+	if estimateVerboseFlag {
+		globalLogger.Info("cost_calculation_complete",
+			"total_cost", result.TotalCost,
+			"fixed_cost", result.FixedCost,
+			"usage_cost", result.UsageCost,
+			"resource_estimates", len(result.ResourceEstimates),
+		)
 	}
 
 	// Select formatter based on format flag.
@@ -813,7 +920,7 @@ func runUsageComparison(
 	args []string,
 	resourceChanges []parser.ResourceChange,
 	registry *handlers.Registry,
-	lookupEngine *lookup.Engine,
+	lookupEngine lookup.Engine,
 	profileNames string,
 ) error {
 	// Parse profile names.

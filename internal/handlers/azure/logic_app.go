@@ -34,7 +34,7 @@ func NewLogicAppHandler() *LogicAppHandler {
 // The cost depends on the SKU:
 // - Consumption: Pay-per-action execution (usage-based)
 // - Standard: Fixed monthly price
-func (h *LogicAppHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *LogicAppHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract location.
 	location := h.extractLocation(resourceConfig)
 	if location == "" {

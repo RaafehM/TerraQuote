@@ -41,7 +41,7 @@ func NewEKSNodeGroupHandler() *EKSHandler {
 // EstimateCost estimates the monthly cost for an AWS EKS cluster or node group.
 // For clusters, it estimates the cluster management cost.
 // For node groups, it estimates the node instance costs.
-func (h *EKSHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *EKSHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	resourceType := h.ResourceType()
 
 	// Extract region.
@@ -61,7 +61,7 @@ func (h *EKSHandler) EstimateCost(ctx context.Context, resourceConfig map[string
 
 // estimateClusterCost estimates the cost for an EKS cluster.
 // EKS charges $0.10 per hour per cluster (~$73/month).
-func (h *EKSHandler) estimateClusterCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine, region string) (*handlers.Estimate, error) {
+func (h *EKSHandler) estimateClusterCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine, region string) (*handlers.Estimate, error) {
 	// Build lookup request for EKS cluster pricing.
 	req := lookup.Request{
 		Provider: pricing.ProviderAWS,
@@ -113,7 +113,7 @@ func (h *EKSHandler) estimateClusterCost(ctx context.Context, resourceConfig map
 
 // estimateNodeGroupCost estimates the cost for an EKS node group.
 // Node costs are based on the EC2 instance types used.
-func (h *EKSHandler) estimateNodeGroupCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine, region string) (*handlers.Estimate, error) {
+func (h *EKSHandler) estimateNodeGroupCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine, region string) (*handlers.Estimate, error) {
 	// Extract instance types from node group configuration.
 	instanceTypes := h.extractInstanceTypes(resourceConfig)
 	if len(instanceTypes) == 0 {

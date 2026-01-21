@@ -31,7 +31,7 @@ func NewRDSClusterHandler() *RDSClusterHandler {
 // EstimateCost estimates the monthly cost for an AWS RDS cluster.
 // It extracts the engine, instance class, instance count, and region from the resource configuration
 // and looks up pricing from the lookup engine.
-func (h *RDSClusterHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *RDSClusterHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract engine (aurora, aurora-mysql, aurora-postgresql).
 	engine := h.extractEngine(resourceConfig)
 	if engine == "" {
@@ -229,7 +229,7 @@ func (h *RDSClusterHandler) normalizeAuroraEngine(engine string) string {
 }
 
 // calculateStorageCost calculates the storage cost for the RDS cluster.
-func (h *RDSClusterHandler) calculateStorageCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine, region string) float64 {
+func (h *RDSClusterHandler) calculateStorageCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine, region string) float64 {
 	// Extract allocated storage.
 	var allocatedStorage int
 	if storage, ok := getStringValue(resourceConfig, "allocated_storage"); ok {

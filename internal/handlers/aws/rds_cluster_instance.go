@@ -30,7 +30,7 @@ func NewRDSClusterInstanceHandler() *RDSClusterInstanceHandler {
 // EstimateCost estimates the monthly cost for an AWS RDS cluster instance.
 // It extracts the instance class, engine, and region from the resource configuration
 // and looks up pricing from the lookup engine.
-func (h *RDSClusterInstanceHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *RDSClusterInstanceHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract instance class.
 	instanceClass, ok := getStringValue(resourceConfig, "instance_class")
 	if !ok || instanceClass == "" {

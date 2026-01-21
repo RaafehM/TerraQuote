@@ -28,7 +28,7 @@ func NewWindowsWebAppHandler() *WindowsWebAppHandler {
 // EstimateCost estimates the monthly cost for an Azure Windows Web App.
 // The cost is determined by the referenced App Service Plan.
 // For MVP, we return a placeholder since we'd need to resolve the plan reference.
-func (h *WindowsWebAppHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *WindowsWebAppHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract location (not used in MVP but kept for future use).
 	_ = h.extractLocation(resourceConfig)
 

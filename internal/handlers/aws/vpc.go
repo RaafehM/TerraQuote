@@ -25,7 +25,7 @@ func NewVPCHandler() *VPCHandler {
 }
 
 // EstimateCost returns $0 with ConfidenceExact for VPC (free resource).
-func (h *VPCHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *VPCHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	return &handlers.Estimate{
 		Cost:       0,
 		Confidence: handlers.ConfidenceExact,

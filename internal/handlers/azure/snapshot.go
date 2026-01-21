@@ -31,7 +31,7 @@ func NewSnapshotHandler() *SnapshotHandler {
 // EstimateCost estimates the monthly cost for an Azure Snapshot.
 // The cost is determined by snapshot size and location.
 // Snapshot size can be extracted from source_uri (source disk) or disk_size_gb attribute.
-func (h *SnapshotHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *SnapshotHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract location (region).
 	location := h.extractLocation(resourceConfig)
 	if location == "" {

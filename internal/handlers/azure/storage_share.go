@@ -33,7 +33,7 @@ func NewStorageShareHandler() *StorageShareHandler {
 // EstimateCost estimates the monthly cost for an Azure Storage Share.
 // The cost is determined by the storage account tier, share quota, storage usage, and operations.
 // Both storage and operations are usage-based and require a usage profile.
-func (h *StorageShareHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *StorageShareHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract location (region).
 	location := h.extractLocation(resourceConfig)
 	if location == "" {

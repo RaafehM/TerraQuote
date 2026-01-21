@@ -30,7 +30,7 @@ func NewQuickSightHandler() *QuickSightHandler {
 
 // EstimateCost estimates the monthly cost for an AWS QuickSight account subscription.
 // It extracts subscription type (per-user vs per-session) and edition from the resource configuration.
-func (h *QuickSightHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *QuickSightHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract region.
 	region := h.extractRegion(resourceConfig)
 	if region == "" {

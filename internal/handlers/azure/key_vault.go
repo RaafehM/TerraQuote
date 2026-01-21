@@ -32,7 +32,7 @@ func NewKeyVaultHandler() *KeyVaultHandler {
 // EstimateCost estimates the monthly cost for an Azure Key Vault.
 // It extracts the SKU name and location from the resource configuration
 // and looks up pricing from the lookup engine.
-func (h *KeyVaultHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *KeyVaultHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract SKU name (standard or premium).
 	skuName, ok := getStringValue(resourceConfig, "sku_name")
 	if !ok || skuName == "" {

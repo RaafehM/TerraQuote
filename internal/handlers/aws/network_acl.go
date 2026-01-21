@@ -25,7 +25,7 @@ func NewNetworkACLHandler() *NetworkACLHandler {
 }
 
 // EstimateCost returns $0 with ConfidenceExact for Network ACL (free resource).
-func (h *NetworkACLHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *NetworkACLHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	return &handlers.Estimate{
 		Cost:       0,
 		Confidence: handlers.ConfidenceExact,

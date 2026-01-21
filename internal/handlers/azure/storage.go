@@ -30,7 +30,7 @@ func NewStorageHandler() *StorageHandler {
 // EstimateCost estimates the monthly cost for an Azure Storage Account.
 // For MVP, this provides a simplified estimate based on account tier, replication type, and region.
 // More detailed estimation (storage size, transactions, data transfer) will be added in future phases.
-func (h *StorageHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *StorageHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract location (region).
 	location := h.extractLocation(resourceConfig)
 	if location == "" {

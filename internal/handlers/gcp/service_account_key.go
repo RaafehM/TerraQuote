@@ -25,7 +25,7 @@ func NewServiceAccountKeyHandler() *ServiceAccountKeyHandler {
 }
 
 // EstimateCost returns $0 with ConfidenceExact for ServiceAccountKey (free resource).
-func (h *ServiceAccountKeyHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *ServiceAccountKeyHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	return &handlers.Estimate{
 		Cost:       0,
 		Confidence: handlers.ConfidenceExact,

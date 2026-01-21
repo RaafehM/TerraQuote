@@ -31,7 +31,7 @@ func NewEMRHandler() *EMRHandler {
 
 // EstimateCost estimates the monthly cost for an AWS EMR cluster.
 // It extracts instance types and counts for master/core/task nodes and calculates costs.
-func (h *EMRHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *EMRHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract region.
 	region := h.extractRegion(resourceConfig)
 	if region == "" {
@@ -126,7 +126,7 @@ func (h *EMRHandler) EstimateCost(ctx context.Context, resourceConfig map[string
 }
 
 // calculateInstanceCost calculates the monthly cost for EC2 instances used by EMR.
-func (h *EMRHandler) calculateInstanceCost(ctx context.Context, lookupEngine *lookup.Engine, instanceType string, region string, count int) (float64, error) {
+func (h *EMRHandler) calculateInstanceCost(ctx context.Context, lookupEngine lookup.Engine, instanceType string, region string, count int) (float64, error) {
 	// Build lookup request for EC2 instance pricing.
 	req := lookup.Request{
 		Provider: pricing.ProviderAWS,

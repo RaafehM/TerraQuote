@@ -24,7 +24,7 @@ type ResourceHandler interface {
 	// Returns an Estimate with the cost, confidence level, and pricing source.
 	// If the resource cannot be estimated (e.g., missing required attributes),
 	// returns an estimate with ConfidenceUnknown and Cost 0.
-	EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*Estimate, error)
+	EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*Estimate, error)
 
 	// UsageKeys returns the list of usage-based pricing keys that this resource uses.
 	// These keys identify which pricing dimensions are relevant for cost calculation.

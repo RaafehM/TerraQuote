@@ -31,7 +31,7 @@ func NewOpenSearchHandler() *OpenSearchHandler {
 // EstimateCost estimates the monthly cost for an AWS OpenSearch domain.
 // It extracts the instance type, instance count, storage, and region from the resource configuration
 // and looks up pricing from the lookup engine.
-func (h *OpenSearchHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *OpenSearchHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract instance type and count from cluster_config.
 	instanceType, instanceCount := h.extractInstanceTypeAndCount(resourceConfig)
 	if instanceType == "" {
@@ -209,7 +209,7 @@ func (h *OpenSearchHandler) extractStorageGB(resourceConfig map[string]interface
 }
 
 // calculateStorageCost calculates the storage cost for OpenSearch EBS volumes.
-func (h *OpenSearchHandler) calculateStorageCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine, region string, storageGB int) float64 {
+func (h *OpenSearchHandler) calculateStorageCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine, region string, storageGB int) float64 {
 	// Extract volume type from ebs_options (defaults to gp3).
 	volumeType := "gp3"
 	if ebsOptions, ok := resourceConfig["ebs_options"].(map[string]interface{}); ok {

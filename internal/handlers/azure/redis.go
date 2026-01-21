@@ -28,7 +28,7 @@ func NewRedisCacheHandler() *RedisCacheHandler {
 
 // EstimateCost estimates the monthly cost for an Azure Cache for Redis.
 // The cost is determined by the SKU name, family, capacity, and location.
-func (h *RedisCacheHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *RedisCacheHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract location.
 	location := h.extractLocation(resourceConfig)
 	if location == "" {

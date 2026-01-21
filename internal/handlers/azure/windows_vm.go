@@ -29,7 +29,7 @@ func NewWindowsVMHandler() *WindowsVMHandler {
 // EstimateCost estimates the monthly cost for an Azure Windows Virtual Machine.
 // It extracts the VM size and location from the resource configuration.
 // Windows license cost is included in the VM pricing from Azure.
-func (h *WindowsVMHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *WindowsVMHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract VM size.
 	vmSize, ok := getStringValue(resourceConfig, "size")
 	if !ok || vmSize == "" {

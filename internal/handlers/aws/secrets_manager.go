@@ -28,7 +28,7 @@ func NewSecretsManagerHandler() *SecretsManagerHandler {
 
 // EstimateCost estimates the monthly cost for an AWS Secrets Manager secret.
 // Secrets Manager charges $0.40 per secret per month + API call costs.
-func (h *SecretsManagerHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *SecretsManagerHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract region.
 	region := h.extractRegion(resourceConfig)
 	if region == "" {

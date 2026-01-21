@@ -31,7 +31,7 @@ func NewBackupHandler() *BackupHandler {
 // and looks up pricing from the lookup engine.
 // Note: Actual storage costs depend on storage_gb from usage profile.
 // Restore costs are usage-based and require restore_requests.
-func (h *BackupHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *BackupHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract region.
 	region := h.extractRegion(resourceConfig)
 	if region == "" {

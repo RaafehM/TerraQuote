@@ -25,7 +25,7 @@ func NewBigqueryIamHandler() *BigqueryIamHandler {
 }
 
 // EstimateCost returns $0 with ConfidenceExact for BigQuery IAM (free resource).
-func (h *BigqueryIamHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *BigqueryIamHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	return &handlers.Estimate{
 		Cost:       0,
 		Confidence: handlers.ConfidenceExact,

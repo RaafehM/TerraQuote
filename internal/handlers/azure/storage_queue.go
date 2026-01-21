@@ -32,7 +32,7 @@ func NewStorageQueueHandler() *StorageQueueHandler {
 // EstimateCost estimates the monthly cost for an Azure Storage Queue.
 // The cost is determined by the storage account tier, storage usage, and operations.
 // Both storage and operations are usage-based and require a usage profile.
-func (h *StorageQueueHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *StorageQueueHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract location (region).
 	location := h.extractLocation(resourceConfig)
 	if location == "" {

@@ -25,7 +25,7 @@ func NewIAMGroupPolicyHandler() *IAMGroupPolicyHandler {
 }
 
 // EstimateCost returns $0 with ConfidenceExact for IAM Group Policy (free resource).
-func (h *IAMGroupPolicyHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *IAMGroupPolicyHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	return &handlers.Estimate{
 		Cost:       0,
 		Confidence: handlers.ConfidenceExact,

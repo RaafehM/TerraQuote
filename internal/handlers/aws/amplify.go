@@ -28,7 +28,7 @@ func NewAmplifyHandler() *AmplifyHandler {
 
 // EstimateCost estimates the monthly cost for an AWS Amplify app.
 // Amplify pricing includes build minutes and hosting costs.
-func (h *AmplifyHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *AmplifyHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract region.
 	region := h.extractRegion(resourceConfig)
 	if region == "" {
