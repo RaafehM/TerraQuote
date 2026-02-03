@@ -60,10 +60,13 @@ func ExtractPricingData(productJSON string) ([]pricing.Price, error) {
 	}
 
 	// Extract SKU.
-	sku := product.Product.Attributes["sku"]
+	// For services like EC2, we prefer instanceType over the opaque AWS SKU
+	// because handlers query by instance type (e.g., "t3.micro"), not by
+	// the AWS product SKU (e.g., "2E3NCBC9NVMD44XV").
+	sku := constructSKU(product.Product.Attributes)
 	if sku == "" {
-		// Try to construct SKU from other attributes.
-		sku = constructSKU(product.Product.Attributes)
+		// Fall back to AWS sku attribute if constructSKU didn't find anything.
+		sku = product.Product.Attributes["sku"]
 	}
 
 	// Extract OnDemand pricing from the product terms.

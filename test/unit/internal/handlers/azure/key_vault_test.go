@@ -10,8 +10,6 @@ import (
 	"github.com/raafeh/terraquote/internal/handlers"
 	"github.com/raafeh/terraquote/internal/handlers/azure"
 	"github.com/raafeh/terraquote/internal/pricing"
-	"github.com/raafeh/terraquote/internal/pricing/cache"
-	"github.com/raafeh/terraquote/internal/pricing/lookup"
 )
 
 func TestNewKeyVaultHandler(t *testing.T) {
@@ -51,14 +49,7 @@ func TestNewKeyVaultHandler(t *testing.T) {
 func TestKeyVaultHandler_EstimateCost(t *testing.T) {
 	ctx := context.Background()
 
-	// Create test database and lookup engine.
-	db, err := cache.NewDB(cache.Config{})
-	if err != nil {
-		t.Fatalf("failed to create test database: %v", err)
-	}
-	defer db.Close()
-
-	// Insert test pricing data for Standard tier.
+	// Test pricing data for Standard tier.
 	testPriceStandard := pricing.Price{
 		Provider: "azure",
 		Service:  "key-vault",
@@ -67,11 +58,8 @@ func TestKeyVaultHandler_EstimateCost(t *testing.T) {
 		Amount:   0.03, // $0.03 per month
 		Unit:     "1 Month",
 	}
-	if err := db.InsertPricingEntry(testPriceStandard); err != nil {
-		t.Fatalf("failed to insert test price: %v", err)
-	}
 
-	// Insert test pricing data for Premium tier.
+	// Test pricing data for Premium tier.
 	testPricePremium := pricing.Price{
 		Provider: "azure",
 		Service:  "key-vault",
@@ -80,11 +68,9 @@ func TestKeyVaultHandler_EstimateCost(t *testing.T) {
 		Amount:   0.15, // $0.15 per month
 		Unit:     "1 Month",
 	}
-	if err := db.InsertPricingEntry(testPricePremium); err != nil {
-		t.Fatalf("failed to insert test price: %v", err)
-	}
 
-	lookupEngine, err := lookup.NewEngine(lookup.Config{DB: db})
+	// Create test lookup engine with mock pricing.
+	lookupEngine, err := NewAzureTestLookupEngine(testPriceStandard, testPricePremium)
 	if err != nil {
 		t.Fatalf("failed to create lookup engine: %v", err)
 	}
@@ -194,12 +180,7 @@ func TestKeyVaultHandler_EstimateCost(t *testing.T) {
 func TestKeyVaultHandler_EstimateCost_HourlyPricing(t *testing.T) {
 	ctx := context.Background()
 
-	// Create test database and lookup engine.
-	db, err := cache.NewDB(cache.Config{})
-	if err != nil {
-		t.Fatalf("failed to create test database: %v", err)
-	}
-	defer db.Close()
+	// Test pricing data.
 
 	// Insert test pricing data with hourly unit.
 	testPrice := pricing.Price{
@@ -210,11 +191,9 @@ func TestKeyVaultHandler_EstimateCost_HourlyPricing(t *testing.T) {
 		Amount:   0.000041, // $0.000041 per hour
 		Unit:     "1 Hour",
 	}
-	if err := db.InsertPricingEntry(testPrice); err != nil {
-		t.Fatalf("failed to insert test price: %v", err)
-	}
 
-	lookupEngine, err := lookup.NewEngine(lookup.Config{DB: db})
+	// Create test lookup engine with mock pricing.
+	lookupEngine, err := NewAzureTestLookupEngine(testPrice)
 	if err != nil {
 		t.Fatalf("failed to create lookup engine: %v", err)
 	}

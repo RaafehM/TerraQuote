@@ -1,0 +1,5 @@
+region1_cluster_name = "tf-region1"
+region2_cluster_name = "tf-region2"
+region1             = "us-west1"
+region2             = "us-east4"
+network_name        = "tf-gke-multi-region"

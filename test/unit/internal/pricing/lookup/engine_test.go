@@ -8,42 +8,60 @@ import (
 	"testing"
 
 	"github.com/raafeh/terraquote/internal/pricing"
-	"github.com/raafeh/terraquote/internal/pricing/cache"
 	"github.com/raafeh/terraquote/internal/pricing/lookup"
 	"github.com/raafeh/terraquote/internal/pricing/ondemand"
 )
 
-func TestNewEngine(t *testing.T) {
+// mockBackend is a simple mock for testing.
+type mockBackend struct {
+	provider pricing.Provider
+	results  map[string]ondemand.QueryResult
+}
+
+func (m *mockBackend) Provider() pricing.Provider {
+	return m.provider
+}
+
+func (m *mockBackend) Query(ctx context.Context, req ondemand.QueryRequest) (*ondemand.QueryResult, error) {
+	key := req.Service + ":" + req.SKU + ":" + req.Region
+	if result, ok := m.results[key]; ok {
+		return &result, nil
+	}
+	return nil, nil
+}
+
+func (m *mockBackend) QueryBatch(ctx context.Context, requests []ondemand.QueryRequest) (map[ondemand.QueryRequest]*ondemand.QueryResult, map[ondemand.QueryRequest]error) {
+	results := make(map[ondemand.QueryRequest]*ondemand.QueryResult)
+	for _, req := range requests {
+		result, _ := m.Query(ctx, req)
+		if result != nil {
+			results[req] = result
+		}
+	}
+	return results, nil
+}
+
+func (m *mockBackend) SupportsProvider(provider pricing.Provider) bool {
+	return m.provider == provider
+}
+
+func TestNewLiveEngine(t *testing.T) {
 	tests := []struct {
 		name    string
-		config  lookup.Config
+		config  lookup.LiveConfig
 		wantErr bool
 	}{
 		{
-			name: "valid config with DB",
-			config: lookup.Config{
-				DB: func() *cache.DB {
-					db, _ := cache.NewDB(cache.Config{})
-					return db
-				}(),
-			},
-			wantErr: false,
-		},
-		{
-			name: "valid config with DB and query engine",
-			config: lookup.Config{
-				DB: func() *cache.DB {
-					db, _ := cache.NewDB(cache.Config{})
-					return db
-				}(),
+			name: "valid config with query engine",
+			config: lookup.LiveConfig{
 				QueryEngine: ondemand.NewQueryEngine(nil, nil),
 			},
 			wantErr: false,
 		},
 		{
-			name: "missing DB",
-			config: lookup.Config{
-				DB: nil,
+			name: "missing query engine",
+			config: lookup.LiveConfig{
+				QueryEngine: nil,
 			},
 			wantErr: true,
 		},
@@ -51,11 +69,12 @@ func TestNewEngine(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			engine, err := lookup.NewEngine(tt.config)
+			engine, err := lookup.NewLiveEngine(tt.config)
 			if tt.wantErr {
-				// Note: This test requires access to unexported method/field db.
-				// The test is skipped as we cannot access unexported methods/fields from an external test package.
-				t.Skip("Skipping: requires access to unexported method/field db")
+				if err == nil {
+					t.Error("expected error but got none")
+				}
+				return
 			}
 
 			if err != nil {
@@ -65,48 +84,45 @@ func TestNewEngine(t *testing.T) {
 			if engine == nil {
 				t.Fatal("engine is nil")
 			}
-
-			// Note: This test requires access to unexported field db.
-			// The test is skipped as we cannot access unexported fields from an external test package.
-			t.Skip("Skipping: requires access to unexported field db")
 		})
 	}
 }
 
-func TestEngine_Lookup(t *testing.T) {
+func TestLiveEngine_Lookup(t *testing.T) {
 	ctx := context.Background()
 
-	// Create test database.
-	db, err := cache.NewDB(cache.Config{})
-	if err != nil {
-		t.Fatalf("failed to create test database: %v", err)
+	// Create mock backend with test data.
+	mockAWS := &mockBackend{
+		provider: pricing.ProviderAWS,
+		results: map[string]ondemand.QueryResult{
+			"ec2:t3.micro:us-east-1": {
+				Price: pricing.Price{
+					Provider: "aws",
+					Service:  "ec2",
+					SKU:      "t3.micro",
+					Region:   "us-east-1",
+					Amount:   0.0104,
+					Unit:     "Hrs",
+				},
+				Source: ondemand.SourceAPI,
+			},
+		},
 	}
 
-	// Insert test pricing entry.
-	testPrice := pricing.Price{
-		Provider: "aws",
-		Service:  "ec2",
-		SKU:      "t3.micro",
-		Region:   "us-east-1",
-		Amount:   0.0104,
-		Unit:     "Hrs",
-	}
-	if err := db.InsertPricingEntry(testPrice); err != nil {
-		t.Fatalf("failed to insert test price: %v", err)
-	}
+	queryEngine := ondemand.NewQueryEngine([]ondemand.QueryBackend{mockAWS}, nil)
 
 	tests := []struct {
 		name       string
-		config     lookup.Config
+		config     lookup.LiveConfig
 		req        lookup.Request
 		wantFound  bool
 		wantSource lookup.Source
 		wantErr    bool
 	}{
 		{
-			name: "found in cache",
-			config: lookup.Config{
-				DB: db,
+			name: "found via API",
+			config: lookup.LiveConfig{
+				QueryEngine: queryEngine,
 			},
 			req: lookup.Request{
 				Provider: pricing.ProviderAWS,
@@ -115,13 +131,13 @@ func TestEngine_Lookup(t *testing.T) {
 				Region:   "us-east-1",
 			},
 			wantFound:  true,
-			wantSource: lookup.SourceCache,
+			wantSource: lookup.SourceAPI,
 			wantErr:    false,
 		},
 		{
-			name: "not found in cache",
-			config: lookup.Config{
-				DB: db,
+			name: "not found",
+			config: lookup.LiveConfig{
+				QueryEngine: queryEngine,
 			},
 			req: lookup.Request{
 				Provider: pricing.ProviderAWS,
@@ -137,7 +153,7 @@ func TestEngine_Lookup(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			engine, err := lookup.NewEngine(tt.config)
+			engine, err := lookup.NewLiveEngine(tt.config)
 			if err != nil {
 				t.Fatalf("failed to create engine: %v", err)
 			}
@@ -167,49 +183,48 @@ func TestEngine_Lookup(t *testing.T) {
 				t.Errorf("lookup.Source = %v, want %v", result.Source, tt.wantSource)
 			}
 
-			if tt.wantFound && result.Price.Amount != testPrice.Amount {
-				t.Errorf("Price.Amount = %v, want %v", result.Price.Amount, testPrice.Amount)
+			if tt.wantFound && result.Price.Amount != 0.0104 {
+				t.Errorf("Price.Amount = %v, want %v", result.Price.Amount, 0.0104)
 			}
 		})
 	}
 }
 
-func TestEngine_LookupBatch(t *testing.T) {
+func TestLiveEngine_LookupBatch(t *testing.T) {
 	ctx := context.Background()
 
-	// Create test database.
-	db, err := cache.NewDB(cache.Config{})
-	if err != nil {
-		t.Fatalf("failed to create test database: %v", err)
-	}
-
-	// Insert test pricing entries.
-	testPrices := []pricing.Price{
-		{
-			Provider: "aws",
-			Service:  "ec2",
-			SKU:      "t3.micro",
-			Region:   "us-east-1",
-			Amount:   0.0104,
-			Unit:     "Hrs",
+	// Create mock backend with test data.
+	mockAWS := &mockBackend{
+		provider: pricing.ProviderAWS,
+		results: map[string]ondemand.QueryResult{
+			"ec2:t3.micro:us-east-1": {
+				Price: pricing.Price{
+					Provider: "aws",
+					Service:  "ec2",
+					SKU:      "t3.micro",
+					Region:   "us-east-1",
+					Amount:   0.0104,
+					Unit:     "Hrs",
+				},
+				Source: ondemand.SourceAPI,
+			},
+			"ec2:t3.small:us-east-1": {
+				Price: pricing.Price{
+					Provider: "aws",
+					Service:  "ec2",
+					SKU:      "t3.small",
+					Region:   "us-east-1",
+					Amount:   0.0208,
+					Unit:     "Hrs",
+				},
+				Source: ondemand.SourceAPI,
+			},
 		},
-		{
-			Provider: "aws",
-			Service:  "ec2",
-			SKU:      "t3.small",
-			Region:   "us-east-1",
-			Amount:   0.0208,
-			Unit:     "Hrs",
-		},
 	}
 
-	for _, price := range testPrices {
-		if err := db.InsertPricingEntry(price); err != nil {
-			t.Fatalf("failed to insert test price: %v", err)
-		}
-	}
+	queryEngine := ondemand.NewQueryEngine([]ondemand.QueryBackend{mockAWS}, nil)
 
-	engine, err := lookup.NewEngine(lookup.Config{DB: db})
+	engine, err := lookup.NewLiveEngine(lookup.LiveConfig{QueryEngine: queryEngine})
 	if err != nil {
 		t.Fatalf("failed to create engine: %v", err)
 	}
@@ -250,11 +265,11 @@ func TestEngine_LookupBatch(t *testing.T) {
 		if !result.Found {
 			t.Error("first request should be found")
 		}
-		if result.Source != lookup.SourceCache {
-			t.Errorf("first request source = %v, want %v", result.Source, lookup.SourceCache)
+		if result.Source != lookup.SourceAPI {
+			t.Errorf("first request source = %v, want %v", result.Source, lookup.SourceAPI)
 		}
-		if result.Price.Amount != testPrices[0].Amount {
-			t.Errorf("first request amount = %v, want %v", result.Price.Amount, testPrices[0].Amount)
+		if result.Price.Amount != 0.0104 {
+			t.Errorf("first request amount = %v, want %v", result.Price.Amount, 0.0104)
 		}
 	} else {
 		t.Error("first request not in results")
@@ -266,8 +281,8 @@ func TestEngine_LookupBatch(t *testing.T) {
 		if !result.Found {
 			t.Error("second request should be found")
 		}
-		if result.Source != lookup.SourceCache {
-			t.Errorf("second request source = %v, want %v", result.Source, lookup.SourceCache)
+		if result.Source != lookup.SourceAPI {
+			t.Errorf("second request source = %v, want %v", result.Source, lookup.SourceAPI)
 		}
 	} else {
 		t.Error("second request not in results")

@@ -78,6 +78,27 @@ const (
 	ConfidenceUnknown Confidence = "unknown"
 )
 
+// confidenceRank returns an ordinal for confidence (higher = better).
+// Used for semantic comparison; lexicographic comparison of string values is wrong.
+func confidenceRank(c Confidence) int {
+	switch c {
+	case ConfidenceExact:
+		return 2
+	case ConfidenceEstimate:
+		return 1
+	case ConfidenceUnknown:
+		return 0
+	default:
+		return 0
+	}
+}
+
+// ConfidenceLess returns true if a is a lower (worse) confidence than b.
+// Use this when deciding whether to upgrade overall confidence (e.g. from calculator vs HCL).
+func ConfidenceLess(a, b Confidence) bool {
+	return confidenceRank(a) < confidenceRank(b)
+}
+
 // BaseHandler provides common functionality for resource handlers.
 // Handlers can embed this struct to get default implementations of common methods.
 type BaseHandler struct {

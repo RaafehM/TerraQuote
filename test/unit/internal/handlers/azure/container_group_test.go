@@ -10,8 +10,6 @@ import (
 	"github.com/raafeh/terraquote/internal/handlers"
 	"github.com/raafeh/terraquote/internal/handlers/azure"
 	"github.com/raafeh/terraquote/internal/pricing"
-	"github.com/raafeh/terraquote/internal/pricing/cache"
-	"github.com/raafeh/terraquote/internal/pricing/lookup"
 )
 
 func TestNewContainerGroupHandler(t *testing.T) {
@@ -41,13 +39,7 @@ func TestNewContainerGroupHandler(t *testing.T) {
 func TestContainerGroupHandler_EstimateCost(t *testing.T) {
 	ctx := context.Background()
 
-	// Create test database and lookup engine.
-	db, err := cache.NewDB(cache.Config{})
-	if err != nil {
-		t.Fatalf("failed to create test database: %v", err)
-	}
-
-	// Insert test pricing data for ACI.
+	// Test pricing data for ACI.
 	cpuPrice := pricing.Price{
 		Provider: "azure",
 		Service:  "container-instances",
@@ -56,10 +48,6 @@ func TestContainerGroupHandler_EstimateCost(t *testing.T) {
 		Amount:   0.000012, // $0.000012 per second per vCPU
 		Unit:     "1 Second",
 	}
-	if err := db.InsertPricingEntry(cpuPrice); err != nil {
-		t.Fatalf("failed to insert CPU price: %v", err)
-	}
-
 	memoryPrice := pricing.Price{
 		Provider: "azure",
 		Service:  "container-instances",
@@ -68,11 +56,9 @@ func TestContainerGroupHandler_EstimateCost(t *testing.T) {
 		Amount:   0.0000015, // $0.0000015 per second per GB
 		Unit:     "1 Second",
 	}
-	if err := db.InsertPricingEntry(memoryPrice); err != nil {
-		t.Fatalf("failed to insert memory price: %v", err)
-	}
 
-	lookupEngine, err := lookup.NewEngine(lookup.Config{DB: db})
+	// Create test lookup engine with mock pricing.
+	lookupEngine, err := NewAzureTestLookupEngine(cpuPrice, memoryPrice)
 	if err != nil {
 		t.Fatalf("failed to create lookup engine: %v", err)
 	}

@@ -9,8 +9,6 @@ import (
 
 	"github.com/raafeh/terraquote/internal/handlers"
 	"github.com/raafeh/terraquote/internal/handlers/azure"
-	"github.com/raafeh/terraquote/internal/pricing/cache"
-	"github.com/raafeh/terraquote/internal/pricing/lookup"
 )
 
 func TestNewCDNProfileHandler(t *testing.T) {
@@ -42,13 +40,7 @@ func TestCDNProfileHandler_EstimateCost(t *testing.T) {
 	ctx := context.Background()
 
 	// Create test database and lookup engine.
-	db, err := cache.NewDB(cache.Config{})
-	if err != nil {
-		t.Fatalf("failed to create test database: %v", err)
-	}
-	defer db.Close()
-
-	lookupEngine, err := lookup.NewEngine(lookup.Config{DB: db})
+	lookupEngine, err := NewEmptyTestLookupEngine()
 	if err != nil {
 		t.Fatalf("failed to create lookup engine: %v", err)
 	}

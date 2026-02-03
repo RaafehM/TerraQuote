@@ -10,8 +10,6 @@ import (
 	"github.com/raafeh/terraquote/internal/handlers"
 	"github.com/raafeh/terraquote/internal/handlers/aws"
 	"github.com/raafeh/terraquote/internal/pricing"
-	"github.com/raafeh/terraquote/internal/pricing/cache"
-	"github.com/raafeh/terraquote/internal/pricing/lookup"
 )
 
 func TestNewGlacierHandler(t *testing.T) {
@@ -41,11 +39,7 @@ func TestNewGlacierHandler(t *testing.T) {
 func TestGlacierHandler_EstimateCost(t *testing.T) {
 	ctx := context.Background()
 
-	// Create test database and lookup engine.
-	db, err := cache.NewDB(cache.Config{})
-	if err != nil {
-		t.Fatalf("failed to create test database: %v", err)
-	}
+	// Test pricing data.
 
 	// Insert test pricing data for Glacier storage.
 	storagePrice := pricing.Price{
@@ -56,11 +50,9 @@ func TestGlacierHandler_EstimateCost(t *testing.T) {
 		Amount:   0.004, // $0.004 per GB-month
 		Unit:     "GB-Mo",
 	}
-	if err := db.InsertPricingEntry(storagePrice); err != nil {
-		t.Fatalf("failed to insert storage price: %v", err)
-	}
 
-	lookupEngine, err := lookup.NewEngine(lookup.Config{DB: db})
+	// Create test lookup engine with mock pricing.
+	lookupEngine, err := NewAWSTestLookupEngine(storagePrice)
 	if err != nil {
 		t.Fatalf("failed to create lookup engine: %v", err)
 	}

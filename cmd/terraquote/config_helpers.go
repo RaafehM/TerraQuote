@@ -5,7 +5,6 @@ import (
 	"strings"
 
 	"github.com/raafeh/terraquote/internal/config"
-	"github.com/raafeh/terraquote/internal/pricing/cache"
 	"github.com/spf13/cobra"
 )
 
@@ -132,22 +131,6 @@ func applyThresholdDefaults(cmd *cobra.Command, environment string, targetPath s
 	}
 }
 
-// dbConfigFromAppConfig returns cache configuration derived from app config.
-func dbConfigFromAppConfig() cache.Config {
-	if appConfig != nil && appConfig.Pricing != nil && appConfig.Pricing.CachePath != "" {
-		return cache.Config{DBPath: appConfig.Pricing.CachePath}
-	}
-
-	// Use default cache path.
-	defaultPath, err := cache.GetDefaultCachePath()
-	if err != nil {
-		// Fallback to in-memory if we can't get default path.
-		return cache.Config{DBPath: ":memory:"}
-	}
-
-	return cache.Config{DBPath: defaultPath}
-}
-
 // resolveProviders returns the providers value, using config defaults if flag is empty.
 func resolveProviders(flagValue string) string {
 	if flagValue != "" {
@@ -164,13 +147,4 @@ func resolveProviders(flagValue string) string {
 // ensureAppConfig ensures configuration is loaded before executing a command.
 func ensureAppConfig(cmd *cobra.Command, args []string) error {
 	return loadAppConfig()
-}
-
-// effectiveCachePath resolves the cache path from config or defaults.
-func effectiveCachePath() (string, error) {
-	if appConfig != nil && appConfig.Pricing != nil && appConfig.Pricing.CachePath != "" {
-		return appConfig.Pricing.CachePath, nil
-	}
-
-	return cache.GetDefaultCachePath()
 }

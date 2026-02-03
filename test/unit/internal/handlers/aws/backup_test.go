@@ -10,8 +10,6 @@ import (
 	"github.com/raafeh/terraquote/internal/handlers"
 	"github.com/raafeh/terraquote/internal/handlers/aws"
 	"github.com/raafeh/terraquote/internal/pricing"
-	"github.com/raafeh/terraquote/internal/pricing/cache"
-	"github.com/raafeh/terraquote/internal/pricing/lookup"
 )
 
 func TestNewBackupHandler(t *testing.T) {
@@ -41,13 +39,7 @@ func TestNewBackupHandler(t *testing.T) {
 func TestBackupHandler_EstimateCost(t *testing.T) {
 	ctx := context.Background()
 
-	// Create test database and lookup engine.
-	db, err := cache.NewDB(cache.Config{})
-	if err != nil {
-		t.Fatalf("failed to create test database: %v", err)
-	}
-
-	// Insert test pricing data for Backup storage.
+	// Test pricing data for Backup storage.
 	storagePrice := pricing.Price{
 		Provider: "aws",
 		Service:  "backup",
@@ -56,11 +48,9 @@ func TestBackupHandler_EstimateCost(t *testing.T) {
 		Amount:   0.095, // $0.095 per GB-month
 		Unit:     "GB-Mo",
 	}
-	if err := db.InsertPricingEntry(storagePrice); err != nil {
-		t.Fatalf("failed to insert storage price: %v", err)
-	}
 
-	lookupEngine, err := lookup.NewEngine(lookup.Config{DB: db})
+	// Create test lookup engine with mock pricing.
+	lookupEngine, err := NewAWSTestLookupEngine(storagePrice)
 	if err != nil {
 		t.Fatalf("failed to create lookup engine: %v", err)
 	}

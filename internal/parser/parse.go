@@ -37,6 +37,7 @@ func ParsePlanJSON(data []byte) (*Plan, error) {
 }
 
 // ValidatePlan validates that a plan has the required fields and a supported format version.
+// Supports Terraform plan format 0.1, 0.2 (legacy) and 1.x (Terraform 1.1+ outputs "1.0").
 // This function is exported for testing purposes.
 func ValidatePlan(plan *Plan) error {
 	// Check format_version is present.
@@ -44,17 +45,20 @@ func ValidatePlan(plan *Plan) error {
 		return fmt.Errorf("missing required field: format_version")
 	}
 
-	// Check format version is supported.
+	// Check format version is supported: 0.1, 0.2, or any 1.x (Terraform 1.1+ uses "1.0").
 	supportedVersions := map[string]bool{
 		"0.1": true,
 		"0.2": true,
+		"1.0": true,
+		"1.1": true,
+		"1.2": true,
 	}
-	if !supportedVersions[plan.FormatVersion] {
-		return fmt.Errorf("unsupported format version: %s (supported versions: 0.1, 0.2)", plan.FormatVersion)
+	if supportedVersions[plan.FormatVersion] {
+		return nil
 	}
-
-	// NOTE: resource_changes and planned_values are optional fields.
-	// A plan might have no changes (empty plan), which is valid.
-
-	return nil
+	// Accept any 1.x for forward compatibility (minor versions are backward-compatible per HashiCorp).
+	if len(plan.FormatVersion) >= 2 && plan.FormatVersion[0] == '1' && plan.FormatVersion[1] == '.' {
+		return nil
+	}
+	return fmt.Errorf("unsupported format version: %s (supported: 0.1, 0.2, 1.x)", plan.FormatVersion)
 }

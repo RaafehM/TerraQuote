@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"strings"
 	"time"
 
 	"github.com/raafeh/terraquote/internal/pricing"
@@ -44,13 +45,25 @@ func (b *AzureBackend) Query(ctx context.Context, req QueryRequest) (*QueryResul
 		return nil, fmt.Errorf("service, SKU, and region are required for Azure queries")
 	}
 
+	// Map service name to Azure service name.
+	serviceName := mapServiceToAzureName(req.Service)
+	if serviceName == "" {
+		return nil, fmt.Errorf("unknown Azure service: %s", req.Service)
+	}
+
 	// Build query for specific resource.
 	qb := azure.NewQueryBuilder().
-		WithService(req.Service).
+		WithService(serviceName).
 		WithType("Consumption")
 
 	if req.Region != "" {
 		qb.WithRegion(req.Region)
+	}
+
+	// Add SKU filter to narrow down results significantly.
+	// For VMs, use armSkuName filter (e.g., "Standard_B1s").
+	if req.SKU != "" {
+		qb.WithArmSKU(req.SKU)
 	}
 
 	// Build query URL.
@@ -96,9 +109,9 @@ func (b *AzureBackend) Query(ctx context.Context, req QueryRequest) (*QueryResul
 		return nil, fmt.Errorf("failed to extract pricing data: %w", err)
 	}
 
-	// Find matching SKU.
+	// Find matching SKU (case-insensitive matching for Azure SKUs).
 	for _, price := range prices {
-		if price.SKU == req.SKU && price.Region == req.Region {
+		if strings.EqualFold(price.SKU, req.SKU) && strings.EqualFold(price.Region, req.Region) {
 			return &QueryResult{
 				Price:       price,
 				Source:      SourceAPI,
@@ -131,4 +144,34 @@ func (b *AzureBackend) QueryBatch(ctx context.Context, requests []QueryRequest) 
 // SupportsProvider checks if this backend supports queries for the given provider.
 func (b *AzureBackend) SupportsProvider(provider pricing.Provider) bool {
 	return provider == pricing.ProviderAzure
+}
+
+// mapServiceToAzureName maps our internal service names to Azure service names.
+func mapServiceToAzureName(service string) string {
+	mappings := map[string]string{
+		"vm":           "Virtual Machines",
+		"storage":      "Storage",
+		"sql":          "SQL Database",
+		"cosmosdb":     "Azure Cosmos DB",
+		"aks":          "Azure Kubernetes Service",
+		"appservice":   "App Service",
+		"functions":    "Azure Functions",
+		"aci":          "Azure Container Instances",
+		"acr":          "Azure Container Registry",
+		"loadbalancer": "Azure Load Balancer",
+		"appgateway":   "Azure Application Gateway",
+		"vpngateway":   "Azure VPN Gateway",
+		"expressroute": "Azure ExpressRoute",
+		"cdn":          "Azure CDN",
+		"dns":          "Azure DNS",
+		"firewall":     "Azure Firewall",
+		"keyvault":     "Azure Key Vault",
+	}
+
+	if name, ok := mappings[service]; ok {
+		return name
+	}
+
+	// Return as-is if not found (might already be the Azure name).
+	return service
 }
