@@ -21,6 +21,40 @@ func ParseHCLFile(filename string) (*hcl.File, hcl.Diagnostics) {
 	return file, diags
 }
 
+// ParseHCLDirectoryRootOnly parses .tf files only in the given directory (no subdirectories).
+// Use this for the root config so variable declarations and root resources do not include
+// module files; modules are parsed separately when processed.
+func ParseHCLDirectoryRootOnly(dir string) ([]*hcl.File, hcl.Diagnostics) {
+	var files []*hcl.File
+	var allDiags hcl.Diagnostics
+
+	entries, err := os.ReadDir(dir)
+	if err != nil {
+		allDiags = append(allDiags, &hcl.Diagnostic{
+			Severity: hcl.DiagError,
+			Summary:  "Failed to read directory",
+			Detail:   fmt.Sprintf("Error reading directory %s: %v", dir, err),
+		})
+		return files, allDiags
+	}
+
+	parser := hclparse.NewParser()
+	for _, e := range entries {
+		if e.IsDir() || !strings.HasSuffix(e.Name(), ".tf") {
+			continue
+		}
+		path := filepath.Join(dir, e.Name())
+		file, diags := parser.ParseHCLFile(path)
+		if file != nil {
+			files = append(files, file)
+		}
+		if diags != nil && diags.HasErrors() {
+			allDiags = append(allDiags, diags...)
+		}
+	}
+	return files, allDiags
+}
+
 // ParseHCLDirectory parses all .tf files in the specified directory and returns
 // a slice of parsed files along with any diagnostics. The function recursively
 // searches for .tf files in subdirectories.

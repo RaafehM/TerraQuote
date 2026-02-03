@@ -10,8 +10,6 @@ import (
 	"github.com/raafeh/terraquote/internal/handlers"
 	"github.com/raafeh/terraquote/internal/handlers/aws"
 	"github.com/raafeh/terraquote/internal/pricing"
-	"github.com/raafeh/terraquote/internal/pricing/cache"
-	"github.com/raafeh/terraquote/internal/pricing/lookup"
 )
 
 func TestNewSpotInstanceRequestHandler(t *testing.T) {
@@ -30,11 +28,7 @@ func TestSpotInstanceRequestHandler_EstimateCost(t *testing.T) {
 	ctx := context.Background()
 	handler := aws.NewSpotInstanceRequestHandler()
 
-	// Create test database and lookup engine.
-	db, err := cache.NewDB(cache.Config{})
-	if err != nil {
-		t.Fatalf("failed to create test database: %v", err)
-	}
+	// Test pricing data.
 
 	// Insert test pricing data.
 	testPrice := pricing.Price{
@@ -45,11 +39,9 @@ func TestSpotInstanceRequestHandler_EstimateCost(t *testing.T) {
 		Amount:   0.0104, // $0.0104 per hour
 		Unit:     "Hrs",
 	}
-	if err := db.InsertPricingEntry(testPrice); err != nil {
-		t.Fatalf("failed to insert test price: %v", err)
-	}
 
-	lookupEngine, err := lookup.NewEngine(lookup.Config{DB: db})
+	// Create test lookup engine with mock pricing.
+	lookupEngine, err := NewAWSTestLookupEngine(testPrice)
 	if err != nil {
 		t.Fatalf("failed to create lookup engine: %v", err)
 	}
@@ -142,13 +134,8 @@ func TestSpotInstanceRequestHandler_EstimateCost_EdgeCases(t *testing.T) {
 	ctx := context.Background()
 	handler := aws.NewSpotInstanceRequestHandler()
 
-	// Create test database and lookup engine.
-	db, err := cache.NewDB(cache.Config{})
-	if err != nil {
-		t.Fatalf("failed to create test database: %v", err)
-	}
-
-	lookupEngine, err := lookup.NewEngine(lookup.Config{DB: db})
+	// Create test lookup engine with no pricing (edge cases test empty pricing).
+	lookupEngine, err := NewEmptyTestLookupEngine()
 	if err != nil {
 		t.Fatalf("failed to create lookup engine: %v", err)
 	}

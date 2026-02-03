@@ -17,8 +17,12 @@ import (
 	"github.com/raafeh/terraquote/internal/handlers/gcp"
 	"github.com/raafeh/terraquote/internal/output"
 	"github.com/raafeh/terraquote/internal/parser"
-	"github.com/raafeh/terraquote/internal/pricing/cache"
+	pricingaws "github.com/raafeh/terraquote/internal/pricing/aws"
+	pricingazure "github.com/raafeh/terraquote/internal/pricing/azure"
+	"github.com/raafeh/terraquote/internal/pricing/custom"
+	pricinggcp "github.com/raafeh/terraquote/internal/pricing/gcp"
 	"github.com/raafeh/terraquote/internal/pricing/lookup"
+	"github.com/raafeh/terraquote/internal/pricing/ondemand"
 	"github.com/raafeh/terraquote/internal/threshold"
 )
 
@@ -46,165 +50,17 @@ func main() {
 		os.Exit(1)
 	}
 
-	// Initialize database and lookup engine.
-	db, err := cache.NewDB(cache.Config{})
+	// Initialize live lookup engine (no cache, direct API calls).
+	lookupEngine, err := createLiveLookupEngine(ctx, config.PricingOverrideFile)
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "Error initializing pricing cache: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Error initializing live lookup engine: %v\n", err)
 		os.Exit(1)
 	}
-
-	lookupEngine, err := lookup.NewEngine(lookup.Config{DB: db})
-	if err != nil {
-		db.Close() // Close DB before exiting
-		fmt.Fprintf(os.Stderr, "Error creating lookup engine: %v\n", err)
-		os.Exit(1)
-	}
-	//nolint:gocritic // exitAfterDefer: os.Exit is used throughout main function, defer is for normal exit path
-	defer db.Close()
 
 	// Register handlers.
 	registry := handlers.NewRegistry()
-	allHandlers := []handlers.ResourceHandler{
-		// AWS handlers.
-		aws.NewEC2Handler(),
-		aws.NewS3Handler(),
-		aws.NewRDSHandler(),
-		aws.NewEBSHandler(),
-		aws.NewLambdaHandler(),
-		aws.NewLambdaLayerHandler(),
-		aws.NewStepFunctionsHandler(),
-		aws.NewEventBridgeHandler(),
-		aws.NewEventBridgeBusHandler(),
-		aws.NewSNSHandler(),
-		aws.NewSNSSubscriptionHandler(),
-		aws.NewSQSHandler(),
-		aws.NewKinesisHandler(),
-		aws.NewKinesisFirehoseHandler(),
-		aws.NewKinesisAnalyticsHandler(),
-		aws.NewKinesisAnalyticsV2Handler(),
-		aws.NewDynamoDBHandler(),
-		aws.NewEMRHandler(),
-		aws.NewGlueHandler(),
-		aws.NewGlueCrawlerHandler(),
-		aws.NewAthenaHandler(),
-		aws.NewAthenaWorkgroupHandler(),
-		aws.NewQuickSightHandler(),
-		aws.NewELBHandler(),
-		aws.NewCLBHandler(),
-		aws.NewCloudFrontHandler(),
-		aws.NewEKSClusterHandler(),
-		aws.NewEKSNodeGroupHandler(),
-		// Phase 8: Messaging & Integration
-		aws.NewMQHandler(),
-		aws.NewMSKHandler(),
-		aws.NewAppSyncHandler(),
-		aws.NewAppSyncResolverHandler(),
-		// Phase 9: Monitoring & Logging
-		aws.NewCloudWatchLogsHandler(),
-		aws.NewCloudWatchAlarmHandler(),
-		aws.NewCloudWatchInsightsHandler(),
-		// Phase 10: Security & Identity
-		aws.NewSecretsManagerHandler(),
-		aws.NewKMSHandler(),
-		aws.NewKMSAliasHandler(),
-		aws.NewWAFHandler(),
-		aws.NewWAFv2Handler(),
-		aws.NewShieldHandler(),
-		// Phase 11: AI/ML Services
-		aws.NewSageMakerHandler(),
-		aws.NewSageMakerTrainingHandler(),
-		aws.NewSageMakerEndpointHandler(),
-		aws.NewComprehendHandler(),
-		aws.NewRekognitionHandler(),
-		aws.NewTranscribeHandler(),
-		aws.NewPollyHandler(),
-		// Phase 12: Developer Tools
-		aws.NewCodeBuildHandler(),
-		aws.NewCodePipelineHandler(),
-		aws.NewCodeCommitHandler(),
-		aws.NewAmplifyHandler(),
-		// Phase 13: Other Services
-		aws.NewWorkSpacesHandler(),
-		aws.NewAppStreamHandler(),
-		aws.NewBackupPlanHandler(),
-		// Azure handlers.
-		azure.NewVMHandler(),
-		azure.NewStorageHandler(),
-		azure.NewStorageContainerHandler(),
-		azure.NewStorageTableHandler(),
-		azure.NewStorageQueueHandler(),
-		azure.NewStorageShareHandler(),
-		azure.NewManagedDiskHandler(),
-		azure.NewSnapshotHandler(),
-		azure.NewAKSClusterHandler(),
-		azure.NewAKSNodePoolHandler(),
-		azure.NewAppServicePlanHandler(),
-		azure.NewAppServiceHandler(),
-		azure.NewFunctionAppHandler(),
-		azure.NewLinuxWebAppHandler(),
-		azure.NewWindowsWebAppHandler(),
-		azure.NewSpringCloudHandler(),
-		azure.NewLogicAppHandler(),
-		azure.NewEventGridTopicHandler(),
-		azure.NewEventGridSubscriptionHandler(),
-		azure.NewEventHubNamespaceHandler(),
-		azure.NewEventHubHandler(),
-		azure.NewServiceBusNamespaceHandler(),
-		azure.NewServiceBusQueueHandler(),
-		azure.NewServiceBusTopicHandler(),
-		azure.NewServiceBusSubscriptionHandler(),
-		azure.NewMSSQLDatabaseHandler(),
-		azure.NewSQLDatabaseHandler(),
-		azure.NewCosmosDBHandler(),
-		azure.NewPostgreSQLServerHandler(),
-		azure.NewPostgreSQLDatabaseHandler(),
-		azure.NewMySQLServerHandler(),
-		azure.NewMySQLDatabaseHandler(),
-		azure.NewCosmosDBSQLDatabaseHandler(),
-		azure.NewCosmosDBContainerHandler(),
-		azure.NewRedisCacheHandler(),
-		azure.NewMariaDBServerHandler(),
-		azure.NewPublicIPHandler(),
-		azure.NewLoadBalancerHandler(),
-		azure.NewApplicationGatewayHandler(),
-		azure.NewFrontDoorHandler(),
-		azure.NewCDNProfileHandler(),
-		azure.NewCDNEndpointHandler(),
-		azure.NewTrafficManagerHandler(),
-		azure.NewVirtualNetworkGatewayHandler(),
-		azure.NewVPNGatewayHandler(),
-		azure.NewExpressRouteHandler(),
-		azure.NewNATGatewayHandler(),
-		// Azure AI/ML handlers.
-		azure.NewCognitiveAccountHandler(),
-		azure.NewMachineLearningWorkspaceHandler(),
-		azure.NewSearchServiceHandler(),
-		// Azure Security & Identity handlers.
-		azure.NewKeyVaultHandler(),
-		azure.NewKeyVaultSecretHandler(),
-		azure.NewKeyVaultCertificateHandler(),
-		// Azure Analytics & Big Data handlers.
-		azure.NewDataFactoryHandler(),
-		azure.NewDatabricksHandler(),
-		azure.NewSynapseHandler(),
-		azure.NewHDInsightHandler(),
-		azure.NewStreamAnalyticsHandler(),
-		// Azure Container & Orchestration handlers.
-		azure.NewContainerRegistryHandler(),
-		azure.NewServiceFabricHandler(),
-		// GCP handlers.
-		gcp.NewComputeHandler(),
-		gcp.NewStorageHandler(),
-		gcp.NewGKEClusterHandler(),
-		gcp.NewGKENodePoolHandler(),
-		gcp.NewCloudRunHandler(),
-		gcp.NewCloudSQLHandler(),
-		gcp.NewBigQueryHandler(),
-	}
-	if err := registry.RegisterBatch(allHandlers); err != nil {
-		db.Close() // Close DB before exiting
+	if err := registry.RegisterBatch(allHandlers()); err != nil {
 		fmt.Fprintf(os.Stderr, "Error registering handlers: %v\n", err)
-		//nolint:gocritic // exitAfterDefer: os.Exit is used throughout main function, defer is for normal exit path
 		os.Exit(1)
 	}
 
@@ -343,17 +199,87 @@ func main() {
 	os.Exit(exitCodeInt)
 }
 
+// createLiveLookupEngine creates a live lookup engine that queries cloud provider APIs directly.
+// No cache or sync is used. Requires at least one provider to be configured.
+func createLiveLookupEngine(ctx context.Context, pricingOverrideFile string) (lookup.Engine, error) {
+	var awsClient *pricingaws.Client
+	var azureClient *pricingazure.Client
+	var gcpClient *pricinggcp.Client
+
+	// AWS: default credential chain.
+	if c, err := pricingaws.NewClient(ctx, pricingaws.Config{}); err != nil {
+		fmt.Fprintf(os.Stderr, "Warning: Failed to create AWS client: %v (AWS pricing will be unavailable)\n", err)
+	} else {
+		awsClient = c
+	}
+
+	// Azure: public API (no auth required).
+	if c, err := pricingazure.NewClient(ctx, pricingazure.Config{}); err != nil {
+		fmt.Fprintf(os.Stderr, "Warning: Failed to create Azure client: %v (Azure pricing will be unavailable)\n", err)
+	} else {
+		azureClient = c
+	}
+
+	// GCP: requires GCP_PROJECT_ID and Application Default Credentials.
+	if projectID := os.Getenv("GCP_PROJECT_ID"); projectID == "" {
+		fmt.Fprintf(os.Stderr, "Warning: GCP_PROJECT_ID not set, skipping GCP client (GCP pricing will be unavailable)\n")
+	} else if c, err := pricinggcp.NewClient(ctx, pricinggcp.Config{ProjectID: projectID}); err != nil {
+		fmt.Fprintf(os.Stderr, "Warning: Failed to create GCP client: %v (GCP pricing will be unavailable)\n", err)
+	} else {
+		gcpClient = c
+	}
+
+	if awsClient == nil && azureClient == nil && gcpClient == nil {
+		return nil, fmt.Errorf("no cloud provider clients available - configure credentials for at least one provider (AWS, Azure, or GCP with GCP_PROJECT_ID)")
+	}
+
+	var backends []ondemand.QueryBackend
+	if awsClient != nil {
+		backends = append(backends, ondemand.NewAWSBackend(awsClient))
+	}
+	if azureClient != nil {
+		backends = append(backends, ondemand.NewAzureBackend(azureClient))
+	}
+	if gcpClient != nil {
+		backends = append(backends, ondemand.NewGCPBackend(gcpClient))
+	}
+
+	queryEngine := ondemand.NewQueryEngine(backends, nil) // nil cache = live API only
+
+	// Load custom pricing if provided.
+	var customPricingFile *custom.PricingFile
+	if pricingOverrideFile != "" {
+		if _, err := os.Stat(pricingOverrideFile); err == nil {
+			parser := custom.NewParser()
+			customPricingFile, err = parser.ParseFile(pricingOverrideFile)
+			if err != nil {
+				fmt.Fprintf(os.Stderr, "Warning: Failed to parse custom pricing file: %v\n", err)
+			}
+		}
+	}
+
+	engine, err := lookup.NewLiveEngine(lookup.LiveConfig{
+		QueryEngine:       queryEngine,
+		CustomPricingFile: customPricingFile,
+	})
+	if err != nil {
+		return nil, fmt.Errorf("failed to create live lookup engine: %w", err)
+	}
+
+	return engine, nil
+}
+
 // ActionConfig holds the action configuration.
 type ActionConfig struct {
-	PlanFile        string
-	GitHubToken     string
-	Format          string
-	Threshold       float64
-	PricingCacheURL string
-	CommentID       string
-	Repository      string
-	ConfigFile      string
-	Environment     string
+	PlanFile            string
+	GitHubToken         string
+	Format              string
+	Threshold           float64
+	PricingOverrideFile string
+	CommentID           string
+	Repository          string
+	ConfigFile          string
+	Environment         string
 }
 
 // parseActionConfig parses action inputs from environment variables.
@@ -389,7 +315,7 @@ func parseActionConfig() (*ActionConfig, error) {
 		config.Threshold = threshold
 	}
 
-	config.PricingCacheURL = getEnv("INPUT_PRICING_CACHE_URL", "")
+	config.PricingOverrideFile = getEnv("INPUT_PRICING_OVERRIDE", "")
 	config.CommentID = getEnv("INPUT_COMMENT_ID", "")
 	config.ConfigFile = getEnv("INPUT_CONFIG_FILE", "")
 	config.Environment = getEnv("INPUT_ENVIRONMENT", "")
@@ -602,3 +528,334 @@ func getEnv(key, defaultValue string) string {
 	}
 	return value
 }
+
+// allHandlers returns all available resource handlers (AWS, Azure, GCP, null_resource).
+// This mirrors cmd/terraquote/handlers.go to ensure consistent handler registration.
+func allHandlers() []handlers.ResourceHandler {
+	return []handlers.ResourceHandler{
+		// AWS handlers (billable and free).
+		aws.NewEC2Handler(),
+		aws.NewEC2FleetHandler(),
+		aws.NewSpotInstanceRequestHandler(),
+		aws.NewECSClusterHandler(),
+		aws.NewECSServiceHandler(),
+		aws.NewECSTaskDefinitionHandler(),
+		aws.NewFargateHandler(),
+		aws.NewBatchComputeEnvironmentHandler(),
+		aws.NewBatchJobQueueHandler(),
+		aws.NewLightsailHandler(),
+		aws.NewLightsailDatabaseHandler(),
+		aws.NewS3Handler(),
+		aws.NewRDSHandler(),
+		aws.NewRDSClusterHandler(),
+		aws.NewRDSClusterInstanceHandler(),
+		aws.NewDynamoDBHandler(),
+		aws.NewDynamoDBGlobalTableHandler(),
+		aws.NewElastiCacheHandler(),
+		aws.NewElastiCacheReplicationGroupHandler(),
+		aws.NewRedshiftHandler(),
+		aws.NewDocumentDBHandler(),
+		aws.NewDocumentDBInstanceHandler(),
+		aws.NewNeptuneHandler(),
+		aws.NewNeptuneInstanceHandler(),
+		aws.NewOpenSearchHandler(),
+		aws.NewEBSHandler(),
+		aws.NewEBSSnapshotHandler(),
+		aws.NewEFSHandler(),
+		aws.NewFSxLustreHandler(),
+		aws.NewFSxWindowsHandler(),
+		aws.NewFSxONTAPHandler(),
+		aws.NewFSxOpenZFSHandler(),
+		aws.NewGlacierHandler(),
+		aws.NewBackupHandler(),
+		aws.NewLambdaHandler(),
+		aws.NewLambdaLayerHandler(),
+		aws.NewStepFunctionsHandler(),
+		aws.NewEventBridgeHandler(),
+		aws.NewEventBridgeBusHandler(),
+		aws.NewSNSHandler(),
+		aws.NewSNSSubscriptionHandler(),
+		aws.NewSQSHandler(),
+		aws.NewKinesisHandler(),
+		aws.NewKinesisFirehoseHandler(),
+		aws.NewKinesisAnalyticsHandler(),
+		aws.NewKinesisAnalyticsV2Handler(),
+		aws.NewEMRHandler(),
+		aws.NewGlueHandler(),
+		aws.NewGlueCrawlerHandler(),
+		aws.NewAthenaHandler(),
+		aws.NewAthenaWorkgroupHandler(),
+		aws.NewQuickSightHandler(),
+		aws.NewELBHandler(),
+		aws.NewCLBHandler(),
+		aws.NewInternetGatewayHandler(),
+		aws.NewNATGatewayHandler(),
+		aws.NewCloudFrontHandler(),
+		aws.NewEKSClusterHandler(),
+		aws.NewEKSNodeGroupHandler(),
+		aws.NewEKSFargateProfileHandler(),
+		aws.NewECRHandler(),
+		aws.NewECRLifecyclePolicyHandler(),
+		aws.NewVPCEndpointHandler(),
+		aws.NewVPCPeeringHandler(),
+		aws.NewVPNHandler(),
+		aws.NewDirectConnectHandler(),
+		aws.NewAPIGatewayHandler(),
+		aws.NewAPIGatewayV2Handler(),
+		aws.NewAPIGatewayStageHandler(),
+		aws.NewRoute53ZoneHandler(),
+		aws.NewRoute53RecordHandler(),
+		aws.NewGlobalAcceleratorHandler(),
+		aws.NewMQHandler(),
+		aws.NewMSKHandler(),
+		aws.NewAppSyncHandler(),
+		aws.NewAppSyncResolverHandler(),
+		aws.NewCloudWatchLogsHandler(),
+		aws.NewCloudWatchAlarmHandler(),
+		aws.NewCloudWatchInsightsHandler(),
+		aws.NewSecretsManagerHandler(),
+		aws.NewKMSHandler(),
+		aws.NewKMSAliasHandler(),
+		aws.NewWAFHandler(),
+		aws.NewWAFv2Handler(),
+		aws.NewShieldHandler(),
+		aws.NewSageMakerHandler(),
+		aws.NewSageMakerTrainingHandler(),
+		aws.NewSageMakerEndpointHandler(),
+		aws.NewComprehendHandler(),
+		aws.NewRekognitionHandler(),
+		aws.NewTranscribeHandler(),
+		aws.NewPollyHandler(),
+		aws.NewCodeBuildHandler(),
+		aws.NewCodePipelineHandler(),
+		aws.NewCodeCommitHandler(),
+		aws.NewAmplifyHandler(),
+		aws.NewWorkSpacesHandler(),
+		aws.NewAppStreamHandler(),
+		aws.NewBackupPlanHandler(),
+		// AWS free / networking.
+		aws.NewVPCHandler(),
+		aws.NewSubnetHandler(),
+		aws.NewDefaultVPCHandler(),
+		aws.NewDefaultSubnetHandler(),
+		aws.NewRouteTableHandler(),
+		aws.NewRouteHandler(),
+		aws.NewRouteTableAssociationHandler(),
+		aws.NewNetworkACLHandler(),
+		aws.NewNetworkACLRuleHandler(),
+		aws.NewVPCDHCPOptionsHandler(),
+		aws.NewVPCDHCPOptionsAssociationHandler(),
+		aws.NewVPCPeeringConnectionHandler(),
+		aws.NewVPCPeeringConnectionAccepterHandler(),
+		aws.NewNetworkInterfaceHandler(),
+		aws.NewSecurityGroupHandler(),
+		aws.NewSecurityGroupRuleHandler(),
+		aws.NewKeyPairHandler(),
+		aws.NewIAMRoleHandler(),
+		aws.NewIAMRolePolicyHandler(),
+		aws.NewIAMRolePolicyAttachmentHandler(),
+		aws.NewIAMPolicyHandler(),
+		aws.NewIAMUserHandler(),
+		aws.NewIAMUserPolicyHandler(),
+		aws.NewIAMUserPolicyAttachmentHandler(),
+		aws.NewIAMGroupHandler(),
+		aws.NewIAMGroupPolicyHandler(),
+		aws.NewIAMGroupPolicyAttachmentHandler(),
+		aws.NewIAMGroupMembershipHandler(),
+		aws.NewIAMInstanceProfileHandler(),
+		aws.NewIAMOpenIDConnectProviderHandler(),
+		aws.NewIAMSAMLProviderHandler(),
+		aws.NewResourceGroupsGroupHandler(),
+		aws.NewCloudWatchDashboardHandler(),
+		aws.NewCloudWatchLogStreamHandler(),
+		aws.NewLaunchConfigurationHandler(),
+		aws.NewLaunchTemplateHandler(),
+		aws.NewAutoscalingGroupHandler(),
+		aws.NewPlacementGroupHandler(),
+		// Azure handlers.
+		azure.NewVMHandler(),
+		azure.NewVMSSHandler(),
+		azure.NewLinuxVMHandler(),
+		azure.NewWindowsVMHandler(),
+		azure.NewContainerGroupHandler(),
+		azure.NewBatchAccountHandler(),
+		azure.NewBatchPoolHandler(),
+		azure.NewStorageHandler(),
+		azure.NewStorageContainerHandler(),
+		azure.NewStorageTableHandler(),
+		azure.NewStorageQueueHandler(),
+		azure.NewStorageShareHandler(),
+		azure.NewManagedDiskHandler(),
+		azure.NewSnapshotHandler(),
+		azure.NewAKSClusterHandler(),
+		azure.NewAKSNodePoolHandler(),
+		azure.NewAppServicePlanHandler(),
+		azure.NewAppServiceHandler(),
+		azure.NewFunctionAppHandler(),
+		azure.NewLinuxWebAppHandler(),
+		azure.NewWindowsWebAppHandler(),
+		azure.NewSpringCloudHandler(),
+		azure.NewLogicAppHandler(),
+		azure.NewEventGridTopicHandler(),
+		azure.NewEventGridSubscriptionHandler(),
+		azure.NewEventHubNamespaceHandler(),
+		azure.NewEventHubHandler(),
+		azure.NewServiceBusNamespaceHandler(),
+		azure.NewServiceBusQueueHandler(),
+		azure.NewServiceBusTopicHandler(),
+		azure.NewServiceBusSubscriptionHandler(),
+		azure.NewMSSQLDatabaseHandler(),
+		azure.NewSQLDatabaseHandler(),
+		azure.NewCosmosDBHandler(),
+		azure.NewPostgreSQLServerHandler(),
+		azure.NewPostgreSQLDatabaseHandler(),
+		azure.NewMySQLServerHandler(),
+		azure.NewMySQLDatabaseHandler(),
+		azure.NewCosmosDBSQLDatabaseHandler(),
+		azure.NewCosmosDBContainerHandler(),
+		azure.NewRedisCacheHandler(),
+		azure.NewMariaDBServerHandler(),
+		azure.NewPublicIPHandler(),
+		azure.NewLoadBalancerHandler(),
+		azure.NewApplicationGatewayHandler(),
+		azure.NewFrontDoorHandler(),
+		azure.NewCDNProfileHandler(),
+		azure.NewCDNEndpointHandler(),
+		azure.NewTrafficManagerHandler(),
+		azure.NewVirtualNetworkGatewayHandler(),
+		azure.NewVPNGatewayHandler(),
+		azure.NewExpressRouteHandler(),
+		azure.NewNATGatewayHandler(),
+		azure.NewDataFactoryHandler(),
+		azure.NewDatabricksHandler(),
+		azure.NewSynapseHandler(),
+		azure.NewHDInsightHandler(),
+		azure.NewStreamAnalyticsHandler(),
+		azure.NewContainerRegistryHandler(),
+		azure.NewServiceFabricHandler(),
+		azure.NewVirtualNetworkHandler(),
+		azure.NewSubnetHandler(),
+		azure.NewNetworkSecurityGroupHandler(),
+		azure.NewNetworkSecurityRuleHandler(),
+		azure.NewNetworkInterfaceHandler(),
+		azure.NewRouteTableHandler(),
+		azure.NewRouteHandler(),
+		azure.NewNetworkWatcherHandler(),
+		azure.NewRoleAssignmentHandler(),
+		azure.NewRoleDefinitionHandler(),
+		azure.NewUserAssignedIdentityHandler(),
+		azure.NewResourceGroupHandler(),
+		azure.NewManagementLockHandler(),
+		azure.NewMonitorActionGroupHandler(),
+		azure.NewMonitorMetricAlertHandler(),
+		azure.NewLogAnalyticsHandler(),
+		azure.NewApplicationInsightsHandler(),
+		azure.NewCognitiveAccountHandler(),
+		azure.NewMachineLearningWorkspaceHandler(),
+		azure.NewSearchServiceHandler(),
+		azure.NewAvailabilitySetHandler(),
+		azure.NewProximityPlacementGroupHandler(),
+		azure.NewKeyVaultHandler(),
+		azure.NewKeyVaultSecretHandler(),
+		azure.NewKeyVaultCertificateHandler(),
+		// GCP handlers.
+		gcp.NewComputeHandler(),
+		gcp.NewComputeTemplateHandler(),
+		gcp.NewInstanceGroupHandler(),
+		gcp.NewAutoscalerHandler(),
+		gcp.NewComputeDiskHandler(),
+		gcp.NewComputeSnapshotHandler(),
+		gcp.NewStorageHandler(),
+		gcp.NewGKEClusterHandler(),
+		gcp.NewGKENodePoolHandler(),
+		gcp.NewCloudRunHandler(),
+		gcp.NewCloudSQLHandler(),
+		gcp.NewBigQueryHandler(),
+		gcp.NewComputeNetworkHandler(),
+		gcp.NewComputeSubnetworkHandler(),
+		gcp.NewComputeFirewallHandler(),
+		gcp.NewComputeRouteHandler(),
+		gcp.NewComputeRouterInterfaceHandler(),
+		gcp.NewComputeRouterPeerHandler(),
+		gcp.NewProjectIAMBindingHandler(),
+		gcp.NewProjectIAMMemberHandler(),
+		gcp.NewProjectIAMPolicyHandler(),
+		gcp.NewProjectIAMCustomRoleHandler(),
+		gcp.NewServiceAccountHandler(),
+		gcp.NewServiceAccountKeyHandler(),
+		gcp.NewServiceAccountIAMBindingHandler(),
+		gcp.NewServiceAccountIAMMemberHandler(),
+		gcp.NewServiceAccountIAMPolicyHandler(),
+		gcp.NewOrganizationIAMBindingHandler(),
+		gcp.NewOrganizationIAMMemberHandler(),
+		gcp.NewFolderIAMBindingHandler(),
+		gcp.NewFolderIAMMemberHandler(),
+		gcp.NewProjectHandler(),
+		gcp.NewFolderHandler(),
+		gcp.NewOrganizationHandler(),
+		gcp.NewProjectMetadataHandler(),
+		gcp.NewMonitoringNotificationChannelHandler(),
+		gcp.NewMonitoringUptimeCheckConfigHandler(),
+		gcp.NewComputeHealthCheckHandler(),
+		gcp.NewComputeBackendBucketHandler(),
+		gcp.NewStorageObjectHandler(),
+		gcp.NewSQLDatabaseHandler(),
+		gcp.NewSQLUserHandler(),
+		gcp.NewSQLSSLCertHandler(),
+		gcp.NewSpannerHandler(),
+		gcp.NewSpannerDatabaseHandler(),
+		gcp.NewFirestoreHandler(),
+		gcp.NewDatastoreIndexHandler(),
+		gcp.NewBigtableHandler(),
+		gcp.NewBigtableTableHandler(),
+		gcp.NewRedisHandler(),
+		gcp.NewComputeAddressHandler(),
+		gcp.NewComputeGlobalAddressHandler(),
+		gcp.NewComputeForwardingRuleHandler(),
+		gcp.NewComputeBackendHandler(),
+		gcp.NewComputeUrlMapHandler(),
+		gcp.NewComputeHttpsProxyHandler(),
+		gcp.NewComputeTargetHTTPProxyHandler(),
+		gcp.NewComputeRegionTargetHTTPProxyHandler(),
+		gcp.NewComputeGlobalForwardingRuleHandler(),
+		gcp.NewDnsHandler(),
+		gcp.NewDnsRecordHandler(),
+		gcp.NewComputeVpnHandler(),
+		gcp.NewComputeRouterHandler(),
+		gcp.NewComputeRouterNatHandler(),
+		gcp.NewCloudfunctionsHandler(),
+		gcp.NewCloudfunctions2Handler(),
+		gcp.NewCloudSchedulerHandler(),
+		gcp.NewPubsubHandler(),
+		gcp.NewPubsubSubscriptionHandler(),
+		gcp.NewCloudTasksHandler(),
+		gcp.NewCloudEndpointsHandler(),
+		gcp.NewBigqueryDatasetHandler(),
+		gcp.NewBigqueryTableHandler(),
+		gcp.NewBigqueryJobHandler(),
+		gcp.NewBigqueryIamHandler(),
+		gcp.NewDataflowHandler(),
+		gcp.NewDataprocHandler(),
+		gcp.NewDataprocJobHandler(),
+		gcp.NewBigtableClusterHandler(),
+		gcp.NewArtifactRegistryHandler(),
+		gcp.NewLoggingSinkHandler(),
+		gcp.NewLoggingMetricHandler(),
+		gcp.NewMonitoringAlertHandler(),
+		gcp.NewVertexAiHandler(),
+		gcp.NewVertexAiModelHandler(),
+		gcp.NewVertexAiEndpointHandler(),
+		gcp.NewMlEngineHandler(),
+		gcp.NewCloudBuildHandler(),
+		gcp.NewCloudBuildWorkerHandler(),
+		gcp.NewCloudIotHandler(),
+		gcp.NewComposerHandler(),
+		gcp.NewApigeeHandler(),
+		gcp.NewApigeeEnvironmentHandler(),
+		gcp.NewSecretManagerSecretVersionHandler(),
+		gcp.NewSecretManagerSecretIAMBindingHandler(),
+		// Terraform provider resources.
+		handlers.NewNullResourceHandler(),
+	}
+}
+

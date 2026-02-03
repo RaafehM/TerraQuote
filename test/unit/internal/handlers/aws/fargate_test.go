@@ -10,8 +10,6 @@ import (
 	"github.com/raafeh/terraquote/internal/handlers"
 	"github.com/raafeh/terraquote/internal/handlers/aws"
 	"github.com/raafeh/terraquote/internal/pricing"
-	"github.com/raafeh/terraquote/internal/pricing/cache"
-	"github.com/raafeh/terraquote/internal/pricing/lookup"
 )
 
 func TestNewFargateHandler(t *testing.T) {
@@ -29,11 +27,7 @@ func TestNewFargateHandler(t *testing.T) {
 func TestFargateHandler_EstimateCost(t *testing.T) {
 	ctx := context.Background()
 
-	// Create test database and lookup engine.
-	db, err := cache.NewDB(cache.Config{})
-	if err != nil {
-		t.Fatalf("failed to create test database: %v", err)
-	}
+	// Test pricing data.
 
 	// Insert test Fargate pricing data.
 	vCPUPrice := pricing.Price{
@@ -44,9 +38,6 @@ func TestFargateHandler_EstimateCost(t *testing.T) {
 		Amount:   0.04048, // $0.04048 per vCPU per hour
 		Unit:     "Hrs",
 	}
-	if err := db.InsertPricingEntry(vCPUPrice); err != nil {
-		t.Fatalf("failed to insert vCPU price: %v", err)
-	}
 
 	memoryPrice := pricing.Price{
 		Provider: "aws",
@@ -56,11 +47,9 @@ func TestFargateHandler_EstimateCost(t *testing.T) {
 		Amount:   0.004445, // $0.004445 per GB per hour
 		Unit:     "Hrs",
 	}
-	if err := db.InsertPricingEntry(memoryPrice); err != nil {
-		t.Fatalf("failed to insert memory price: %v", err)
-	}
 
-	lookupEngine, err := lookup.NewEngine(lookup.Config{DB: db})
+	// Create test lookup engine with mock pricing.
+	lookupEngine, err := NewAWSTestLookupEngine(vCPUPrice, memoryPrice)
 	if err != nil {
 		t.Fatalf("failed to create lookup engine: %v", err)
 	}

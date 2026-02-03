@@ -133,12 +133,15 @@ func (r *Registry) Get(resourceType string) (ResourceHandler, bool) {
 	return handler, ok
 }
 
+// resourceTypeAliases maps Terraform provider legacy/alias resource types to the
+// canonical resource type that has a registered handler (e.g. aws_alb -> aws_lb).
+var resourceTypeAliases = map[string]string{
+	"aws_alb": "aws_lb", // Terraform AWS provider: aws_alb is alias for aws_lb (application)
+}
+
 // GetWithFallback retrieves a handler for the given resource type, with provider fallback.
-// If an exact match is not found, it tries to find a handler for the provider's default resource type.
-// For example, if "aws_instance" is not found, it might try "aws_default" or similar.
-//
-// This is useful when a provider has a generic handler that can handle multiple resource types.
-// The fallback logic is provider-specific and may vary.
+// It first tries exact match, then known Terraform aliases (e.g. aws_alb -> aws_lb),
+// then provider-specific fallback patterns.
 func (r *Registry) GetWithFallback(resourceType string) (ResourceHandler, bool) {
 	// First, try exact match.
 	handler, ok := r.Get(resourceType)
@@ -146,8 +149,14 @@ func (r *Registry) GetWithFallback(resourceType string) (ResourceHandler, bool) 
 		return handler, true
 	}
 
+	// Try known Terraform provider aliases (HCL often uses legacy names).
+	if alias, hasAlias := resourceTypeAliases[resourceType]; hasAlias {
+		if handler, ok := r.Get(alias); ok {
+			return handler, true
+		}
+	}
+
 	// Extract provider from resource type (format: "provider_resource")
-	// For example: "aws_instance" -> provider: "aws"
 	parts := strings.SplitN(resourceType, "_", 2)
 	if len(parts) < 2 {
 		return nil, false
@@ -156,7 +165,6 @@ func (r *Registry) GetWithFallback(resourceType string) (ResourceHandler, bool) 
 	provider := parts[0]
 
 	// Try provider-specific fallback patterns.
-	// This is a simple implementation - can be extended based on provider conventions.
 	fallbackTypes := []string{
 		fmt.Sprintf("%s_default", provider),
 		fmt.Sprintf("%s_resource", provider),

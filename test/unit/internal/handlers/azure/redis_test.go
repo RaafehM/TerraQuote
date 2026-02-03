@@ -10,8 +10,6 @@ import (
 	"github.com/raafeh/terraquote/internal/handlers"
 	"github.com/raafeh/terraquote/internal/handlers/azure"
 	"github.com/raafeh/terraquote/internal/pricing"
-	"github.com/raafeh/terraquote/internal/pricing/cache"
-	"github.com/raafeh/terraquote/internal/pricing/lookup"
 )
 
 func TestNewRedisCacheHandler(t *testing.T) {
@@ -34,12 +32,7 @@ func TestNewRedisCacheHandler(t *testing.T) {
 func TestRedisCacheHandler_EstimateCost(t *testing.T) {
 	ctx := context.Background()
 
-	// Create test database and lookup engine.
-	db, err := cache.NewDB(cache.Config{})
-	if err != nil {
-		t.Fatalf("failed to create test database: %v", err)
-	}
-	defer db.Close()
+	// Test pricing data.
 
 	// Insert test pricing data for Redis Cache.
 	testPrice := pricing.Price{
@@ -50,11 +43,9 @@ func TestRedisCacheHandler_EstimateCost(t *testing.T) {
 		Amount:   0.015, // $0.015 per hour
 		Unit:     "1 Hour",
 	}
-	if err := db.InsertPricingEntry(testPrice); err != nil {
-		t.Fatalf("failed to insert test price: %v", err)
-	}
 
-	lookupEngine, err := lookup.NewEngine(lookup.Config{DB: db})
+	// Create test lookup engine with mock pricing.
+	lookupEngine, err := NewAzureTestLookupEngine(testPrice)
 	if err != nil {
 		t.Fatalf("failed to create lookup engine: %v", err)
 	}

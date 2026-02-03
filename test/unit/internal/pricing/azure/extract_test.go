@@ -58,8 +58,9 @@ func TestExtractPricingData_VirtualMachine(t *testing.T) {
 	if price.Service != "vm" {
 		t.Errorf("Price.Service = %v, want vm", price.Service)
 	}
-	if price.SKU != "D2s v3" {
-		t.Errorf("Price.SKU = %v, want D2s v3", price.SKU)
+	// Now we prefer armSkuName over skuName for VMs because Terraform uses ARM SKU names
+	if price.SKU != "Standard_D2s_v3" {
+		t.Errorf("Price.SKU = %v, want Standard_D2s_v3", price.SKU)
 	}
 	if price.Region != "eastus" {
 		t.Errorf("Price.Region = %v, want eastus", price.Region)

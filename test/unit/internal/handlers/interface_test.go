@@ -8,7 +8,6 @@ import (
 	"testing"
 
 	"github.com/raafeh/terraquote/internal/handlers"
-	"github.com/raafeh/terraquote/internal/pricing/cache"
 	"github.com/raafeh/terraquote/internal/pricing/lookup"
 )
 
@@ -133,8 +132,7 @@ func TestResourceHandlerInterface(t *testing.T) {
 	}
 
 	// Create a mock lookup engine for testing
-	db, _ := cache.NewDB(cache.Config{})
-	lookupEngine, _ := lookup.NewEngine(lookup.Config{DB: db})
+	lookupEngine, _ := NewEmptyTestLookupEngine()
 	estimate, err := handler.EstimateCost(ctx, resourceConfig, lookupEngine)
 	if err != nil {
 		t.Fatalf("EstimateCost() error = %v", err)
