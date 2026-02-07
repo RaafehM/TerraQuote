@@ -84,9 +84,9 @@ resource processing, API calls, response parsing, and returned prices.`,
 	estimateThresholdMonthly    float64
 	estimateThresholdPercentage float64
 	estimateThresholdAction     string
-	estimateThresholdBaseline string
-	estimateEnvironment       string
-	estimatePricingOverride   string
+	estimateThresholdBaseline   string
+	estimateEnvironment         string
+	estimatePricingOverride     string
 )
 
 func init() {

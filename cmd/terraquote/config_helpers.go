@@ -2,7 +2,6 @@ package main
 
 import (
 	"fmt"
-	"strings"
 
 	"github.com/raafeh/terraquote/internal/config"
 	"github.com/spf13/cobra"
@@ -129,19 +128,6 @@ func applyThresholdDefaults(cmd *cobra.Command, environment string, targetPath s
 	if appConfig.Thresholds.Default.BaselineFile != "" && *baseline == "" {
 		*baseline = appConfig.Thresholds.Default.BaselineFile
 	}
-}
-
-// resolveProviders returns the providers value, using config defaults if flag is empty.
-func resolveProviders(flagValue string) string {
-	if flagValue != "" {
-		return flagValue
-	}
-
-	if appConfig != nil && appConfig.Pricing != nil && len(appConfig.Pricing.DefaultProviders) > 0 {
-		return strings.Join(appConfig.Pricing.DefaultProviders, ",")
-	}
-
-	return "aws,azure,gcp"
 }
 
 // ensureAppConfig ensures configuration is loaded before executing a command.
