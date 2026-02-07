@@ -61,8 +61,7 @@ func (b *AWSBackend) Query(ctx context.Context, req QueryRequest) (*QueryResult,
 
 	// Add service-specific filters to narrow down the search.
 	// This significantly reduces API response size and latency.
-	switch serviceCode {
-	case "AmazonEC2":
+	if serviceCode == "AmazonEC2" {
 		filter.InstanceType = req.SKU // SKU is instance type for EC2
 		filter.OperatingSystem = "Linux"
 		filter.Tenancy = "Shared"

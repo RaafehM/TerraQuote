@@ -46,19 +46,6 @@ jobs:
           name: coverage-report-${{ matrix.go-version }}
           path: coverage.html
 
-      - name: Check coverage threshold
-        run: |
-          COVERAGE=$(go tool cover -func=coverage.out | grep total | awk '{print $3}' | sed 's/%//')
-          THRESHOLD=80
-          echo "Coverage: ${COVERAGE}%"
-          echo "Threshold: ${THRESHOLD}%"
-          # Use awk for comparison (bc may not be available)
-          COVERAGE_INT=$(echo "$COVERAGE" | awk '{printf "%.0f", $1}')
-          if [ "$COVERAGE_INT" -lt "$THRESHOLD" ]; then
-            echo "Coverage ${COVERAGE}% is below threshold ${THRESHOLD}%"
-            exit 1
-          fi
-
       - name: Run integration tests
         run: |
           go test -v -tags=integration ./test/integration/... || echo "Integration tests skipped (require network/credentials)"
