@@ -29,7 +29,7 @@ func NewDatastoreIndexHandler() *DatastoreIndexHandler {
 
 // EstimateCost estimates the monthly cost for a Datastore index.
 // Datastore indexes have per-index monthly pricing.
-func (h *DatastoreIndexHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *DatastoreIndexHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract location.
 	location := h.extractLocation(resourceConfig)
 	if location == "" {

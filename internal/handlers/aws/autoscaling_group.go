@@ -26,7 +26,7 @@ func NewAutoscalingGroupHandler() *AutoscalingGroupHandler {
 
 // EstimateCost returns $0 with ConfidenceExact for Autoscaling Group (free resource).
 // Note: Autoscaling groups are free, but the instances they manage incur costs.
-func (h *AutoscalingGroupHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *AutoscalingGroupHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	return &handlers.Estimate{
 		Cost:       0,
 		Confidence: handlers.ConfidenceExact,

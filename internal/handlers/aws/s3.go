@@ -4,6 +4,7 @@ package aws
 import (
 	"context"
 	"fmt"
+	"strings"
 
 	"github.com/raafeh/terraquote/internal/handlers"
 	"github.com/raafeh/terraquote/internal/pricing"
@@ -30,7 +31,7 @@ func NewS3Handler() *S3Handler {
 // EstimateCost estimates the monthly cost for an AWS S3 bucket.
 // For MVP, this provides a simplified estimate based on storage class and region.
 // More detailed estimation (storage size, requests, data transfer) will be added in future phases.
-func (h *S3Handler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *S3Handler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract region.
 	region := h.extractRegion(resourceConfig)
 	if region == "" {
@@ -75,16 +76,28 @@ func (h *S3Handler) EstimateCost(ctx context.Context, resourceConfig map[string]
 		}, nil
 	}
 
-	// Return a placeholder estimate.
-	// Actual cost calculation requires storage size and request volume via usage profile.
-	details := fmt.Sprintf("S3 bucket - Storage class: %s, Region: %s. Note: Actual costs depend on storage size and requests. Provide a usage profile with --usage-profile or --usage-file to estimate usage costs", storageClass, region)
+	// When pricing is found, return a minimal baseline estimate (1 GB storage) so direct
+	// scans show a non-zero cost. Actual costs depend on storage_gb and requests from usage profile.
+	defaultStorageGB := 1.0
+	monthlyCost := h.calculateStorageCost(result.Price.Amount, result.Price.Unit, defaultStorageGB)
+	details := fmt.Sprintf("S3 bucket - Storage class: %s, Region: %s. Baseline: %.4f GB storage (%.2f/month). Provide --usage-profile or --usage-file for storage_gb/requests to refine", storageClass, region, defaultStorageGB, monthlyCost)
 
 	return &handlers.Estimate{
-		Cost:       0, // Placeholder - requires usage data
-		Confidence: handlers.ConfidenceUnknown,
+		Cost:       monthlyCost,
+		Confidence: handlers.ConfidenceEstimate,
 		Source:     result.Source,
 		Details:    details,
 	}, nil
+}
+
+// calculateStorageCost computes monthly cost for S3 storage from price per unit and storage GB.
+func (h *S3Handler) calculateStorageCost(amount float64, unit string, storageGB float64) float64 {
+	unit = strings.ToLower(unit)
+	if strings.Contains(unit, "gb") && (strings.Contains(unit, "mo") || strings.Contains(unit, "month")) {
+		return amount * storageGB
+	}
+	// Fallback: treat amount as per-GB-month.
+	return amount * storageGB
 }
 
 // extractRegion extracts the AWS region from the resource configuration.

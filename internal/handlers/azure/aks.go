@@ -41,7 +41,7 @@ func NewAKSNodePoolHandler() *AKSHandler {
 // EstimateCost estimates the monthly cost for an Azure Kubernetes Service cluster or node pool.
 // For clusters, it estimates the cluster management cost.
 // For node pools, it estimates the node instance costs.
-func (h *AKSHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *AKSHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	resourceType := h.ResourceType()
 
 	// Extract location.
@@ -61,7 +61,7 @@ func (h *AKSHandler) EstimateCost(ctx context.Context, resourceConfig map[string
 
 // estimateClusterCost estimates the cost for an AKS cluster.
 // AKS charges $0.10 per hour per cluster (~$73/month), similar to EKS.
-func (h *AKSHandler) estimateClusterCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine, location string) (*handlers.Estimate, error) {
+func (h *AKSHandler) estimateClusterCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine, location string) (*handlers.Estimate, error) {
 	// Build lookup request for AKS cluster pricing.
 	req := lookup.Request{
 		Provider: pricing.ProviderAzure,
@@ -113,7 +113,7 @@ func (h *AKSHandler) estimateClusterCost(ctx context.Context, resourceConfig map
 
 // estimateNodePoolCost estimates the cost for an AKS node pool.
 // Node costs are based on the Azure VM sizes used.
-func (h *AKSHandler) estimateNodePoolCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine, location string) (*handlers.Estimate, error) {
+func (h *AKSHandler) estimateNodePoolCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine, location string) (*handlers.Estimate, error) {
 	// Extract VM size from node pool configuration.
 	vmSize, ok := getStringValue(resourceConfig, "vm_size")
 	if !ok || vmSize == "" {

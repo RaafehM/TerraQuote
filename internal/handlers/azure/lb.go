@@ -33,7 +33,7 @@ func NewLoadBalancerHandler() *LoadBalancerHandler {
 
 // EstimateCost estimates the monthly cost for an Azure Load Balancer.
 // Basic SKU is free, Standard SKU costs $0.025/hour + data processed.
-func (h *LoadBalancerHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *LoadBalancerHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract location.
 	location := h.extractLocation(resourceConfig)
 	if location == "" {

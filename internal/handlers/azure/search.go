@@ -32,7 +32,7 @@ func NewSearchServiceHandler() *SearchServiceHandler {
 // EstimateCost estimates the monthly cost for an Azure Search Service.
 // It extracts the SKU and location from the resource configuration.
 // Actual costs depend on search units and storage, which require usage-based modeling.
-func (h *SearchServiceHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *SearchServiceHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract location (region).
 	location := h.extractLocation(resourceConfig)
 	if location == "" {

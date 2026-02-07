@@ -28,7 +28,7 @@ func NewBatchPoolHandler() *BatchPoolHandler {
 
 // EstimateCost estimates the monthly cost for an Azure Batch Pool.
 // It extracts VM size, node count, and location from the resource configuration.
-func (h *BatchPoolHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *BatchPoolHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract VM size from vm_configuration or fixed_scale_configuration.
 	vmSize := h.extractVMSize(resourceConfig)
 	if vmSize == "" {

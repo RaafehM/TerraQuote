@@ -32,7 +32,7 @@ func NewApplicationInsightsHandler() *ApplicationInsightsHandler {
 // EstimateCost estimates the monthly cost for an Azure Application Insights resource.
 // It extracts the application type and location from the resource configuration.
 // Actual costs depend on data ingestion, which requires usage-based modeling.
-func (h *ApplicationInsightsHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *ApplicationInsightsHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract location (region).
 	location := h.extractLocation(resourceConfig)
 	if location == "" {

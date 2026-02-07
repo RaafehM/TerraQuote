@@ -28,7 +28,7 @@ func NewCodeCommitHandler() *CodeCommitHandler {
 
 // EstimateCost estimates the monthly cost for an AWS CodeCommit repository.
 // CodeCommit pricing is per user per month + storage costs.
-func (h *CodeCommitHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *CodeCommitHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract region.
 	region := h.extractRegion(resourceConfig)
 	if region == "" {

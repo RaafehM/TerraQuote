@@ -29,7 +29,7 @@ func NewLightsailHandler() *LightsailHandler {
 
 // EstimateCost estimates the monthly cost for an AWS Lightsail instance.
 // It extracts the bundle ID and region, then looks up Lightsail pricing.
-func (h *LightsailHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *LightsailHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract bundle ID.
 	bundleID, ok := getStringValue(resourceConfig, "bundle_id")
 	if !ok || bundleID == "" {

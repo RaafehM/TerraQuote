@@ -100,10 +100,12 @@ type Change struct {
 	AfterUnknown map[string]interface{} `json:"after_unknown,omitempty"`
 
 	// BeforeSensitive contains fields that were sensitive before the change.
-	BeforeSensitive map[string]interface{} `json:"before_sensitive,omitempty"`
+	// In plan format 1.x this may be a bool (e.g. false) instead of a map.
+	BeforeSensitive interface{} `json:"before_sensitive,omitempty"`
 
 	// AfterSensitive contains fields that are sensitive after the change.
-	AfterSensitive map[string]interface{} `json:"after_sensitive,omitempty"`
+	// In plan format 1.x this may be a bool (e.g. false) instead of a map.
+	AfterSensitive interface{} `json:"after_sensitive,omitempty"`
 
 	// ReplacePaths contains paths to attributes that require replacement.
 	ReplacePaths []json.RawMessage `json:"replace_paths,omitempty"`

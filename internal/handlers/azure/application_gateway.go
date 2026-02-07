@@ -29,7 +29,7 @@ func NewApplicationGatewayHandler() *ApplicationGatewayHandler {
 
 // EstimateCost estimates the monthly cost for an Azure Application Gateway.
 // Cost is based on SKU name, instance count (capacity), and capacity units.
-func (h *ApplicationGatewayHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *ApplicationGatewayHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract location.
 	location := h.extractLocation(resourceConfig)
 	if location == "" {

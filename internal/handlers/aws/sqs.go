@@ -31,7 +31,7 @@ func NewSQSHandler() *SQSHandler {
 // EstimateCost estimates the monthly cost for an AWS SQS queue.
 // It extracts the queue type (standard vs FIFO) and region from the resource configuration.
 // Note: Actual costs depend on requests from usage profile.
-func (h *SQSHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *SQSHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract region.
 	region := h.extractRegion(resourceConfig)
 	if region == "" {

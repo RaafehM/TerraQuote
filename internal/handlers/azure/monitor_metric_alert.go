@@ -26,7 +26,7 @@ func NewMonitorMetricAlertHandler() *MonitorMetricAlertHandler {
 
 // EstimateCost returns $0 with ConfidenceExact for Monitor Metric Alert (free resource).
 // Note: Basic monitoring metrics are free, custom metrics may incur costs.
-func (h *MonitorMetricAlertHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *MonitorMetricAlertHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	return &handlers.Estimate{
 		Cost:       0,
 		Confidence: handlers.ConfidenceExact,

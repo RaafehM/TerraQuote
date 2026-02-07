@@ -25,7 +25,7 @@ func NewPostgreSQLDatabaseHandler() *PostgreSQLDatabaseHandler {
 }
 
 // EstimateCost returns $0 with ConfidenceExact for PostgreSQL Database (included with server).
-func (h *PostgreSQLDatabaseHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *PostgreSQLDatabaseHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	return &handlers.Estimate{
 		Cost:       0,
 		Confidence: handlers.ConfidenceExact,

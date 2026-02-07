@@ -29,7 +29,7 @@ func NewExpressRouteHandler() *ExpressRouteHandler {
 
 // EstimateCost estimates the monthly cost for an Azure ExpressRoute Circuit.
 // Cost is based on tier, family, bandwidth, and data transfer (for MeteredData).
-func (h *ExpressRouteHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *ExpressRouteHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract location.
 	location := h.extractLocation(resourceConfig)
 	if location == "" {

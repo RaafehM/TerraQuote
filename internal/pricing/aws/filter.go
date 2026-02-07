@@ -24,6 +24,30 @@ type ServiceFilter struct {
 
 	// Location filters by location/region description.
 	Location string
+
+	// InstanceType filters by EC2 instance type (e.g., "t3.micro", "m5.large").
+	// Only applicable for EC2 service.
+	InstanceType string
+
+	// VolumeType filters by EBS volume type (e.g., "gp2", "gp3", "io1").
+	// Only applicable for EBS service.
+	VolumeType string
+
+	// OperatingSystem filters by operating system (e.g., "Linux", "Windows").
+	// Only applicable for EC2 service.
+	OperatingSystem string
+
+	// Tenancy filters by tenancy (e.g., "Shared", "Dedicated", "Host").
+	// Only applicable for EC2 service.
+	Tenancy string
+
+	// CapacityStatus filters by capacity status (e.g., "Used").
+	// Only applicable for EC2 service. Default is "Used" for on-demand pricing.
+	CapacityStatus string
+
+	// PreInstalledSW filters by pre-installed software (e.g., "NA").
+	// Only applicable for EC2 service. Default is "NA" for no pre-installed software.
+	PreInstalledSW string
 }
 
 // BuildFilterExpression builds a filter expression for the AWS Pricing API GetProducts call.
@@ -45,11 +69,14 @@ func BuildFilterExpression(filter ServiceFilter) []types.Filter {
 	}
 
 	// Region filter.
+	// AWS Pricing API uses location descriptions (e.g., "US East (N. Virginia)")
+	// not region codes (e.g., "us-east-1"). Convert region code to location.
 	if filter.Region != "" {
+		location := regionCodeToLocation(filter.Region)
 		filters = append(filters, types.Filter{
 			Type:  types.FilterType("TERM_MATCH"),
 			Field: aws.String("location"),
-			Value: aws.String(filter.Region),
+			Value: aws.String(location),
 		})
 	}
 
@@ -71,7 +98,107 @@ func BuildFilterExpression(filter ServiceFilter) []types.Filter {
 		})
 	}
 
+	// Instance type filter (EC2).
+	if filter.InstanceType != "" {
+		filters = append(filters, types.Filter{
+			Type:  types.FilterType("TERM_MATCH"),
+			Field: aws.String("instanceType"),
+			Value: aws.String(filter.InstanceType),
+		})
+	}
+
+	// Volume type filter (EBS).
+	if filter.VolumeType != "" {
+		filters = append(filters, types.Filter{
+			Type:  types.FilterType("TERM_MATCH"),
+			Field: aws.String("volumeType"),
+			Value: aws.String(filter.VolumeType),
+		})
+	}
+
+	// Operating system filter (EC2).
+	if filter.OperatingSystem != "" {
+		filters = append(filters, types.Filter{
+			Type:  types.FilterType("TERM_MATCH"),
+			Field: aws.String("operatingSystem"),
+			Value: aws.String(filter.OperatingSystem),
+		})
+	}
+
+	// Tenancy filter (EC2).
+	if filter.Tenancy != "" {
+		filters = append(filters, types.Filter{
+			Type:  types.FilterType("TERM_MATCH"),
+			Field: aws.String("tenancy"),
+			Value: aws.String(filter.Tenancy),
+		})
+	}
+
+	// Capacity status filter (EC2).
+	if filter.CapacityStatus != "" {
+		filters = append(filters, types.Filter{
+			Type:  types.FilterType("TERM_MATCH"),
+			Field: aws.String("capacitystatus"),
+			Value: aws.String(filter.CapacityStatus),
+		})
+	}
+
+	// Pre-installed software filter (EC2).
+	if filter.PreInstalledSW != "" {
+		filters = append(filters, types.Filter{
+			Type:  types.FilterType("TERM_MATCH"),
+			Field: aws.String("preInstalledSw"),
+			Value: aws.String(filter.PreInstalledSW),
+		})
+	}
+
 	return filters
+}
+
+// regionCodeToLocation maps AWS region codes to location descriptions used by the Pricing API.
+// The AWS Pricing API uses location descriptions like "US East (N. Virginia)" for filtering,
+// not region codes like "us-east-1". This function provides the mapping.
+func regionCodeToLocation(regionCode string) string {
+	// Map region codes to AWS Pricing API location descriptions.
+	locationMap := map[string]string{
+		"us-east-1":      "US East (N. Virginia)",
+		"us-east-2":      "US East (Ohio)",
+		"us-west-1":      "US West (N. California)",
+		"us-west-2":      "US West (Oregon)",
+		"af-south-1":     "Africa (Cape Town)",
+		"ap-east-1":      "Asia Pacific (Hong Kong)",
+		"ap-south-1":     "Asia Pacific (Mumbai)",
+		"ap-south-2":     "Asia Pacific (Hyderabad)",
+		"ap-southeast-1": "Asia Pacific (Singapore)",
+		"ap-southeast-2": "Asia Pacific (Sydney)",
+		"ap-southeast-3": "Asia Pacific (Jakarta)",
+		"ap-southeast-4": "Asia Pacific (Melbourne)",
+		"ap-northeast-1": "Asia Pacific (Tokyo)",
+		"ap-northeast-2": "Asia Pacific (Seoul)",
+		"ap-northeast-3": "Asia Pacific (Osaka)",
+		"ca-central-1":   "Canada (Central)",
+		"ca-west-1":      "Canada West (Calgary)",
+		"eu-central-1":   "EU (Frankfurt)",
+		"eu-central-2":   "EU (Zurich)",
+		"eu-west-1":      "EU (Ireland)",
+		"eu-west-2":      "EU (London)",
+		"eu-west-3":      "EU (Paris)",
+		"eu-south-1":     "EU (Milan)",
+		"eu-south-2":     "EU (Spain)",
+		"eu-north-1":     "EU (Stockholm)",
+		"il-central-1":   "Israel (Tel Aviv)",
+		"me-south-1":     "Middle East (Bahrain)",
+		"me-central-1":   "Middle East (UAE)",
+		"sa-east-1":      "South America (Sao Paulo)",
+	}
+
+	if location, ok := locationMap[regionCode]; ok {
+		return location
+	}
+
+	// If not found, return the region code as-is (fallback).
+	// This handles new regions not yet in our mapping.
+	return regionCode
 }
 
 // GetProductsPaginated retrieves all products matching the filter with automatic pagination.

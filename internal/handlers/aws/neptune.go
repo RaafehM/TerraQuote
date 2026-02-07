@@ -31,7 +31,7 @@ func NewNeptuneHandler() *NeptuneHandler {
 // EstimateCost estimates the monthly cost for an AWS Neptune cluster.
 // It extracts the instance class, instance count, and region from the resource configuration
 // and looks up pricing from the lookup engine.
-func (h *NeptuneHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *NeptuneHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract instance class from cluster instances.
 	// For Neptune clusters, instance class is typically specified in cluster instances.
 	instanceClass, instanceCount := h.extractInstanceClassAndCount(resourceConfig)

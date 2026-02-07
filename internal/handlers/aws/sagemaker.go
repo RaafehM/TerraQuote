@@ -27,7 +27,7 @@ func NewSageMakerHandler() *SageMakerHandler {
 }
 
 // EstimateCost estimates the monthly cost for an AWS SageMaker notebook instance.
-func (h *SageMakerHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *SageMakerHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract instance type.
 	instanceType, ok := getStringValue(resourceConfig, "instance_type")
 	if !ok || instanceType == "" {

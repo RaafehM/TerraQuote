@@ -29,7 +29,7 @@ func NewEC2FleetHandler() *EC2FleetHandler {
 
 // EstimateCost estimates the monthly cost for an AWS EC2 Fleet.
 // It extracts fleet configuration including launch template, target capacity, and spot/on-demand mix.
-func (h *EC2FleetHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *EC2FleetHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract region.
 	region := h.extractRegion(resourceConfig)
 	if region == "" {

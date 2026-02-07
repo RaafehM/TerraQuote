@@ -32,7 +32,7 @@ func NewBatchComputeEnvironmentHandler() *BatchComputeEnvironmentHandler {
 // It extracts compute resources (EC2 or Fargate) and calculates costs accordingly.
 // Note: Actual costs depend on job execution (usage-based), so this provides an estimate
 // based on the compute environment configuration.
-func (h *BatchComputeEnvironmentHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *BatchComputeEnvironmentHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract region.
 	region := h.extractRegion(resourceConfig)
 	if region == "" {
@@ -69,7 +69,7 @@ func (h *BatchComputeEnvironmentHandler) EstimateCost(ctx context.Context, resou
 }
 
 // estimateFargateCost estimates cost for Fargate-based compute environment.
-func (h *BatchComputeEnvironmentHandler) estimateFargateCost(ctx context.Context, fargateConfig map[string]interface{}, region string, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *BatchComputeEnvironmentHandler) estimateFargateCost(ctx context.Context, fargateConfig map[string]interface{}, region string, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract platform version (optional).
 	platformVersion, _ := getStringValue(fargateConfig, "platform_version")
 
@@ -86,7 +86,7 @@ func (h *BatchComputeEnvironmentHandler) estimateFargateCost(ctx context.Context
 }
 
 // estimateEC2Cost estimates cost for EC2-based compute environment.
-func (h *BatchComputeEnvironmentHandler) estimateEC2Cost(ctx context.Context, instanceTypes []interface{}, computeResources map[string]interface{}, region string, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *BatchComputeEnvironmentHandler) estimateEC2Cost(ctx context.Context, instanceTypes []interface{}, computeResources map[string]interface{}, region string, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract min/max vCPUs or desired vCPUs.
 	minVCPUs := h.extractIntValue(computeResources, "min_vcpus")
 	maxVCPUs := h.extractIntValue(computeResources, "max_vcpus")

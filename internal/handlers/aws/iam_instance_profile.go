@@ -25,7 +25,7 @@ func NewIAMInstanceProfileHandler() *IAMInstanceProfileHandler {
 }
 
 // EstimateCost returns $0 with ConfidenceExact for IAM Instance Profile (free resource).
-func (h *IAMInstanceProfileHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *IAMInstanceProfileHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	return &handlers.Estimate{
 		Cost:       0,
 		Confidence: handlers.ConfidenceExact,

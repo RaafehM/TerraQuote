@@ -28,7 +28,7 @@ func NewComputeForwardingRuleHandler() *ComputeForwardingRuleHandler {
 }
 
 // EstimateCost estimates the monthly cost for a Compute Engine forwarding rule.
-func (h *ComputeForwardingRuleHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *ComputeForwardingRuleHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract load balancing scheme.
 	loadBalancingScheme, ok := getStringValue(resourceConfig, "load_balancing_scheme")
 	if !ok || loadBalancingScheme == "" {

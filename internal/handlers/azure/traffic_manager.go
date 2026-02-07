@@ -29,7 +29,7 @@ func NewTrafficManagerHandler() *TrafficManagerHandler {
 
 // EstimateCost estimates the monthly cost for Azure Traffic Manager.
 // Cost includes profile cost + queries (first 1M queries/month are free).
-func (h *TrafficManagerHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *TrafficManagerHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract location.
 	location := h.extractLocation(resourceConfig)
 	if location == "" {

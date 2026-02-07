@@ -35,7 +35,7 @@ func NewServiceBusNamespaceHandler() *ServiceBusNamespaceHandler {
 // - Basic: $0.05 per million operations (usage-based)
 // - Standard: $0.05 per million operations + messaging units (usage-based)
 // - Premium: Fixed monthly price per messaging unit
-func (h *ServiceBusNamespaceHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *ServiceBusNamespaceHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract location.
 	location := h.extractLocation(resourceConfig)
 	if location == "" {
@@ -157,7 +157,7 @@ func NewServiceBusQueueHandler() *ServiceBusQueueHandler {
 
 // EstimateCost returns a placeholder for Service Bus Queue.
 // Costs come from the namespace (operations).
-func (h *ServiceBusQueueHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *ServiceBusQueueHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract location.
 	location := h.extractLocation(resourceConfig)
 	if location == "" {
@@ -215,7 +215,7 @@ func NewServiceBusTopicHandler() *ServiceBusTopicHandler {
 
 // EstimateCost returns a placeholder for Service Bus Topic.
 // Costs come from the namespace (operations).
-func (h *ServiceBusTopicHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *ServiceBusTopicHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract location.
 	location := h.extractLocation(resourceConfig)
 	if location == "" {
@@ -273,7 +273,7 @@ func NewServiceBusSubscriptionHandler() *ServiceBusSubscriptionHandler {
 
 // EstimateCost returns $0 with ConfidenceExact for Service Bus Subscription.
 // Costs come from the namespace via topic (operations).
-func (h *ServiceBusSubscriptionHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *ServiceBusSubscriptionHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	return &handlers.Estimate{
 		Cost:       0,
 		Confidence: handlers.ConfidenceExact,

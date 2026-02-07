@@ -30,7 +30,7 @@ func NewVPNHandler() *VPNHandler {
 
 // EstimateCost estimates the monthly cost for an AWS VPN Connection.
 // It extracts the VPN type and region from the resource configuration.
-func (h *VPNHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *VPNHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract VPN type.
 	vpnType := h.extractVPNType(resourceConfig)
 

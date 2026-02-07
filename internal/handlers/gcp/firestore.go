@@ -29,7 +29,7 @@ func NewFirestoreHandler() *FirestoreHandler {
 
 // EstimateCost estimates the monthly cost for a Firestore database.
 // Most Firestore costs are usage-based (operations + storage).
-func (h *FirestoreHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *FirestoreHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract location ID.
 	locationID, ok := getStringValue(resourceConfig, "location_id")
 	if !ok || locationID == "" {

@@ -26,7 +26,7 @@ func NewBatchJobQueueHandler() *BatchJobQueueHandler {
 
 // EstimateCost estimates the monthly cost for an AWS Batch job queue.
 // Job queues are free; this handler returns $0 with ConfidenceExact.
-func (h *BatchJobQueueHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *BatchJobQueueHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	return &handlers.Estimate{
 		Cost:       0,
 		Confidence: handlers.ConfidenceExact,

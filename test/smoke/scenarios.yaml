@@ -1,0 +1,88 @@
+# Smoke test scenarios: repo URL, clone name, working directory, and variable files.
+# Each scenario runs: 1) direct HCL check (terraquote check), 2) optional plan-based check if creds present.
+# Tiered tfvars (small, medium, large) live under test/smoke/vars/<scenario_id>/.
+
+scenarios:
+  # --- Multi-cloud (aleti-pavan) ---
+  # provider_inject: optional provider block written before plan (e.g. aws, azurerm, google).
+  - id: multi-cloud-aws
+    name: "Multi-cloud (aleti) – AWS S3"
+    repo: "https://github.com/aleti-pavan/multi-cloud-terraform.git"
+    dir: "aws"
+    allow_zero: true
+    provider_inject: aws
+    vars_dir: "multi-cloud-aws"
+
+  - id: multi-cloud-azure
+    name: "Multi-cloud (aleti) – Azure Storage"
+    repo: "https://github.com/aleti-pavan/multi-cloud-terraform.git"
+    dir: "azure"
+    allow_zero: true
+    provider_inject: azurerm
+    vars_dir: "multi-cloud-azure"
+
+  - id: multi-cloud-gcp
+    name: "Multi-cloud (aleti) – GCP GCS"
+    repo: "https://github.com/aleti-pavan/multi-cloud-terraform.git"
+    dir: "gcp"
+    allow_zero: true
+    provider_inject: google
+    vars_dir: "multi-cloud-gcp"
+
+  # --- Teratrilogy (multi-cloud VMs) ---
+  - id: teratrilogy
+    name: "Teratrilogy – AWS + Azure + GCP VMs"
+    repo: "https://github.com/leonmwandiringa/teratrilogy.git"
+    dir: "."
+    vars_dir: "teratrilogy"
+
+  # --- Binarythistle (per-provider main.tf, no variables) ---
+  - id: binarythistle-aws
+    name: "Binarythistle – AWS ECS/Fargate"
+    repo: "https://github.com/binarythistle/Terraform-Multi-Cloud.git"
+    dir: "Listener/mainfiles/aws"
+    vars_dir: "binarythistle-aws"
+
+  - id: binarythistle-azure
+    name: "Binarythistle – Azure Container Group"
+    repo: "https://github.com/binarythistle/Terraform-Multi-Cloud.git"
+    dir: "Listener/mainfiles/azure"
+    allow_zero: true
+    vars_dir: "binarythistle-azure"
+
+  - id: binarythistle-gcp
+    name: "Binarythistle – GCP Cloud Run"
+    repo: "https://github.com/binarythistle/Terraform-Multi-Cloud.git"
+    dir: "Listener/mainfiles/gcp"
+    allow_zero: true
+    vars_dir: "binarythistle-gcp"
+
+  # --- AWS-heavy (VPC, EC2, ALB, RDS) ---
+  - id: aws-heavy
+    name: "AWS-heavy – VPC, EC2, ALB, RDS"
+    repo: "https://github.com/NaumanMunir9/End-to-End-Infrastructure-Provisioning-with-VPC-EC2-ALB-and-RDS-with-Terraform.git"
+    dir: "terraform-manifest"
+    allow_zero: true
+    vars_dir: "aws-heavy"
+
+  # --- Azure-heavy (core: VNet, RG; optional AKS needs external module) ---
+  - id: azure-heavy-core
+    name: "Azure-heavy – Core (VNet, RG)"
+    repo: "https://github.com/jcorioland/terraform-azure-reference.git"
+    dir: "tf/core"
+    allow_zero: true
+    vars_dir: "azure-heavy-core"
+
+  # --- GCP-heavy (examples) ---
+  - id: gcp-custom-machine
+    name: "GCP – Custom machine types"
+    repo: "https://github.com/GoogleCloudPlatform/terraform-google-examples.git"
+    dir: "example-custom-machine-types"
+    allow_zero: true
+    vars_dir: "gcp-custom-machine"
+
+  - id: gcp-gke-multi-region
+    name: "GCP – GKE multi-region"
+    repo: "https://github.com/GoogleCloudPlatform/terraform-google-examples.git"
+    dir: "example-gke-k8s-multi-region"
+    vars_dir: "gcp-gke-multi-region"

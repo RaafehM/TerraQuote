@@ -27,7 +27,7 @@ func NewComputeGlobalForwardingRuleHandler() *ComputeGlobalForwardingRuleHandler
 }
 
 // EstimateCost estimates the monthly cost for a Global Forwarding Rule.
-func (h *ComputeGlobalForwardingRuleHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *ComputeGlobalForwardingRuleHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract region.
 	region := h.extractRegion(resourceConfig)
 	if region == "" {

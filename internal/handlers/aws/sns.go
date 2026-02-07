@@ -31,7 +31,7 @@ func NewSNSHandler() *SNSHandler {
 // It extracts the region from the resource configuration.
 // Note: Actual costs depend on messages from usage profile.
 // First 1M requests/month are free.
-func (h *SNSHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *SNSHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract region.
 	region := h.extractRegion(resourceConfig)
 	if region == "" {

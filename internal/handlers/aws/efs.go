@@ -31,7 +31,7 @@ func NewEFSHandler() *EFSHandler {
 // EstimateCost estimates the monthly cost for an AWS EFS file system.
 // It extracts the performance mode, throughput mode, and region from the resource configuration
 // and looks up pricing from the lookup engine.
-func (h *EFSHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *EFSHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract performance mode (generalPurpose or maxIO).
 	performanceMode := h.extractPerformanceMode(resourceConfig)
 

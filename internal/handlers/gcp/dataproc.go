@@ -25,7 +25,7 @@ func NewDataprocHandler() *DataprocHandler {
 }
 
 // EstimateCost returns $0 with note that costs come from underlying VMs.
-func (h *DataprocHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *DataprocHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	return &handlers.Estimate{
 		Cost:       0,
 		Confidence: handlers.ConfidenceExact,

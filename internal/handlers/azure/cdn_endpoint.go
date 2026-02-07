@@ -27,7 +27,7 @@ func NewCDNEndpointHandler() *CDNEndpointHandler {
 
 // EstimateCost returns $0 with ConfidenceExact for CDN Endpoint.
 // Costs come from the CDN Profile (data transfer), not the endpoint itself.
-func (h *CDNEndpointHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *CDNEndpointHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	return &handlers.Estimate{
 		Cost:       0,
 		Confidence: handlers.ConfidenceExact,

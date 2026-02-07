@@ -10,8 +10,6 @@ import (
 	"github.com/raafeh/terraquote/internal/handlers"
 	"github.com/raafeh/terraquote/internal/handlers/gcp"
 	"github.com/raafeh/terraquote/internal/pricing"
-	"github.com/raafeh/terraquote/internal/pricing/cache"
-	"github.com/raafeh/terraquote/internal/pricing/lookup"
 )
 
 func TestNewGKEClusterHandler(t *testing.T) {
@@ -41,14 +39,8 @@ func TestNewGKENodePoolHandler(t *testing.T) {
 func TestGKEHandler_EstimateCost_Cluster(t *testing.T) {
 	ctx := context.Background()
 
-	// Create test database and lookup engine.
-	db, err := cache.NewDB(cache.Config{})
-	if err != nil {
-		t.Fatalf("failed to create test database: %v", err)
-	}
-	defer db.Close()
-
-	lookupEngine, err := lookup.NewEngine(lookup.Config{DB: db})
+	// Create test lookup engine (no pricing needed for cluster management fee).
+	lookupEngine, err := NewEmptyTestLookupEngine()
 	if err != nil {
 		t.Fatalf("failed to create lookup engine: %v", err)
 	}
@@ -127,14 +119,7 @@ func TestGKEHandler_EstimateCost_Cluster(t *testing.T) {
 func TestGKEHandler_EstimateCost_NodePool(t *testing.T) {
 	ctx := context.Background()
 
-	// Create test database and lookup engine.
-	db, err := cache.NewDB(cache.Config{})
-	if err != nil {
-		t.Fatalf("failed to create test database: %v", err)
-	}
-	defer db.Close()
-
-	// Insert test pricing data for GCP Compute Engine.
+	// Test pricing data for GCP Compute Engine.
 	testPrice := pricing.Price{
 		Provider: "gcp",
 		Service:  "compute",
@@ -143,11 +128,9 @@ func TestGKEHandler_EstimateCost_NodePool(t *testing.T) {
 		Amount:   0.067, // $0.067 per hour
 		Unit:     "h",
 	}
-	if err := db.InsertPricingEntry(testPrice); err != nil {
-		t.Fatalf("failed to insert test price: %v", err)
-	}
 
-	lookupEngine, err := lookup.NewEngine(lookup.Config{DB: db})
+	// Create test lookup engine with mock pricing.
+	lookupEngine, err := NewGCPTestLookupEngine(testPrice)
 	if err != nil {
 		t.Fatalf("failed to create lookup engine: %v", err)
 	}

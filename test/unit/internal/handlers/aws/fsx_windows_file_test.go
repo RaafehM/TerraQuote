@@ -10,8 +10,6 @@ import (
 	"github.com/raafeh/terraquote/internal/handlers"
 	"github.com/raafeh/terraquote/internal/handlers/aws"
 	"github.com/raafeh/terraquote/internal/pricing"
-	"github.com/raafeh/terraquote/internal/pricing/cache"
-	"github.com/raafeh/terraquote/internal/pricing/lookup"
 )
 
 func TestNewFSxWindowsHandler(t *testing.T) {
@@ -41,11 +39,7 @@ func TestNewFSxWindowsHandler(t *testing.T) {
 func TestFSxWindowsHandler_EstimateCost(t *testing.T) {
 	ctx := context.Background()
 
-	// Create test database and lookup engine.
-	db, err := cache.NewDB(cache.Config{})
-	if err != nil {
-		t.Fatalf("failed to create test database: %v", err)
-	}
+	// Test pricing data.
 
 	// Insert test pricing data for FSx Windows SINGLE_AZ_1.
 	storagePrice := pricing.Price{
@@ -55,9 +49,6 @@ func TestFSxWindowsHandler_EstimateCost(t *testing.T) {
 		Region:   "us-east-1",
 		Amount:   0.125, // $0.125 per GB-month
 		Unit:     "GB-Mo",
-	}
-	if err := db.InsertPricingEntry(storagePrice); err != nil {
-		t.Fatalf("failed to insert storage price: %v", err)
 	}
 
 	// Insert test pricing data for throughput.
@@ -69,11 +60,9 @@ func TestFSxWindowsHandler_EstimateCost(t *testing.T) {
 		Amount:   0.064, // $0.064 per MB/s-month
 		Unit:     "MBps-Mo",
 	}
-	if err := db.InsertPricingEntry(throughputPrice); err != nil {
-		t.Fatalf("failed to insert throughput price: %v", err)
-	}
 
-	lookupEngine, err := lookup.NewEngine(lookup.Config{DB: db})
+	// Create test lookup engine with mock pricing.
+	lookupEngine, err := NewAWSTestLookupEngine(storagePrice, throughputPrice)
 	if err != nil {
 		t.Fatalf("failed to create lookup engine: %v", err)
 	}

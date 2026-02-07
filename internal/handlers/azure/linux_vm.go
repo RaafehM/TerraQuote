@@ -27,7 +27,7 @@ func NewLinuxVMHandler() *LinuxVMHandler {
 
 // EstimateCost estimates the monthly cost for an Azure Linux Virtual Machine.
 // It extracts the VM size and location from the resource configuration.
-func (h *LinuxVMHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *LinuxVMHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract VM size.
 	vmSize, ok := getStringValue(resourceConfig, "size")
 	if !ok || vmSize == "" {

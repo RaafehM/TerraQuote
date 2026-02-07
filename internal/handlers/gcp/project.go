@@ -25,7 +25,7 @@ func NewProjectHandler() *ProjectHandler {
 }
 
 // EstimateCost returns $0 with ConfidenceExact for Project (free resource).
-func (h *ProjectHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *ProjectHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	return &handlers.Estimate{
 		Cost:       0,
 		Confidence: handlers.ConfidenceExact,

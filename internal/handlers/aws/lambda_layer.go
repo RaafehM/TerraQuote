@@ -33,7 +33,7 @@ func NewLambdaLayerHandler() *LambdaLayerHandler {
 // It extracts the layer size and region from the resource configuration.
 // Note: Layer size is typically not directly available in Terraform config,
 // so this handler returns a placeholder estimate that requires usage data.
-func (h *LambdaLayerHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *LambdaLayerHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract region.
 	region := h.extractRegion(resourceConfig)
 	if region == "" {

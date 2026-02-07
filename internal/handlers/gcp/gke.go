@@ -41,7 +41,7 @@ func NewGKENodePoolHandler() *GKEHandler {
 // EstimateCost estimates the monthly cost for a GKE cluster or node pool.
 // For clusters, it estimates the cluster management cost.
 // For node pools, it estimates the node instance costs.
-func (h *GKEHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *GKEHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	resourceType := h.ResourceType()
 
 	// Extract region.
@@ -61,7 +61,7 @@ func (h *GKEHandler) EstimateCost(ctx context.Context, resourceConfig map[string
 
 // estimateClusterCost estimates the cost for a GKE cluster.
 // GKE charges $0.10 per hour per cluster (~$73/month), similar to EKS/AKS.
-func (h *GKEHandler) estimateClusterCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine, region string) (*handlers.Estimate, error) {
+func (h *GKEHandler) estimateClusterCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine, region string) (*handlers.Estimate, error) {
 	// Build lookup request for GKE cluster pricing.
 	req := lookup.Request{
 		Provider: pricing.ProviderGCP,
@@ -113,7 +113,7 @@ func (h *GKEHandler) estimateClusterCost(ctx context.Context, resourceConfig map
 
 // estimateNodePoolCost estimates the cost for a GKE node pool.
 // Node costs are based on the GCP machine types used.
-func (h *GKEHandler) estimateNodePoolCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine, region string) (*handlers.Estimate, error) {
+func (h *GKEHandler) estimateNodePoolCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine, region string) (*handlers.Estimate, error) {
 	// Extract machine type from node pool configuration.
 	machineType := h.extractMachineType(resourceConfig)
 	if machineType == "" {

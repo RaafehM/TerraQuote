@@ -29,7 +29,7 @@ func NewCloudRunHandler() *CloudRunHandler {
 // EstimateCost estimates the monthly cost for a Cloud Run service.
 // Cloud Run costs are based on CPU and memory allocation, plus request processing.
 // For MVP, this estimates base costs based on CPU and memory configuration.
-func (h *CloudRunHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *CloudRunHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract location.
 	location := h.extractLocation(resourceConfig)
 	if location == "" {

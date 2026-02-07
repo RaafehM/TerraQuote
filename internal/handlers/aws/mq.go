@@ -28,7 +28,7 @@ func NewMQHandler() *MQHandler {
 
 // EstimateCost estimates the monthly cost for an AWS MQ broker.
 // It extracts the broker instance type, engine type, and region from the resource configuration.
-func (h *MQHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *MQHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract broker instance type.
 	instanceType, ok := h.extractInstanceType(resourceConfig)
 	if !ok || instanceType == "" {

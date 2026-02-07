@@ -27,7 +27,7 @@ func NewECRLifecyclePolicyHandler() *ECRLifecyclePolicyHandler {
 // EstimateCost returns $0 with ConfidenceExact for ECR lifecycle policy (no direct cost).
 // Lifecycle policies reduce storage costs by automatically deleting old images,
 // but the policy itself has no cost.
-func (h *ECRLifecyclePolicyHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *ECRLifecyclePolicyHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	return &handlers.Estimate{
 		Cost:       0,
 		Confidence: handlers.ConfidenceExact,

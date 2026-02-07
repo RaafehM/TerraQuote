@@ -51,15 +51,27 @@ func (b *AWSBackend) Query(ctx context.Context, req QueryRequest) (*QueryResult,
 		return nil, fmt.Errorf("unknown AWS service: %s", req.Service)
 	}
 
-	// Build filter for the specific resource (service + region).
-	// We filter by service code and region to narrow down the product search.
+	// Build filter for the specific resource (service + region + SKU).
+	// For EC2, the SKU is the instance type. We add additional filters to get
+	// the standard on-demand Linux pricing (most common use case).
 	filter := aws.ServiceFilter{
 		ServiceCode: serviceCode,
 		Region:      req.Region,
 	}
 
-	// Get all products matching the filter (may include multiple SKUs).
-	// We use pagination to ensure we get all matching products.
+	// Add service-specific filters to narrow down the search.
+	// This significantly reduces API response size and latency.
+	switch serviceCode {
+	case "AmazonEC2":
+		filter.InstanceType = req.SKU // SKU is instance type for EC2
+		filter.OperatingSystem = "Linux"
+		filter.Tenancy = "Shared"
+		filter.CapacityStatus = "Used"
+		filter.PreInstalledSW = "NA"
+	}
+
+	// Get products matching the filter.
+	// With instance type filter, this should return a small number of products.
 	productJSONs, err := b.client.GetProductsPaginated(ctx, filter)
 	if err != nil {
 		return nil, fmt.Errorf("failed to query AWS API: %w", err)

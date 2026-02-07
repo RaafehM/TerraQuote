@@ -28,7 +28,7 @@ func NewSageMakerEndpointHandler() *SageMakerEndpointHandler {
 
 // EstimateCost estimates the monthly cost for an AWS SageMaker endpoint.
 // Endpoint costs depend on instance type, instance count, and inference duration.
-func (h *SageMakerEndpointHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *SageMakerEndpointHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract instance configuration.
 	instanceType, instanceCount := h.extractInstanceConfig(resourceConfig)
 	if instanceType == "" {

@@ -28,7 +28,7 @@ func NewComputeSnapshotHandler() *ComputeSnapshotHandler {
 // EstimateCost estimates the monthly cost for a GCP Compute Snapshot.
 // It extracts the snapshot size from the source disk and location from the resource configuration.
 // Snapshot costs are based on storage size (typically same as source disk initially).
-func (h *ComputeSnapshotHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *ComputeSnapshotHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract snapshot size from source_disk or direct size specification.
 	snapshotSizeGB := h.extractSnapshotSize(resourceConfig)
 	if snapshotSizeGB <= 0 {

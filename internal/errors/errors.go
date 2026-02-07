@@ -70,13 +70,17 @@ type ParseError struct {
 
 // Error implements the error interface.
 func (e *ParseError) Error() string {
+	msg := e.Message
+	if e.Err != nil {
+		msg = msg + ": " + e.Err.Error()
+	}
 	if e.Line > 0 {
 		if e.Column > 0 {
-			return fmt.Sprintf("parse error in %s at line %d, column %d: %s", e.FilePath, e.Line, e.Column, e.Message)
+			return fmt.Sprintf("parse error in %s at line %d, column %d: %s", e.FilePath, e.Line, e.Column, msg)
 		}
-		return fmt.Sprintf("parse error in %s at line %d: %s", e.FilePath, e.Line, e.Message)
+		return fmt.Sprintf("parse error in %s at line %d: %s", e.FilePath, e.Line, msg)
 	}
-	return fmt.Sprintf("parse error in %s: %s", e.FilePath, e.Message)
+	return fmt.Sprintf("parse error in %s: %s", e.FilePath, msg)
 }
 
 // Unwrap returns the underlying error.

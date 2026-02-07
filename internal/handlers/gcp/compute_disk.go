@@ -29,7 +29,7 @@ func NewComputeDiskHandler() *ComputeDiskHandler {
 // EstimateCost estimates the monthly cost for a GCP Compute Persistent Disk.
 // It extracts the disk type (pd-standard, pd-ssd, pd-balanced, pd-extreme),
 // size in GB, and zone/region from the resource configuration.
-func (h *ComputeDiskHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *ComputeDiskHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract disk type.
 	diskType, ok := getStringValue(resourceConfig, "type")
 	if !ok || diskType == "" {

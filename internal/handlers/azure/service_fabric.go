@@ -30,7 +30,7 @@ func NewServiceFabricHandler() *ServiceFabricHandler {
 // EstimateCost estimates the monthly cost for an Azure Service Fabric cluster.
 // It extracts VM sizes and node counts from node_type blocks and calculates costs
 // based on underlying VM pricing.
-func (h *ServiceFabricHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *ServiceFabricHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract location.
 	location := h.extractLocation(resourceConfig)
 	if location == "" {

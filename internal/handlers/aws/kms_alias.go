@@ -26,7 +26,7 @@ func NewKMSAliasHandler() *KMSAliasHandler {
 
 // EstimateCost estimates the monthly cost for an AWS KMS alias.
 // Aliases have no direct cost; costs are incurred by the underlying key.
-func (h *KMSAliasHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *KMSAliasHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Aliases have no direct cost.
 	// Costs are incurred by the underlying key.
 	return &handlers.Estimate{

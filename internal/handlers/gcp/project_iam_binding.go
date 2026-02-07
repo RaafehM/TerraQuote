@@ -25,7 +25,7 @@ func NewProjectIAMBindingHandler() *ProjectIAMBindingHandler {
 }
 
 // EstimateCost returns $0 with ConfidenceExact for ProjectIAMBinding (free resource).
-func (h *ProjectIAMBindingHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *ProjectIAMBindingHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	return &handlers.Estimate{
 		Cost:       0,
 		Confidence: handlers.ConfidenceExact,

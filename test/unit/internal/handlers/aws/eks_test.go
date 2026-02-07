@@ -10,8 +10,6 @@ import (
 	"github.com/raafeh/terraquote/internal/handlers"
 	"github.com/raafeh/terraquote/internal/handlers/aws"
 	"github.com/raafeh/terraquote/internal/pricing"
-	"github.com/raafeh/terraquote/internal/pricing/cache"
-	"github.com/raafeh/terraquote/internal/pricing/lookup"
 )
 
 func TestNewEKSClusterHandler(t *testing.T) {
@@ -41,13 +39,8 @@ func TestNewEKSNodeGroupHandler(t *testing.T) {
 func TestEKSHandler_EstimateCost_Cluster(t *testing.T) {
 	ctx := context.Background()
 
-	// Create test database and lookup engine.
-	db, err := cache.NewDB(cache.Config{})
-	if err != nil {
-		t.Fatalf("failed to create test database: %v", err)
-	}
-
-	lookupEngine, err := lookup.NewEngine(lookup.Config{DB: db})
+	// Create test lookup engine with empty pricing (EKS cluster uses fixed pricing).
+	lookupEngine, err := NewEmptyTestLookupEngine()
 	if err != nil {
 		t.Fatalf("failed to create lookup engine: %v", err)
 	}
@@ -100,11 +93,7 @@ func TestEKSHandler_EstimateCost_Cluster(t *testing.T) {
 func TestEKSHandler_EstimateCost_NodeGroup(t *testing.T) {
 	ctx := context.Background()
 
-	// Create test database and lookup engine.
-	db, err := cache.NewDB(cache.Config{})
-	if err != nil {
-		t.Fatalf("failed to create test database: %v", err)
-	}
+	// Test pricing data.
 
 	// Insert test pricing data for EC2 instance.
 	testPrice := pricing.Price{
@@ -115,11 +104,9 @@ func TestEKSHandler_EstimateCost_NodeGroup(t *testing.T) {
 		Amount:   0.0416, // $0.0416 per hour
 		Unit:     "Hrs",
 	}
-	if err := db.InsertPricingEntry(testPrice); err != nil {
-		t.Fatalf("failed to insert test price: %v", err)
-	}
 
-	lookupEngine, err := lookup.NewEngine(lookup.Config{DB: db})
+	// Create test lookup engine with mock pricing.
+	lookupEngine, err := NewAWSTestLookupEngine(testPrice)
 	if err != nil {
 		t.Fatalf("failed to create lookup engine: %v", err)
 	}

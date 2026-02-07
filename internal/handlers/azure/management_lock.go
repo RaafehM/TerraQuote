@@ -25,7 +25,7 @@ func NewManagementLockHandler() *ManagementLockHandler {
 }
 
 // EstimateCost returns $0 with ConfidenceExact for Management Lock (free resource).
-func (h *ManagementLockHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *ManagementLockHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	return &handlers.Estimate{
 		Cost:       0,
 		Confidence: handlers.ConfidenceExact,

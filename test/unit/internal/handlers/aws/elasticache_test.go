@@ -10,8 +10,6 @@ import (
 	"github.com/raafeh/terraquote/internal/handlers"
 	"github.com/raafeh/terraquote/internal/handlers/aws"
 	"github.com/raafeh/terraquote/internal/pricing"
-	"github.com/raafeh/terraquote/internal/pricing/cache"
-	"github.com/raafeh/terraquote/internal/pricing/lookup"
 )
 
 func TestNewElastiCacheHandler(t *testing.T) {
@@ -24,11 +22,7 @@ func TestElastiCacheHandler_EstimateCost(t *testing.T) {
 	ctx := context.Background()
 	handler := aws.NewElastiCacheHandler()
 
-	// Create test database and lookup engine.
-	db, err := cache.NewDB(cache.Config{})
-	if err != nil {
-		t.Fatalf("failed to create test database: %v", err)
-	}
+	// Test pricing data.
 
 	// Insert test pricing data for ElastiCache Redis.
 	testPrice := pricing.Price{
@@ -38,9 +32,6 @@ func TestElastiCacheHandler_EstimateCost(t *testing.T) {
 		Region:   "us-east-1",
 		Amount:   0.017, // $0.017 per hour
 		Unit:     "Hrs",
-	}
-	if err := db.InsertPricingEntry(testPrice); err != nil {
-		t.Fatalf("failed to insert test price: %v", err)
 	}
 
 	// Insert test pricing data for ElastiCache without engine (fallback).
@@ -52,11 +43,9 @@ func TestElastiCacheHandler_EstimateCost(t *testing.T) {
 		Amount:   0.017, // $0.017 per hour
 		Unit:     "Hrs",
 	}
-	if err := db.InsertPricingEntry(testPriceNoEngine); err != nil {
-		t.Fatalf("failed to insert test price (no engine): %v", err)
-	}
 
-	lookupEngine, err := lookup.NewEngine(lookup.Config{DB: db})
+	// Create test lookup engine with mock pricing.
+	lookupEngine, err := NewAWSTestLookupEngine(testPrice, testPriceNoEngine)
 	if err != nil {
 		t.Fatalf("failed to create lookup engine: %v", err)
 	}

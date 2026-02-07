@@ -31,7 +31,7 @@ func NewEBSSnapshotHandler() *EBSSnapshotHandler {
 // EstimateCost estimates the monthly cost for an AWS EBS snapshot.
 // It extracts the snapshot size and region from the resource configuration
 // and looks up pricing from the lookup engine.
-func (h *EBSSnapshotHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *EBSSnapshotHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract snapshot size in GB.
 	// Size can come from volume_size attribute or from the source volume.
 	size, ok := h.extractSize(resourceConfig)

@@ -30,7 +30,7 @@ func NewMariaDBServerHandler() *MariaDBServerHandler {
 
 // EstimateCost estimates the monthly cost for an Azure MariaDB Server.
 // The cost is determined by the SKU name and storage size.
-func (h *MariaDBServerHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *MariaDBServerHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract location.
 	location := h.extractLocation(resourceConfig)
 	if location == "" {

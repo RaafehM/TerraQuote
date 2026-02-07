@@ -27,7 +27,7 @@ func NewBigqueryTableHandler() *BigqueryTableHandler {
 }
 
 // EstimateCost estimates the monthly cost for a BigQuery Table.
-func (h *BigqueryTableHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *BigqueryTableHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract region.
 	region := h.extractRegion(resourceConfig)
 	if region == "" {

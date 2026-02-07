@@ -31,7 +31,7 @@ func NewDocumentDBHandler() *DocumentDBHandler {
 // EstimateCost estimates the monthly cost for an AWS DocumentDB cluster.
 // It extracts the instance class, instance count, and region from the resource configuration
 // and looks up pricing from the lookup engine.
-func (h *DocumentDBHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *DocumentDBHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract instance class from cluster instances.
 	// For DocumentDB clusters, instance class is typically specified in cluster instances.
 	instanceClass, instanceCount := h.extractInstanceClassAndCount(resourceConfig)
@@ -163,7 +163,7 @@ func (h *DocumentDBHandler) extractInstanceClassAndCount(resourceConfig map[stri
 }
 
 // calculateStorageCost calculates the storage cost for the DocumentDB cluster.
-func (h *DocumentDBHandler) calculateStorageCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine, region string) float64 {
+func (h *DocumentDBHandler) calculateStorageCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine, region string) float64 {
 	// Extract allocated storage.
 	var allocatedStorage int
 	if storage, ok := getStringValue(resourceConfig, "allocated_storage"); ok {

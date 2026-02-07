@@ -31,7 +31,7 @@ func NewFSxWindowsHandler() *FSxWindowsHandler {
 // EstimateCost estimates the monthly cost for an AWS FSx for Windows file system.
 // It extracts the deployment type, storage capacity, and throughput from the resource configuration
 // and looks up pricing from the lookup engine.
-func (h *FSxWindowsHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *FSxWindowsHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract deployment type (SINGLE_AZ_1, SINGLE_AZ_2, MULTI_AZ_1, MULTI_AZ_2).
 	deploymentType := h.extractDeploymentType(resourceConfig)
 

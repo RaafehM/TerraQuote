@@ -27,7 +27,7 @@ func NewApigeeHandler() *ApigeeHandler {
 }
 
 // EstimateCost estimates the monthly cost for a Apigee Organization.
-func (h *ApigeeHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *ApigeeHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract region.
 	region := h.extractRegion(resourceConfig)
 	if region == "" {

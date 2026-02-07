@@ -31,7 +31,7 @@ func NewComputeAddressHandler() *ComputeAddressHandler {
 // EstimateCost estimates the monthly cost for a Compute Engine address.
 // External static IPs cost $0.004/hour when not in use, free when attached.
 // Internal IPs are free.
-func (h *ComputeAddressHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *ComputeAddressHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract address type (EXTERNAL, INTERNAL).
 	addressType, ok := getStringValue(resourceConfig, "address_type")
 	if !ok || addressType == "" {

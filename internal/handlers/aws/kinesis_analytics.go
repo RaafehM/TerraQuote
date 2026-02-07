@@ -31,7 +31,7 @@ func NewKinesisAnalyticsHandler() *KinesisAnalyticsHandler {
 // EstimateCost estimates the monthly cost for an AWS Kinesis Analytics application.
 // It extracts the KPU count and region from the resource configuration.
 // Note: Actual costs depend on kpu_hours from usage profile.
-func (h *KinesisAnalyticsHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *KinesisAnalyticsHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract region.
 	region := h.extractRegion(resourceConfig)
 	if region == "" {
