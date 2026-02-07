@@ -28,7 +28,7 @@ func NewComprehendHandler() *ComprehendHandler {
 
 // EstimateCost estimates the monthly cost for an AWS Comprehend document classifier.
 // Comprehend pricing is per document processed.
-func (h *ComprehendHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *ComprehendHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	region := h.extractRegion(resourceConfig)
 	if region == "" {
 		region = "us-east-1"

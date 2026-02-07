@@ -25,7 +25,7 @@ func NewComputeBackendBucketHandler() *ComputeBackendBucketHandler {
 }
 
 // EstimateCost returns $0 with ConfidenceExact for ComputeBackendBucket (free resource).
-func (h *ComputeBackendBucketHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *ComputeBackendBucketHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	return &handlers.Estimate{
 		Cost:       0,
 		Confidence: handlers.ConfidenceExact,

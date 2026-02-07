@@ -31,7 +31,7 @@ func NewDnsHandler() *DnsHandler {
 }
 
 // EstimateCost estimates the monthly cost for a DNS Managed Zone.
-func (h *DnsHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *DnsHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract region.
 	region := h.extractRegion(resourceConfig)
 	if region == "" {

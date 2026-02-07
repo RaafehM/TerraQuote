@@ -30,7 +30,7 @@ func NewVPNGatewayHandler() *VPNGatewayHandler {
 // EstimateCost estimates the monthly cost for an Azure VPN Gateway.
 // Cost is based on SKU and includes data transfer costs.
 // This handler uses the same pricing logic as Virtual Network Gateway.
-func (h *VPNGatewayHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *VPNGatewayHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract location.
 	location := h.extractLocation(resourceConfig)
 	if location == "" {

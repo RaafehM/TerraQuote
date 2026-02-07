@@ -31,7 +31,7 @@ func NewFSxONTAPHandler() *FSxONTAPHandler {
 // EstimateCost estimates the monthly cost for an AWS FSx for ONTAP file system.
 // It extracts the storage capacity and throughput from the resource configuration
 // and looks up pricing from the lookup engine.
-func (h *FSxONTAPHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *FSxONTAPHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract storage capacity in GB.
 	storageCapacity, ok := h.extractStorageCapacity(resourceConfig)
 	if !ok || storageCapacity <= 0 {

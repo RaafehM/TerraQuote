@@ -29,7 +29,7 @@ func NewCloudWatchAlarmHandler() *CloudWatchAlarmHandler {
 
 // EstimateCost estimates the monthly cost for an AWS CloudWatch Metric Alarm.
 // Basic metrics are free; custom metrics cost $0.30 per metric per month.
-func (h *CloudWatchAlarmHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *CloudWatchAlarmHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract region.
 	region := h.extractRegion(resourceConfig)
 	if region == "" {

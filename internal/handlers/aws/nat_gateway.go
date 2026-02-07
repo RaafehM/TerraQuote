@@ -31,7 +31,7 @@ func NewNATGatewayHandler() *NATGatewayHandler {
 // EstimateCost estimates the monthly cost for an AWS NAT Gateway.
 // It extracts the region from the resource configuration and looks up pricing.
 // Data transfer costs are handled via usage-based cost modeling.
-func (h *NATGatewayHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *NATGatewayHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract region.
 	region := h.extractRegion(resourceConfig)
 	if region == "" {

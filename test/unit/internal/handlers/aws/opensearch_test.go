@@ -10,8 +10,6 @@ import (
 	"github.com/raafeh/terraquote/internal/handlers"
 	"github.com/raafeh/terraquote/internal/handlers/aws"
 	"github.com/raafeh/terraquote/internal/pricing"
-	"github.com/raafeh/terraquote/internal/pricing/cache"
-	"github.com/raafeh/terraquote/internal/pricing/lookup"
 )
 
 func TestNewOpenSearchHandler(t *testing.T) {
@@ -41,11 +39,7 @@ func TestNewOpenSearchHandler(t *testing.T) {
 func TestOpenSearchHandler_EstimateCost(t *testing.T) {
 	ctx := context.Background()
 
-	// Create test database and lookup engine.
-	db, err := cache.NewDB(cache.Config{})
-	if err != nil {
-		t.Fatalf("failed to create test database: %v", err)
-	}
+	// Test pricing data.
 
 	// Insert test pricing data for OpenSearch.
 	testPrice := pricing.Price{
@@ -55,9 +49,6 @@ func TestOpenSearchHandler_EstimateCost(t *testing.T) {
 		Region:   "us-east-1",
 		Amount:   0.036, // $0.036 per hour
 		Unit:     "Hrs",
-	}
-	if err := db.InsertPricingEntry(testPrice); err != nil {
-		t.Fatalf("failed to insert test price: %v", err)
 	}
 
 	// Insert EBS storage pricing.
@@ -69,11 +60,9 @@ func TestOpenSearchHandler_EstimateCost(t *testing.T) {
 		Amount:   0.08, // $0.08 per GB-month
 		Unit:     "GB-Mo",
 	}
-	if err := db.InsertPricingEntry(storagePrice); err != nil {
-		t.Fatalf("failed to insert storage price: %v", err)
-	}
 
-	lookupEngine, err := lookup.NewEngine(lookup.Config{DB: db})
+	// Create test lookup engine with mock pricing.
+	lookupEngine, err := NewAWSTestLookupEngine(testPrice, storagePrice)
 	if err != nil {
 		t.Fatalf("failed to create lookup engine: %v", err)
 	}

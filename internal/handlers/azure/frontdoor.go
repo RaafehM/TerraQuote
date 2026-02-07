@@ -31,7 +31,7 @@ func NewFrontDoorHandler() *FrontDoorHandler {
 // EstimateCost estimates the monthly cost for Azure Front Door.
 // Cost is primarily usage-based (requests and data transfer).
 // First 5M requests/month are free for Standard tier.
-func (h *FrontDoorHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *FrontDoorHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract location.
 	location := h.extractLocation(resourceConfig)
 	if location == "" {

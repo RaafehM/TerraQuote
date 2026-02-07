@@ -31,7 +31,7 @@ func NewElastiCacheReplicationGroupHandler() *ElastiCacheReplicationGroupHandler
 // EstimateCost estimates the monthly cost for an AWS ElastiCache replication group.
 // It extracts the node type, engine, node count, and region from the resource configuration
 // and looks up pricing from the lookup engine.
-func (h *ElastiCacheReplicationGroupHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *ElastiCacheReplicationGroupHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract node type (cache.t3.micro, cache.r6g.large, etc.).
 	nodeType, ok := getStringValue(resourceConfig, "node_type")
 	if !ok || nodeType == "" {

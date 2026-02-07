@@ -29,7 +29,7 @@ func NewCDNProfileHandler() *CDNProfileHandler {
 
 // EstimateCost estimates the monthly cost for an Azure CDN Profile.
 // CDN pricing is primarily usage-based (data transfer).
-func (h *CDNProfileHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *CDNProfileHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract location.
 	location := h.extractLocation(resourceConfig)
 	if location == "" {

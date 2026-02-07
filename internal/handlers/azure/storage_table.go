@@ -32,7 +32,7 @@ func NewStorageTableHandler() *StorageTableHandler {
 // EstimateCost estimates the monthly cost for an Azure Storage Table.
 // The cost is determined by the storage account tier, storage usage, and operations.
 // Both storage and operations are usage-based and require a usage profile.
-func (h *StorageTableHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *StorageTableHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract location (region).
 	location := h.extractLocation(resourceConfig)
 	if location == "" {

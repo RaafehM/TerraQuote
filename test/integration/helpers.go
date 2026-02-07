@@ -6,8 +6,6 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
-
-	"github.com/raafeh/terraquote/internal/pricing/cache"
 )
 
 // TestHelper provides utilities for integration tests.
@@ -15,34 +13,18 @@ type TestHelper struct {
 	// TempDir is a temporary directory for test files.
 	TempDir string
 
-	// CacheDB is a test pricing cache database.
-	CacheDB *cache.DB
-
 	// Cleanup functions to run after tests.
 	cleanup []func()
 }
 
-// NewTestHelper creates a new test helper with a temporary directory and cache.
+// NewTestHelper creates a new test helper with a temporary directory.
 func NewTestHelper(t *testing.T) *TestHelper {
 	tmpDir := t.TempDir()
 
-	// Create cache database in temp directory.
-	cachePath := filepath.Join(tmpDir, "pricing.db")
-	db, err := cache.NewDB(cache.Config{DBPath: cachePath})
-	if err != nil {
-		t.Fatalf("failed to create test cache: %v", err)
-	}
-
 	helper := &TestHelper{
 		TempDir: tmpDir,
-		CacheDB: db,
 		cleanup: []func(){},
 	}
-
-	// Register cleanup.
-	helper.RegisterCleanup(func() {
-		db.Close()
-	})
 
 	return helper
 }

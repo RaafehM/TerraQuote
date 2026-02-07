@@ -10,8 +10,6 @@ import (
 	"github.com/raafeh/terraquote/internal/handlers"
 	"github.com/raafeh/terraquote/internal/handlers/gcp"
 	"github.com/raafeh/terraquote/internal/pricing"
-	"github.com/raafeh/terraquote/internal/pricing/cache"
-	"github.com/raafeh/terraquote/internal/pricing/lookup"
 )
 
 func TestNewInstanceGroupHandler(t *testing.T) {
@@ -35,11 +33,7 @@ func TestNewInstanceGroupHandler(t *testing.T) {
 func TestInstanceGroupHandler_EstimateCost(t *testing.T) {
 	ctx := context.Background()
 
-	// Create test database and lookup engine.
-	db, err := cache.NewDB(cache.Config{})
-	if err != nil {
-		t.Fatalf("failed to create test database: %v", err)
-	}
+	// Test pricing data.
 
 	// Insert test pricing data.
 	testPrice := pricing.Price{
@@ -50,11 +44,9 @@ func TestInstanceGroupHandler_EstimateCost(t *testing.T) {
 		Amount:   0.0335, // $0.0335 per hour
 		Unit:     "h",
 	}
-	if err := db.InsertPricingEntry(testPrice); err != nil {
-		t.Fatalf("failed to insert test price: %v", err)
-	}
 
-	lookupEngine, err := lookup.NewEngine(lookup.Config{DB: db})
+	// Create test lookup engine with mock pricing.
+	lookupEngine, err := NewGCPTestLookupEngine(testPrice)
 	if err != nil {
 		t.Fatalf("failed to create lookup engine: %v", err)
 	}

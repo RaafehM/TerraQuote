@@ -33,7 +33,7 @@ func NewFargateHandler() *FargateHandler {
 
 // EstimateCost estimates the monthly cost for AWS Fargate resources.
 // It extracts vCPU and memory allocation and calculates costs based on Fargate pricing.
-func (h *FargateHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *FargateHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract region.
 	region := h.extractRegion(resourceConfig)
 	if region == "" {

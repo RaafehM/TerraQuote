@@ -30,7 +30,7 @@ func NewStorageHandler() *StorageHandler {
 // EstimateCost estimates the monthly cost for a GCP Cloud Storage bucket.
 // For MVP, this provides a simplified estimate based on storage class and location.
 // More detailed estimation (storage size, requests, data transfer) will be added in future phases.
-func (h *StorageHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *StorageHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract location (region).
 	location := h.extractLocation(resourceConfig)
 	if location == "" {

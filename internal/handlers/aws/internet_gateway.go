@@ -25,7 +25,7 @@ func NewInternetGatewayHandler() *InternetGatewayHandler {
 }
 
 // EstimateCost returns $0 with ConfidenceExact for Internet Gateway (free resource).
-func (h *InternetGatewayHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *InternetGatewayHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	return &handlers.Estimate{
 		Cost:       0,
 		Confidence: handlers.ConfidenceExact,

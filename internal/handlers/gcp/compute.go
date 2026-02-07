@@ -30,7 +30,7 @@ func NewComputeHandler() *ComputeHandler {
 // EstimateCost estimates the monthly cost for a GCP Compute Engine instance.
 // It extracts the machine type and zone/region from the resource configuration.
 // and looks up pricing from the lookup engine.
-func (h *ComputeHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *ComputeHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract machine type.
 	machineType, ok := getStringValue(resourceConfig, "machine_type")
 	if !ok || machineType == "" {

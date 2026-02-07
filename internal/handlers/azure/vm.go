@@ -30,7 +30,7 @@ func NewVMHandler() *VMHandler {
 // EstimateCost estimates the monthly cost for an Azure Virtual Machine.
 // It extracts the VM size and location from the resource configuration.
 // and looks up pricing from the lookup engine.
-func (h *VMHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *VMHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract VM size.
 	vmSize, ok := getStringValue(resourceConfig, "vm_size")
 	if !ok || vmSize == "" {

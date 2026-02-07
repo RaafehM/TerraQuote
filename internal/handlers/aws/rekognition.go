@@ -28,7 +28,7 @@ func NewRekognitionHandler() *RekognitionHandler {
 
 // EstimateCost estimates the monthly cost for an AWS Rekognition collection.
 // Rekognition pricing is per image processed.
-func (h *RekognitionHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *RekognitionHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	region := h.extractRegion(resourceConfig)
 	if region == "" {
 		region = "us-east-1"

@@ -26,7 +26,7 @@ func NewComputeTemplateHandler() *ComputeTemplateHandler {
 
 // EstimateCost estimates the monthly cost for a GCP Compute Instance Template.
 // Instance templates are free; costs are incurred when instances are created from the template.
-func (h *ComputeTemplateHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *ComputeTemplateHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Instance templates are free; costs come from instances using the template.
 	return &handlers.Estimate{
 		Cost:       0,

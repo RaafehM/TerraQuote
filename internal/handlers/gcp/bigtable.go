@@ -29,7 +29,7 @@ func NewBigtableHandler() *BigtableHandler {
 
 // EstimateCost estimates the monthly cost for a Bigtable instance.
 // Bigtable charges per node per hour + storage costs.
-func (h *BigtableHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *BigtableHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract instance type (PRODUCTION, DEVELOPMENT).
 	instanceType, ok := getStringValue(resourceConfig, "instance_type")
 	if !ok || instanceType == "" {

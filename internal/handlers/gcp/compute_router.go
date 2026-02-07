@@ -27,7 +27,7 @@ func NewComputeRouterHandler() *ComputeRouterHandler {
 }
 
 // EstimateCost estimates the monthly cost for a Router.
-func (h *ComputeRouterHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *ComputeRouterHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract region.
 	region := h.extractRegion(resourceConfig)
 	if region == "" {

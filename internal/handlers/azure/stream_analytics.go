@@ -34,7 +34,7 @@ func (h *StreamAnalyticsHandler) UsageCostKeys() []string {
 
 // EstimateCost estimates the monthly cost for an Azure Stream Analytics Job.
 // Stream Analytics pricing is based on streaming units (SU) and location.
-func (h *StreamAnalyticsHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *StreamAnalyticsHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract location.
 	location := h.extractLocation(resourceConfig)
 	if location == "" {

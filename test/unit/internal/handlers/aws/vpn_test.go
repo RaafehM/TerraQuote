@@ -10,8 +10,6 @@ import (
 	"github.com/raafeh/terraquote/internal/handlers"
 	"github.com/raafeh/terraquote/internal/handlers/aws"
 	"github.com/raafeh/terraquote/internal/pricing"
-	"github.com/raafeh/terraquote/internal/pricing/cache"
-	"github.com/raafeh/terraquote/internal/pricing/lookup"
 )
 
 func TestNewVPNHandler(t *testing.T) {
@@ -36,13 +34,6 @@ func TestNewVPNHandler(t *testing.T) {
 func TestVPNHandler_EstimateCost(t *testing.T) {
 	ctx := context.Background()
 
-	// Create test database and lookup engine.
-	db, err := cache.NewDB(cache.Config{})
-	if err != nil {
-		t.Fatalf("failed to create test database: %v", err)
-	}
-	defer db.Close()
-
 	// Insert test pricing data.
 	testPrice := pricing.Price{
 		Provider: "aws",
@@ -52,11 +43,9 @@ func TestVPNHandler_EstimateCost(t *testing.T) {
 		Amount:   0.05, // $0.05 per hour
 		Unit:     "Hrs",
 	}
-	if err := db.InsertPricingEntry(testPrice); err != nil {
-		t.Fatalf("failed to insert test price: %v", err)
-	}
 
-	lookupEngine, err := lookup.NewEngine(lookup.Config{DB: db})
+	// Create test lookup engine with mock pricing.
+	lookupEngine, err := NewAWSTestLookupEngine(testPrice)
 	if err != nil {
 		t.Fatalf("failed to create lookup engine: %v", err)
 	}

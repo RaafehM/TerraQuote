@@ -5,18 +5,14 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"path/filepath"
 	"strings"
 
 	"github.com/hashicorp/hcl/v2"
 	"github.com/raafeh/terraquote/internal/estimate"
 	"github.com/raafeh/terraquote/internal/handlers"
-	"github.com/raafeh/terraquote/internal/handlers/aws"
-	"github.com/raafeh/terraquote/internal/handlers/azure"
-	"github.com/raafeh/terraquote/internal/handlers/gcp"
 	"github.com/raafeh/terraquote/internal/output"
 	"github.com/raafeh/terraquote/internal/parser"
-	"github.com/raafeh/terraquote/internal/pricing/cache"
-	"github.com/raafeh/terraquote/internal/pricing/lookup"
 	"github.com/raafeh/terraquote/internal/validation"
 	"github.com/spf13/cobra"
 )
@@ -40,7 +36,7 @@ The path can be a directory or a single .tf file.`,
   terraquote check . --var="instance_type=t3.medium" --var="region=us-west-2"
 
   # Exclude local modules and output JSON
-  terraquote check ./modules/network --include-modules=false --format json
+  terraquote check ./modules/network --exclude-modules --format json
 
   # Produce detailed output to a file
   terraquote check . --format detailed --output costs.txt`,
@@ -49,7 +45,7 @@ The path can be a directory or a single .tf file.`,
 
 	checkVarFilesFlag       []string
 	checkVarsFlag           []string
-	checkIncludeModulesFlag bool
+	checkExcludeModulesFlag bool
 	checkFormatFlag         string
 	checkOutputFlag         string
 )
@@ -61,7 +57,7 @@ func init() {
 	// Check command flags.
 	checkCmd.Flags().StringArrayVar(&checkVarFilesFlag, "var-file", []string{}, "Path to a variable file (.tfvars)")
 	checkCmd.Flags().StringArrayVar(&checkVarsFlag, "var", []string{}, "Set a variable value (format: key=value)")
-	checkCmd.Flags().BoolVar(&checkIncludeModulesFlag, "include-modules", true, "Include local modules in cost estimation")
+	checkCmd.Flags().BoolVar(&checkExcludeModulesFlag, "exclude-modules", false, "Exclude local modules from cost estimation")
 	checkCmd.Flags().StringVar(&checkFormatFlag, "format", "table", "Output format (table, json, detailed)")
 	checkCmd.Flags().StringVar(&checkOutputFlag, "output", "", "Output file path (default: stdout)")
 }
@@ -92,10 +88,12 @@ func runCheck(cmd *cobra.Command, args []string) error {
 	path = validatedPath
 
 	// Determine if path is file or directory.
+	// Use root-only parse for directories so variable declarations and root resources
+	// do not include module files (module variables would appear unresolved at root).
 	var hclFiles []*hcl.File
 	var diags hcl.Diagnostics
 	if info.IsDir() {
-		hclFiles, diags = parser.ParseHCLDirectory(path)
+		hclFiles, diags = parser.ParseHCLDirectoryRootOnly(path)
 	} else {
 		file, fileDiags := parser.ParseHCLFile(path)
 		if file != nil {
@@ -157,6 +155,33 @@ func runCheck(cmd *cobra.Command, args []string) error {
 		return fmt.Errorf("failed to convert HCL to resource changes: %w", err)
 	}
 
+	// Process modules if not excluded.
+	if !checkExcludeModulesFlag {
+		// Determine base directory for module resolution.
+		baseDir := path
+		if !info.IsDir() {
+			baseDir = filepath.Dir(path)
+		}
+
+		// Process modules recursively.
+		moduleResourceChanges, moduleWarnings, err := parser.ProcessModulesRecursively(
+			hclFiles,
+			baseDir,
+			"", // Root level, no prefix
+			resolver,
+			evaluator,
+			nil, // Visited map will be created internally
+		)
+		if err != nil {
+			// Log error but continue with direct resources.
+			warnings = append(warnings, fmt.Sprintf("failed to process modules: %v", err))
+		} else {
+			// Append module resources to main resource changes.
+			resourceChanges = append(resourceChanges, moduleResourceChanges...)
+			warnings = append(warnings, moduleWarnings...)
+		}
+	}
+
 	// Show warnings.
 	for _, warning := range warnings {
 		fmt.Fprintf(os.Stderr, "Warning: %s\n", warning)
@@ -167,226 +192,16 @@ func runCheck(cmd *cobra.Command, args []string) error {
 		return nil
 	}
 
-	// Initialize database and lookup engine.
+	// Use live API pricing only (no cache or sync).
 	ctx := context.Background()
-	db, err := cache.NewDB(dbConfigFromAppConfig())
+	lookupEngine, err := newLiveLookupEngine(ctx, LiveEngineOptions{Verbose: false})
 	if err != nil {
-		return fmt.Errorf("failed to initialize pricing cache: %w", err)
-	}
-	defer db.Close()
-
-	lookupEngine, err := lookup.NewEngine(lookup.Config{DB: db})
-	if err != nil {
-		return fmt.Errorf("failed to create lookup engine: %w", err)
+		return fmt.Errorf("failed to create live lookup engine: %w", err)
 	}
 
-	// Register handlers.
+	// Register handlers (single source of truth: internal/handlers/all.go).
 	registry := handlers.NewRegistry()
-	allHandlers := []handlers.ResourceHandler{
-		// AWS handlers.
-		aws.NewEC2Handler(),
-		aws.NewS3Handler(),
-		aws.NewRDSHandler(),
-		aws.NewEBSHandler(),
-		aws.NewLambdaHandler(),
-		aws.NewLambdaLayerHandler(),
-		aws.NewStepFunctionsHandler(),
-		aws.NewEventBridgeHandler(),
-		aws.NewEventBridgeBusHandler(),
-		aws.NewSNSHandler(),
-		aws.NewSNSSubscriptionHandler(),
-		aws.NewSQSHandler(),
-		aws.NewKinesisHandler(),
-		aws.NewKinesisFirehoseHandler(),
-		aws.NewKinesisAnalyticsHandler(),
-		aws.NewKinesisAnalyticsV2Handler(),
-		aws.NewDynamoDBHandler(),
-		aws.NewEMRHandler(),
-		aws.NewGlueHandler(),
-		aws.NewGlueCrawlerHandler(),
-		aws.NewAthenaHandler(),
-		aws.NewAthenaWorkgroupHandler(),
-		aws.NewQuickSightHandler(),
-		aws.NewELBHandler(),
-		aws.NewCLBHandler(),
-		aws.NewCloudFrontHandler(),
-		aws.NewEKSClusterHandler(),
-		aws.NewEKSNodeGroupHandler(),
-		aws.NewEKSFargateProfileHandler(),
-		aws.NewECRHandler(),
-		aws.NewECRLifecyclePolicyHandler(),
-		// Phase 8: Messaging & Integration
-		aws.NewMQHandler(),
-		aws.NewMSKHandler(),
-		aws.NewAppSyncHandler(),
-		aws.NewAppSyncResolverHandler(),
-		// Phase 9: Monitoring & Logging
-		aws.NewCloudWatchLogsHandler(),
-		aws.NewCloudWatchAlarmHandler(),
-		aws.NewCloudWatchInsightsHandler(),
-		// Phase 10: Security & Identity
-		aws.NewSecretsManagerHandler(),
-		aws.NewKMSHandler(),
-		aws.NewKMSAliasHandler(),
-		aws.NewWAFHandler(),
-		aws.NewWAFv2Handler(),
-		aws.NewShieldHandler(),
-		// Phase 11: AI/ML Services
-		aws.NewSageMakerHandler(),
-		aws.NewSageMakerTrainingHandler(),
-		aws.NewSageMakerEndpointHandler(),
-		aws.NewComprehendHandler(),
-		aws.NewRekognitionHandler(),
-		aws.NewTranscribeHandler(),
-		aws.NewPollyHandler(),
-		// Phase 12: Developer Tools
-		aws.NewCodeBuildHandler(),
-		aws.NewCodePipelineHandler(),
-		aws.NewCodeCommitHandler(),
-		aws.NewAmplifyHandler(),
-		// Phase 13: Other Services
-		aws.NewWorkSpacesHandler(),
-		aws.NewAppStreamHandler(),
-		aws.NewBackupPlanHandler(),
-		// Azure handlers.
-		azure.NewVMHandler(),
-		azure.NewStorageHandler(),
-		azure.NewStorageContainerHandler(),
-		azure.NewStorageTableHandler(),
-		azure.NewStorageQueueHandler(),
-		azure.NewStorageShareHandler(),
-		azure.NewManagedDiskHandler(),
-		azure.NewSnapshotHandler(),
-		azure.NewAKSClusterHandler(),
-		azure.NewAKSNodePoolHandler(),
-		azure.NewAppServicePlanHandler(),
-		azure.NewAppServiceHandler(),
-		azure.NewFunctionAppHandler(),
-		azure.NewLinuxWebAppHandler(),
-		azure.NewWindowsWebAppHandler(),
-		azure.NewSpringCloudHandler(),
-		azure.NewLogicAppHandler(),
-		azure.NewEventGridTopicHandler(),
-		azure.NewEventGridSubscriptionHandler(),
-		azure.NewEventHubNamespaceHandler(),
-		azure.NewEventHubHandler(),
-		azure.NewServiceBusNamespaceHandler(),
-		azure.NewServiceBusQueueHandler(),
-		azure.NewServiceBusTopicHandler(),
-		azure.NewServiceBusSubscriptionHandler(),
-		azure.NewMSSQLDatabaseHandler(),
-		azure.NewSQLDatabaseHandler(),
-		azure.NewCosmosDBHandler(),
-		azure.NewPostgreSQLServerHandler(),
-		azure.NewPostgreSQLDatabaseHandler(),
-		azure.NewMySQLServerHandler(),
-		azure.NewMySQLDatabaseHandler(),
-		azure.NewCosmosDBSQLDatabaseHandler(),
-		azure.NewCosmosDBContainerHandler(),
-		azure.NewRedisCacheHandler(),
-		azure.NewMariaDBServerHandler(),
-		azure.NewPublicIPHandler(),
-		azure.NewLoadBalancerHandler(),
-		azure.NewApplicationGatewayHandler(),
-		azure.NewFrontDoorHandler(),
-		azure.NewCDNProfileHandler(),
-		azure.NewCDNEndpointHandler(),
-		azure.NewTrafficManagerHandler(),
-		azure.NewVirtualNetworkGatewayHandler(),
-		azure.NewVPNGatewayHandler(),
-		azure.NewExpressRouteHandler(),
-		azure.NewNATGatewayHandler(),
-		// Azure AI/ML handlers.
-		azure.NewCognitiveAccountHandler(),
-		azure.NewMachineLearningWorkspaceHandler(),
-		azure.NewSearchServiceHandler(),
-		// Azure Security & Identity handlers.
-		azure.NewKeyVaultHandler(),
-		azure.NewKeyVaultSecretHandler(),
-		azure.NewKeyVaultCertificateHandler(),
-		// Azure Analytics & Big Data handlers.
-		azure.NewDataFactoryHandler(),
-		azure.NewDatabricksHandler(),
-		azure.NewSynapseHandler(),
-		azure.NewHDInsightHandler(),
-		azure.NewStreamAnalyticsHandler(),
-		// Azure Container & Orchestration handlers.
-		azure.NewContainerRegistryHandler(),
-		azure.NewServiceFabricHandler(),
-		// GCP handlers.
-		gcp.NewComputeHandler(),
-		gcp.NewComputeTemplateHandler(),
-		gcp.NewInstanceGroupHandler(),
-		gcp.NewAutoscalerHandler(),
-		gcp.NewComputeDiskHandler(),
-		gcp.NewComputeSnapshotHandler(),
-		gcp.NewStorageHandler(),
-		gcp.NewGKEClusterHandler(),
-		gcp.NewGKENodePoolHandler(),
-		gcp.NewCloudRunHandler(),
-		gcp.NewCloudSQLHandler(),
-		gcp.NewBigQueryHandler(),
-		// Plan 2: Storage handlers.
-		gcp.NewStorageObjectHandler(),
-		// Plan 3: Database handlers.
-		gcp.NewSQLDatabaseHandler(),
-		gcp.NewSpannerHandler(),
-		gcp.NewSpannerDatabaseHandler(),
-		gcp.NewFirestoreHandler(),
-		gcp.NewDatastoreIndexHandler(),
-		gcp.NewBigtableHandler(),
-		gcp.NewBigtableTableHandler(),
-		gcp.NewRedisHandler(),
-		// Plan 4: Networking handlers.
-		gcp.NewComputeAddressHandler(),
-		gcp.NewComputeForwardingRuleHandler(),
-		gcp.NewComputeBackendHandler(),
-		gcp.NewComputeUrlMapHandler(),
-		gcp.NewComputeHttpsProxyHandler(),
-		gcp.NewComputeGlobalForwardingRuleHandler(),
-		gcp.NewDnsHandler(),
-		gcp.NewDnsRecordHandler(),
-		gcp.NewComputeVpnHandler(),
-		gcp.NewComputeRouterHandler(),
-		gcp.NewComputeRouterNatHandler(),
-		// Plan 5: Serverless handlers.
-		gcp.NewCloudfunctionsHandler(),
-		gcp.NewCloudfunctions2Handler(),
-		gcp.NewCloudSchedulerHandler(),
-		gcp.NewPubsubHandler(),
-		gcp.NewPubsubSubscriptionHandler(),
-		gcp.NewCloudTasksHandler(),
-		gcp.NewCloudEndpointsHandler(),
-		// Plan 6: Analytics handlers.
-		gcp.NewBigqueryDatasetHandler(),
-		gcp.NewBigqueryTableHandler(),
-		gcp.NewBigqueryJobHandler(),
-		gcp.NewBigqueryIamHandler(),
-		gcp.NewDataflowHandler(),
-		gcp.NewDataprocHandler(),
-		gcp.NewDataprocJobHandler(),
-		gcp.NewBigtableClusterHandler(),
-		// Plan 7: Container handlers.
-		gcp.NewArtifactRegistryHandler(),
-		// Plan 8: Monitoring handlers.
-		gcp.NewLoggingSinkHandler(),
-		gcp.NewLoggingMetricHandler(),
-		gcp.NewMonitoringAlertHandler(),
-		// Plan 9: AI/ML handlers.
-		gcp.NewVertexAiHandler(),
-		gcp.NewVertexAiModelHandler(),
-		gcp.NewVertexAiEndpointHandler(),
-		gcp.NewMlEngineHandler(),
-		// Plan 10: Developer Tools handlers.
-		gcp.NewCloudBuildHandler(),
-		gcp.NewCloudBuildWorkerHandler(),
-		// Plan 11: Other Services handlers.
-		gcp.NewCloudIotHandler(),
-		gcp.NewComposerHandler(),
-		gcp.NewApigeeHandler(),
-		gcp.NewApigeeEnvironmentHandler(),
-	}
-	if err := registry.RegisterBatch(allHandlers); err != nil {
+	if err := registry.RegisterBatch(allHandlers()); err != nil {
 		return fmt.Errorf("failed to register handlers: %w", err)
 	}
 
@@ -408,8 +223,8 @@ func runCheck(cmd *cobra.Command, args []string) error {
 	// Calculate confidence.
 	confidence := parser.CalculateHCLConfidence(resourceChanges, unresolvedVars)
 
-	// Update result confidence if needed.
-	if result.Confidence < confidence {
+	// Update result confidence if HCL-based confidence is better (e.g. all vars resolved => exact).
+	if handlers.ConfidenceLess(result.Confidence, confidence) {
 		result.Confidence = confidence
 	}
 

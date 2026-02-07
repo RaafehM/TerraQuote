@@ -27,7 +27,7 @@ func NewPubsubSubscriptionHandler() *PubsubSubscriptionHandler {
 }
 
 // EstimateCost estimates the monthly cost for a Pub/Sub Subscription.
-func (h *PubsubSubscriptionHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *PubsubSubscriptionHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract region.
 	region := h.extractRegion(resourceConfig)
 	if region == "" {

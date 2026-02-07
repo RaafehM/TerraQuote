@@ -24,7 +24,7 @@ type ResourceHandler interface {
 	// Returns an Estimate with the cost, confidence level, and pricing source.
 	// If the resource cannot be estimated (e.g., missing required attributes),
 	// returns an estimate with ConfidenceUnknown and Cost 0.
-	EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*Estimate, error)
+	EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*Estimate, error)
 
 	// UsageKeys returns the list of usage-based pricing keys that this resource uses.
 	// These keys identify which pricing dimensions are relevant for cost calculation.
@@ -77,6 +77,27 @@ const (
 	// This is used when pricing data is unavailable or required attributes are missing.
 	ConfidenceUnknown Confidence = "unknown"
 )
+
+// confidenceRank returns an ordinal for confidence (higher = better).
+// Used for semantic comparison; lexicographic comparison of string values is wrong.
+func confidenceRank(c Confidence) int {
+	switch c {
+	case ConfidenceExact:
+		return 2
+	case ConfidenceEstimate:
+		return 1
+	case ConfidenceUnknown:
+		return 0
+	default:
+		return 0
+	}
+}
+
+// ConfidenceLess returns true if a is a lower (worse) confidence than b.
+// Use this when deciding whether to upgrade overall confidence (e.g. from calculator vs HCL).
+func ConfidenceLess(a, b Confidence) bool {
+	return confidenceRank(a) < confidenceRank(b)
+}
 
 // BaseHandler provides common functionality for resource handlers.
 // Handlers can embed this struct to get default implementations of common methods.

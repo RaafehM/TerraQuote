@@ -26,7 +26,7 @@ func NewBigtableTableHandler() *BigtableTableHandler {
 
 // EstimateCost estimates the monthly cost for a Bigtable table.
 // Storage costs come from the instance, so this returns a note about instance dependency.
-func (h *BigtableTableHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *BigtableTableHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	return &handlers.Estimate{
 		Cost:       0,
 		Confidence: handlers.ConfidenceExact,

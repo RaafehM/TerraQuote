@@ -32,7 +32,7 @@ func NewAppServicePlanHandler() *AppServicePlanHandler {
 
 // EstimateCost estimates the monthly cost for an Azure App Service Plan.
 // The cost is determined by the SKU tier and size.
-func (h *AppServicePlanHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *AppServicePlanHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract location.
 	location := h.extractLocation(resourceConfig)
 	if location == "" {
@@ -118,7 +118,7 @@ func NewAppServiceHandler() *AppServiceHandler {
 // EstimateCost estimates the monthly cost for an Azure App Service.
 // The cost is determined by the referenced App Service Plan.
 // For MVP, we return a placeholder since we'd need to resolve the plan reference.
-func (h *AppServiceHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *AppServiceHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Check if app_service_plan_id is present.
 	planID, ok := getStringValue(resourceConfig, "app_service_plan_id")
 	if !ok || planID == "" {

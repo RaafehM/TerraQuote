@@ -30,7 +30,7 @@ func NewKinesisFirehoseHandler() *KinesisFirehoseHandler {
 // EstimateCost estimates the monthly cost for an AWS Kinesis Firehose delivery stream.
 // It extracts the region from the resource configuration.
 // Note: Actual costs depend on data_ingested_gb from usage profile.
-func (h *KinesisFirehoseHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *KinesisFirehoseHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract region.
 	region := h.extractRegion(resourceConfig)
 	if region == "" {

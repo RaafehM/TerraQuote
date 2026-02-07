@@ -34,7 +34,7 @@ func NewPublicIPHandler() *PublicIPHandler {
 // EstimateCost estimates the monthly cost for an Azure Public IP address.
 // Static IPs: $0.005/hour for Standard SKU, free for Basic.
 // Dynamic IPs: Free when in use, $0.005/hour when unused (Standard SKU).
-func (h *PublicIPHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *PublicIPHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract location.
 	location := h.extractLocation(resourceConfig)
 	if location == "" {

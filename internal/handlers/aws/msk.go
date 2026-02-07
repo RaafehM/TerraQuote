@@ -30,7 +30,7 @@ func NewMSKHandler() *MSKHandler {
 
 // EstimateCost estimates the monthly cost for an AWS MSK cluster.
 // It extracts the broker instance type, broker count, storage, and region from the resource configuration.
-func (h *MSKHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *MSKHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract broker instance type.
 	instanceType, ok := h.extractInstanceType(resourceConfig)
 	if !ok || instanceType == "" {

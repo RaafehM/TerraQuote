@@ -25,7 +25,7 @@ func NewComputeNetworkHandler() *ComputeNetworkHandler {
 }
 
 // EstimateCost returns $0 with ConfidenceExact for Compute Network (free resource).
-func (h *ComputeNetworkHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *ComputeNetworkHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	return &handlers.Estimate{
 		Cost:       0,
 		Confidence: handlers.ConfidenceExact,

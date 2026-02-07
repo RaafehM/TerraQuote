@@ -28,7 +28,7 @@ func NewSageMakerTrainingHandler() *SageMakerTrainingHandler {
 
 // EstimateCost estimates the monthly cost for an AWS SageMaker training job.
 // Training costs depend on instance type, instance count, and training duration.
-func (h *SageMakerTrainingHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *SageMakerTrainingHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract instance type.
 	instanceType, ok := h.extractInstanceType(resourceConfig)
 	if !ok || instanceType == "" {

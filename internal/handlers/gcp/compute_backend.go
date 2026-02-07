@@ -27,7 +27,7 @@ func NewComputeBackendHandler() *ComputeBackendHandler {
 }
 
 // EstimateCost estimates the monthly cost for a Backend Service.
-func (h *ComputeBackendHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *ComputeBackendHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract region.
 	region := h.extractRegion(resourceConfig)
 	if region == "" {

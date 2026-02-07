@@ -13,15 +13,15 @@ import (
 	"github.com/raafeh/terraquote/internal/config"
 	"github.com/raafeh/terraquote/internal/estimate"
 	"github.com/raafeh/terraquote/internal/handlers"
-	"github.com/raafeh/terraquote/internal/handlers/aws"
-	"github.com/raafeh/terraquote/internal/handlers/azure"
-	"github.com/raafeh/terraquote/internal/handlers/gcp"
+	"github.com/raafeh/terraquote/internal/logging"
 	"github.com/raafeh/terraquote/internal/output"
 	"github.com/raafeh/terraquote/internal/parser"
-	"github.com/raafeh/terraquote/internal/pricing/cache"
+	pricingaws "github.com/raafeh/terraquote/internal/pricing/aws"
+	pricingazure "github.com/raafeh/terraquote/internal/pricing/azure"
 	"github.com/raafeh/terraquote/internal/pricing/custom"
+	pricinggcp "github.com/raafeh/terraquote/internal/pricing/gcp"
 	"github.com/raafeh/terraquote/internal/pricing/lookup"
-	"github.com/raafeh/terraquote/internal/pricing/offline"
+	"github.com/raafeh/terraquote/internal/pricing/ondemand"
 	"github.com/raafeh/terraquote/internal/threshold"
 	"github.com/raafeh/terraquote/internal/usage"
 	"github.com/raafeh/terraquote/internal/validation"
@@ -31,13 +31,22 @@ import (
 var (
 	estimateCmd = &cobra.Command{
 		Use:   "estimate [plan-file]",
-		Short: "Estimate costs from a Terraform plan",
-		Long: `Estimate infrastructure costs from a Terraform plan JSON file.
+		Short: "Estimate costs from a Terraform plan using live API pricing",
+		Long: `Estimate infrastructure costs from a Terraform plan JSON file using live cloud provider APIs.
 
 This command parses a Terraform plan JSON file (generated with 'terraform show -json plan.out')
-and estimates the monthly cost impact of the planned infrastructure changes.
+and estimates the monthly cost impact of the planned infrastructure changes by querying
+cloud provider pricing APIs directly (AWS, Azure, GCP).
 
-The plan file should be a JSON file containing Terraform plan output in the standard format.`,
+The plan file should be a JSON file containing Terraform plan output in the standard format.
+
+The estimate command uses live API calls to get real-time pricing data. Cloud provider
+credentials are required (AWS credentials, GCP_PROJECT_ID for GCP, Azure uses public API).
+If credentials are not available for a provider, that provider's pricing will be unavailable
+but estimation will continue with available providers.
+
+Use --verbose to see detailed step-by-step logging of the estimation process, including
+resource processing, API calls, response parsing, and returned prices.`,
 		Args: cobra.ExactArgs(1),
 		Example: `  # Generate a Terraform plan JSON and estimate costs
   terraform plan -out=plan.out
@@ -58,8 +67,11 @@ The plan file should be a JSON file containing Terraform plan output in the stan
   terraquote estimate plan.json --threshold-monthly 500 --threshold-action warn
   terraquote estimate plan.json --threshold-percentage 15 --threshold-baseline baseline.json
 
-  # Use custom pricing and offline mode
-  terraquote estimate plan.json --pricing-override discounts.yaml --offline`,
+  # Use custom pricing overrides
+  terraquote estimate plan.json --pricing-override discounts.yaml
+
+  # Enable verbose output to see detailed API call logging
+  terraquote estimate plan.json --verbose`,
 		RunE: runEstimate,
 	}
 
@@ -72,10 +84,9 @@ The plan file should be a JSON file containing Terraform plan output in the stan
 	estimateThresholdMonthly    float64
 	estimateThresholdPercentage float64
 	estimateThresholdAction     string
-	estimateThresholdBaseline   string
-	estimateEnvironment         string
-	estimateOfflineFlag         bool
-	estimatePricingOverride     string
+	estimateThresholdBaseline string
+	estimateEnvironment       string
+	estimatePricingOverride   string
 )
 
 func init() {
@@ -85,7 +96,7 @@ func init() {
 	// Estimate command flags.
 	estimateCmd.Flags().StringVar(&estimateFormatFlag, "format", "table", "Output format (table, json, detailed)")
 	estimateCmd.Flags().StringVar(&estimateOutputFlag, "output", "", "Output file path (default: stdout)")
-	estimateCmd.Flags().BoolVar(&estimateVerboseFlag, "verbose", false, "Enable verbose output")
+	estimateCmd.Flags().BoolVar(&estimateVerboseFlag, "verbose", false, "Enable verbose output with detailed step-by-step logging (resource processing, API calls, parsing, prices)")
 	estimateCmd.Flags().StringVar(&estimateUsageProfile, "usage-profile", "", "Usage profile (low, medium, high) for usage-based cost modeling")
 	estimateCmd.Flags().StringVar(&estimateUsageFile, "usage-file", "", "Path to custom usage profile file (YAML or JSON)")
 	estimateCmd.Flags().StringVar(&estimateCompareUsage, "compare-usage", "", "Compare costs across multiple usage profiles (comma-separated, e.g., low,medium,high)")
@@ -94,7 +105,6 @@ func init() {
 	estimateCmd.Flags().StringVar(&estimateThresholdAction, "threshold-action", "", "Action when threshold exceeded: fail or warn (default: fail)")
 	estimateCmd.Flags().StringVar(&estimateThresholdBaseline, "threshold-baseline", "", "Path to baseline cost file for percentage calculations")
 	estimateCmd.Flags().StringVar(&estimateEnvironment, "environment", "", "Environment name for environment-specific thresholds")
-	estimateCmd.Flags().BoolVar(&estimateOfflineFlag, "offline", false, "Force offline mode (skip API calls, use only cached/bundled pricing)")
 	estimateCmd.Flags().StringVar(&estimatePricingOverride, "pricing-override", "", "Path to custom pricing file (YAML or JSON) with negotiated rates and discounts")
 }
 
@@ -161,36 +171,94 @@ func runEstimate(cmd *cobra.Command, args []string) error {
 		)
 	}
 
-	// Initialize database and lookup engine.
+	// Initialize API clients and live lookup engine.
 	ctx := context.Background()
-	db, err := cache.NewDBWithBundledFallback(dbConfigFromAppConfig())
-	if err != nil {
-		return fmt.Errorf("failed to initialize pricing cache: %w", err)
-	}
-	defer db.Close()
 
-	lookupEngine, err := lookup.NewEngine(lookup.Config{DB: db})
-	if err != nil {
-		return fmt.Errorf("failed to create lookup engine: %w", err)
-	}
+	// Create API clients for providers.
+	// Each provider uses its own authentication mechanism:
+	//   - AWS: Uses AWS SDK default credential chain (env vars, IAM role, ~/.aws/credentials)
+	//   - Azure: Public API (no auth required), but supports authentication for extensibility
+	//   - GCP: Requires GCP_PROJECT_ID environment variable and uses Application Default Credentials
+	//
+	// If a client fails to create, it's skipped (with a warning in verbose mode).
+	// This allows partial estimation when some providers aren't configured.
+	var awsClient *pricingaws.Client
+	var azureClient *pricingazure.Client
+	var gcpClient *pricinggcp.Client
 
-	// Handle offline mode.
-	if estimateOfflineFlag {
-		lookupEngine.SetOffline(true)
+	// Create AWS client.
+	awsCfg := pricingaws.Config{}
+	awsClientInstance, err := pricingaws.NewClient(ctx, awsCfg)
+	if err != nil {
 		if estimateVerboseFlag {
-			globalLogger.Info("offline_mode_enabled", "reason", "explicit")
+			globalLogger.Warn("aws_client_creation_failed", "error", err.Error())
 		}
+		fmt.Fprintf(os.Stderr, "Warning: Failed to create AWS client: %v (AWS pricing will be unavailable)\n", err)
 	} else {
-		// Auto-detect offline mode if not explicitly set.
-		detector := offline.NewDetector(offline.Config{})
-		isOffline, err := detector.IsOffline(ctx, false)
-		if err == nil && isOffline {
-			lookupEngine.SetOffline(true)
+		awsClient = awsClientInstance
+		if estimateVerboseFlag {
+			globalLogger.Info("aws_client_created")
+		}
+	}
+
+	// Create Azure client (public API, no auth required).
+	azureCfg := pricingazure.Config{}
+	azureClientInstance, err := pricingazure.NewClient(ctx, azureCfg)
+	if err != nil {
+		if estimateVerboseFlag {
+			globalLogger.Warn("azure_client_creation_failed", "error", err.Error())
+		}
+		fmt.Fprintf(os.Stderr, "Warning: Failed to create Azure client: %v (Azure pricing will be unavailable)\n", err)
+	} else {
+		azureClient = azureClientInstance
+		if estimateVerboseFlag {
+			globalLogger.Info("azure_client_created")
+		}
+	}
+
+	// Create GCP client (requires GCP_PROJECT_ID).
+	projectID := os.Getenv("GCP_PROJECT_ID")
+	if projectID == "" {
+		if estimateVerboseFlag {
+			globalLogger.Warn("gcp_client_skipped", "reason", "GCP_PROJECT_ID not set")
+		}
+		fmt.Fprintf(os.Stderr, "Warning: GCP_PROJECT_ID not set, skipping GCP client (GCP pricing will be unavailable)\n")
+	} else {
+		gcpCfg := pricinggcp.Config{ProjectID: projectID}
+		gcpClientInstance, err := pricinggcp.NewClient(ctx, gcpCfg)
+		if err != nil {
 			if estimateVerboseFlag {
-				globalLogger.Info("offline_mode_enabled", "reason", "auto-detected")
+				globalLogger.Warn("gcp_client_creation_failed", "error", err.Error())
+			}
+			fmt.Fprintf(os.Stderr, "Warning: Failed to create GCP client: %v (GCP pricing will be unavailable)\n", err)
+		} else {
+			gcpClient = gcpClientInstance
+			defer gcpClientInstance.Close() // GCP client needs explicit cleanup
+			if estimateVerboseFlag {
+				globalLogger.Info("gcp_client_created", "project_id", projectID)
 			}
 		}
 	}
+
+	// Check if we have at least one provider client.
+	if awsClient == nil && azureClient == nil && gcpClient == nil {
+		return fmt.Errorf("no cloud provider clients available - please configure credentials for at least one provider (AWS, Azure, or GCP)")
+	}
+
+	// Create on-demand query backends.
+	var backends []ondemand.QueryBackend
+	if awsClient != nil {
+		backends = append(backends, ondemand.NewAWSBackend(awsClient))
+	}
+	if azureClient != nil {
+		backends = append(backends, ondemand.NewAzureBackend(azureClient))
+	}
+	if gcpClient != nil {
+		backends = append(backends, ondemand.NewGCPBackend(gcpClient))
+	}
+
+	// Create query engine (no cache - live API only).
+	queryEngine := ondemand.NewQueryEngine(backends, nil) // nil cache = no caching
 
 	// Load custom pricing if provided.
 	var customPricingFile *custom.PricingFile
@@ -208,361 +276,33 @@ func runEstimate(cmd *cobra.Command, args []string) error {
 		if estimateVerboseFlag {
 			globalLogger.Info("custom_pricing_loaded", "file", estimatePricingOverride)
 		}
-
-		// Recreate lookup engine with custom pricing.
-		lookupEngine, err = lookup.NewEngine(lookup.Config{
-			DB:                db,
-			QueryEngine:       nil, // Will be set if needed
-			CustomPricingFile: customPricingFile,
-		})
-		if err != nil {
-			return fmt.Errorf("failed to create lookup engine with custom pricing: %w", err)
-		}
-
-		// Re-apply offline mode if needed.
-		if estimateOfflineFlag {
-			lookupEngine.SetOffline(true)
-		}
 	}
 
-	// Register handlers.
+	// Create live lookup engine.
+	var logger logging.Logger
+	if estimateVerboseFlag {
+		logger = globalLogger
+	}
+
+	lookupEngine, err := lookup.NewLiveEngine(lookup.LiveConfig{
+		QueryEngine:       queryEngine,
+		CustomPricingFile: customPricingFile,
+		Logger:            logger,
+		Verbose:           estimateVerboseFlag,
+	})
+	if err != nil {
+		return fmt.Errorf("failed to create live lookup engine: %w", err)
+	}
+
+	if estimateVerboseFlag {
+		globalLogger.Info("live_lookup_engine_created",
+			"providers", fmt.Sprintf("aws=%v,azure=%v,gcp=%v", awsClient != nil, azureClient != nil, gcpClient != nil),
+		)
+	}
+
+	// Register handlers (single source of truth: internal/handlers/all.go).
 	registry := handlers.NewRegistry()
-	allHandlers := []handlers.ResourceHandler{
-		// AWS handlers.
-		aws.NewEC2Handler(),
-		aws.NewEC2FleetHandler(),
-		aws.NewSpotInstanceRequestHandler(),
-		aws.NewECSClusterHandler(),
-		aws.NewECSServiceHandler(),
-		aws.NewECSTaskDefinitionHandler(),
-		aws.NewFargateHandler(),
-		aws.NewBatchComputeEnvironmentHandler(),
-		aws.NewBatchJobQueueHandler(),
-		aws.NewLightsailHandler(),
-		aws.NewLightsailDatabaseHandler(),
-		aws.NewS3Handler(),
-		aws.NewRDSHandler(),
-		aws.NewRDSClusterHandler(),
-		aws.NewRDSClusterInstanceHandler(),
-		aws.NewDynamoDBGlobalTableHandler(),
-		aws.NewElastiCacheHandler(),
-		aws.NewElastiCacheReplicationGroupHandler(),
-		aws.NewRedshiftHandler(),
-		aws.NewDocumentDBHandler(),
-		aws.NewDocumentDBInstanceHandler(),
-		aws.NewNeptuneHandler(),
-		aws.NewNeptuneInstanceHandler(),
-		aws.NewOpenSearchHandler(),
-		aws.NewEBSHandler(),
-		aws.NewEBSSnapshotHandler(),
-		aws.NewEFSHandler(),
-		aws.NewFSxLustreHandler(),
-		aws.NewFSxWindowsHandler(),
-		aws.NewFSxONTAPHandler(),
-		aws.NewFSxOpenZFSHandler(),
-		aws.NewGlacierHandler(),
-		aws.NewBackupHandler(),
-		aws.NewLambdaHandler(),
-		aws.NewLambdaLayerHandler(),
-		aws.NewStepFunctionsHandler(),
-		aws.NewEventBridgeHandler(),
-		aws.NewEventBridgeBusHandler(),
-		aws.NewSNSHandler(),
-		aws.NewSNSSubscriptionHandler(),
-		aws.NewSQSHandler(),
-		aws.NewKinesisHandler(),
-		aws.NewKinesisFirehoseHandler(),
-		aws.NewKinesisAnalyticsHandler(),
-		aws.NewKinesisAnalyticsV2Handler(),
-		aws.NewDynamoDBHandler(),
-		aws.NewEMRHandler(),
-		aws.NewGlueHandler(),
-		aws.NewGlueCrawlerHandler(),
-		aws.NewAthenaHandler(),
-		aws.NewAthenaWorkgroupHandler(),
-		aws.NewQuickSightHandler(),
-		aws.NewELBHandler(),
-		aws.NewCLBHandler(),
-		aws.NewCloudFrontHandler(),
-		aws.NewEKSClusterHandler(),
-		aws.NewEKSNodeGroupHandler(),
-		aws.NewEKSFargateProfileHandler(),
-		aws.NewECRHandler(),
-		aws.NewECRLifecyclePolicyHandler(),
-		aws.NewNATGatewayHandler(),
-		aws.NewVPCEndpointHandler(),
-		aws.NewVPCPeeringHandler(),
-		aws.NewVPNHandler(),
-		aws.NewDirectConnectHandler(),
-		aws.NewAPIGatewayHandler(),
-		aws.NewAPIGatewayV2Handler(),
-		aws.NewAPIGatewayStageHandler(),
-		aws.NewRoute53ZoneHandler(),
-		aws.NewRoute53RecordHandler(),
-		aws.NewGlobalAcceleratorHandler(),
-		// Phase 8: Messaging & Integration
-		aws.NewMQHandler(),
-		aws.NewMSKHandler(),
-		aws.NewAppSyncHandler(),
-		aws.NewAppSyncResolverHandler(),
-		// Phase 9: Monitoring & Logging
-		aws.NewCloudWatchLogsHandler(),
-		aws.NewCloudWatchAlarmHandler(),
-		aws.NewCloudWatchInsightsHandler(),
-		// Phase 10: Security & Identity
-		aws.NewSecretsManagerHandler(),
-		aws.NewKMSHandler(),
-		aws.NewKMSAliasHandler(),
-		aws.NewWAFHandler(),
-		aws.NewWAFv2Handler(),
-		aws.NewShieldHandler(),
-		// Phase 11: AI/ML Services
-		aws.NewSageMakerHandler(),
-		aws.NewSageMakerTrainingHandler(),
-		aws.NewSageMakerEndpointHandler(),
-		aws.NewComprehendHandler(),
-		aws.NewRekognitionHandler(),
-		aws.NewTranscribeHandler(),
-		aws.NewPollyHandler(),
-		// Phase 12: Developer Tools
-		aws.NewCodeBuildHandler(),
-		aws.NewCodePipelineHandler(),
-		aws.NewCodeCommitHandler(),
-		aws.NewAmplifyHandler(),
-		// Phase 13: Other Services
-		aws.NewWorkSpacesHandler(),
-		aws.NewAppStreamHandler(),
-		aws.NewBackupPlanHandler(),
-		// AWS free resource handlers.
-		aws.NewVPCHandler(),
-		aws.NewSubnetHandler(),
-		aws.NewInternetGatewayHandler(),
-		aws.NewRouteTableHandler(),
-		aws.NewRouteHandler(),
-		aws.NewRouteTableAssociationHandler(),
-		aws.NewNetworkACLHandler(),
-		aws.NewNetworkACLRuleHandler(),
-		aws.NewVPCDHCPOptionsHandler(),
-		aws.NewVPCDHCPOptionsAssociationHandler(),
-		aws.NewVPCPeeringConnectionHandler(),
-		aws.NewVPCPeeringConnectionAccepterHandler(),
-		aws.NewNetworkInterfaceHandler(),
-		aws.NewSecurityGroupHandler(),
-		aws.NewSecurityGroupRuleHandler(),
-		aws.NewKeyPairHandler(),
-		aws.NewIAMRoleHandler(),
-		aws.NewIAMRolePolicyHandler(),
-		aws.NewIAMRolePolicyAttachmentHandler(),
-		aws.NewIAMPolicyHandler(),
-		aws.NewIAMUserHandler(),
-		aws.NewIAMUserPolicyHandler(),
-		aws.NewIAMUserPolicyAttachmentHandler(),
-		aws.NewIAMGroupHandler(),
-		aws.NewIAMGroupPolicyHandler(),
-		aws.NewIAMGroupPolicyAttachmentHandler(),
-		aws.NewIAMGroupMembershipHandler(),
-		aws.NewIAMInstanceProfileHandler(),
-		aws.NewIAMOpenIDConnectProviderHandler(),
-		aws.NewIAMSAMLProviderHandler(),
-		aws.NewResourceGroupsGroupHandler(),
-		aws.NewCloudWatchDashboardHandler(),
-		aws.NewCloudWatchLogStreamHandler(),
-		aws.NewLaunchConfigurationHandler(),
-		aws.NewLaunchTemplateHandler(),
-		aws.NewAutoscalingGroupHandler(),
-		aws.NewPlacementGroupHandler(),
-		// Azure handlers.
-		azure.NewVMHandler(),
-		azure.NewVMSSHandler(),
-		azure.NewLinuxVMHandler(),
-		azure.NewWindowsVMHandler(),
-		azure.NewContainerGroupHandler(),
-		azure.NewBatchAccountHandler(),
-		azure.NewBatchPoolHandler(),
-		azure.NewStorageHandler(),
-		azure.NewStorageContainerHandler(),
-		azure.NewStorageTableHandler(),
-		azure.NewStorageQueueHandler(),
-		azure.NewStorageShareHandler(),
-		azure.NewManagedDiskHandler(),
-		azure.NewSnapshotHandler(),
-		azure.NewAKSClusterHandler(),
-		azure.NewAKSNodePoolHandler(),
-		azure.NewAppServicePlanHandler(),
-		azure.NewAppServiceHandler(),
-		azure.NewFunctionAppHandler(),
-		azure.NewLinuxWebAppHandler(),
-		azure.NewWindowsWebAppHandler(),
-		azure.NewSpringCloudHandler(),
-		azure.NewLogicAppHandler(),
-		azure.NewEventGridTopicHandler(),
-		azure.NewEventGridSubscriptionHandler(),
-		azure.NewEventHubNamespaceHandler(),
-		azure.NewEventHubHandler(),
-		azure.NewServiceBusNamespaceHandler(),
-		azure.NewServiceBusQueueHandler(),
-		azure.NewServiceBusTopicHandler(),
-		azure.NewServiceBusSubscriptionHandler(),
-		azure.NewMSSQLDatabaseHandler(),
-		azure.NewSQLDatabaseHandler(),
-		azure.NewCosmosDBHandler(),
-		azure.NewPostgreSQLServerHandler(),
-		azure.NewPostgreSQLDatabaseHandler(),
-		azure.NewMySQLServerHandler(),
-		azure.NewMySQLDatabaseHandler(),
-		azure.NewCosmosDBSQLDatabaseHandler(),
-		azure.NewCosmosDBContainerHandler(),
-		azure.NewRedisCacheHandler(),
-		azure.NewMariaDBServerHandler(),
-		azure.NewPublicIPHandler(),
-		azure.NewLoadBalancerHandler(),
-		azure.NewApplicationGatewayHandler(),
-		azure.NewFrontDoorHandler(),
-		azure.NewCDNProfileHandler(),
-		azure.NewCDNEndpointHandler(),
-		azure.NewTrafficManagerHandler(),
-		azure.NewVirtualNetworkGatewayHandler(),
-		azure.NewVPNGatewayHandler(),
-		azure.NewExpressRouteHandler(),
-		azure.NewNATGatewayHandler(),
-		// Azure Analytics & Big Data handlers.
-		azure.NewDataFactoryHandler(),
-		azure.NewDatabricksHandler(),
-		azure.NewSynapseHandler(),
-		azure.NewHDInsightHandler(),
-		azure.NewStreamAnalyticsHandler(),
-		// Azure Container & Orchestration handlers.
-		azure.NewContainerRegistryHandler(),
-		azure.NewServiceFabricHandler(),
-		// Azure free resource handlers.
-		azure.NewVirtualNetworkHandler(),
-		azure.NewSubnetHandler(),
-		azure.NewNetworkSecurityGroupHandler(),
-		azure.NewNetworkSecurityRuleHandler(),
-		azure.NewNetworkInterfaceHandler(),
-		azure.NewRouteTableHandler(),
-		azure.NewRouteHandler(),
-		azure.NewNetworkWatcherHandler(),
-		azure.NewRoleAssignmentHandler(),
-		azure.NewRoleDefinitionHandler(),
-		azure.NewUserAssignedIdentityHandler(),
-		azure.NewResourceGroupHandler(),
-		azure.NewManagementLockHandler(),
-		azure.NewMonitorActionGroupHandler(),
-		azure.NewMonitorMetricAlertHandler(),
-		azure.NewLogAnalyticsHandler(),
-		azure.NewApplicationInsightsHandler(),
-		// Azure AI/ML handlers.
-		azure.NewCognitiveAccountHandler(),
-		azure.NewMachineLearningWorkspaceHandler(),
-		azure.NewSearchServiceHandler(),
-		azure.NewAvailabilitySetHandler(),
-		azure.NewProximityPlacementGroupHandler(),
-		// Azure Security & Identity handlers.
-		azure.NewKeyVaultHandler(),
-		azure.NewKeyVaultSecretHandler(),
-		azure.NewKeyVaultCertificateHandler(),
-		// GCP handlers.
-		gcp.NewComputeHandler(),
-		gcp.NewComputeTemplateHandler(),
-		gcp.NewInstanceGroupHandler(),
-		gcp.NewAutoscalerHandler(),
-		gcp.NewComputeDiskHandler(),
-		gcp.NewComputeSnapshotHandler(),
-		gcp.NewStorageHandler(),
-		gcp.NewGKEClusterHandler(),
-		gcp.NewGKENodePoolHandler(),
-		gcp.NewCloudRunHandler(),
-		gcp.NewCloudSQLHandler(),
-		gcp.NewBigQueryHandler(),
-		// GCP free resource handlers.
-		gcp.NewComputeNetworkHandler(),
-		gcp.NewComputeSubnetworkHandler(),
-		gcp.NewComputeFirewallHandler(),
-		gcp.NewComputeRouteHandler(),
-		gcp.NewComputeRouterInterfaceHandler(),
-		gcp.NewComputeRouterPeerHandler(),
-		gcp.NewProjectIAMBindingHandler(),
-		gcp.NewProjectIAMMemberHandler(),
-		gcp.NewProjectIAMPolicyHandler(),
-		gcp.NewServiceAccountHandler(),
-		gcp.NewServiceAccountKeyHandler(),
-		gcp.NewServiceAccountIAMBindingHandler(),
-		gcp.NewServiceAccountIAMMemberHandler(),
-		gcp.NewServiceAccountIAMPolicyHandler(),
-		gcp.NewOrganizationIAMBindingHandler(),
-		gcp.NewOrganizationIAMMemberHandler(),
-		gcp.NewFolderIAMBindingHandler(),
-		gcp.NewFolderIAMMemberHandler(),
-		gcp.NewProjectHandler(),
-		gcp.NewFolderHandler(),
-		gcp.NewOrganizationHandler(),
-		gcp.NewProjectMetadataHandler(),
-		gcp.NewMonitoringNotificationChannelHandler(),
-		gcp.NewMonitoringUptimeCheckConfigHandler(),
-		gcp.NewComputeHealthCheckHandler(),
-		gcp.NewComputeBackendBucketHandler(),
-		// Plan 2: Storage handlers.
-		gcp.NewStorageObjectHandler(),
-		// Plan 3: Database handlers.
-		gcp.NewSQLDatabaseHandler(),
-		gcp.NewSpannerHandler(),
-		gcp.NewSpannerDatabaseHandler(),
-		gcp.NewFirestoreHandler(),
-		gcp.NewDatastoreIndexHandler(),
-		gcp.NewBigtableHandler(),
-		gcp.NewBigtableTableHandler(),
-		gcp.NewRedisHandler(),
-		// Plan 4: Networking handlers.
-		gcp.NewComputeAddressHandler(),
-		gcp.NewComputeForwardingRuleHandler(),
-		gcp.NewComputeBackendHandler(),
-		gcp.NewComputeUrlMapHandler(),
-		gcp.NewComputeHttpsProxyHandler(),
-		gcp.NewComputeGlobalForwardingRuleHandler(),
-		gcp.NewDnsHandler(),
-		gcp.NewDnsRecordHandler(),
-		gcp.NewComputeVpnHandler(),
-		gcp.NewComputeRouterHandler(),
-		gcp.NewComputeRouterNatHandler(),
-		// Plan 5: Serverless handlers.
-		gcp.NewCloudfunctionsHandler(),
-		gcp.NewCloudfunctions2Handler(),
-		gcp.NewCloudSchedulerHandler(),
-		gcp.NewPubsubHandler(),
-		gcp.NewPubsubSubscriptionHandler(),
-		gcp.NewCloudTasksHandler(),
-		gcp.NewCloudEndpointsHandler(),
-		// Plan 6: Analytics handlers.
-		gcp.NewBigqueryDatasetHandler(),
-		gcp.NewBigqueryTableHandler(),
-		gcp.NewBigqueryJobHandler(),
-		gcp.NewBigqueryIamHandler(),
-		gcp.NewDataflowHandler(),
-		gcp.NewDataprocHandler(),
-		gcp.NewDataprocJobHandler(),
-		gcp.NewBigtableClusterHandler(),
-		// Plan 7: Container handlers.
-		gcp.NewArtifactRegistryHandler(),
-		// Plan 8: Monitoring handlers.
-		gcp.NewLoggingSinkHandler(),
-		gcp.NewLoggingMetricHandler(),
-		gcp.NewMonitoringAlertHandler(),
-		// Plan 9: AI/ML handlers.
-		gcp.NewVertexAiHandler(),
-		gcp.NewVertexAiModelHandler(),
-		gcp.NewVertexAiEndpointHandler(),
-		gcp.NewMlEngineHandler(),
-		// Plan 10: Developer Tools handlers.
-		gcp.NewCloudBuildHandler(),
-		gcp.NewCloudBuildWorkerHandler(),
-		// Plan 11: Other Services handlers.
-		gcp.NewCloudIotHandler(),
-		gcp.NewComposerHandler(),
-		gcp.NewApigeeHandler(),
-		gcp.NewApigeeEnvironmentHandler(),
-	}
-	if err := registry.RegisterBatch(allHandlers); err != nil {
+	if err := registry.RegisterBatch(allHandlers()); err != nil {
 		return fmt.Errorf("failed to register handlers: %w", err)
 	}
 
@@ -605,6 +345,12 @@ func runEstimate(cmd *cobra.Command, args []string) error {
 	}
 
 	// Create calculator.
+	if estimateVerboseFlag {
+		globalLogger.Info("creating_cost_calculator",
+			"resource_count", len(resourceChanges),
+			"usage_profile", usageProfile != nil,
+		)
+	}
 	calculator, err := estimate.NewCalculator(estimate.Config{
 		Registry:     registry,
 		LookupEngine: lookupEngine,
@@ -615,9 +361,22 @@ func runEstimate(cmd *cobra.Command, args []string) error {
 	}
 
 	// Calculate costs.
+	if estimateVerboseFlag {
+		globalLogger.Info("starting_cost_calculation",
+			"resource_count", len(resourceChanges),
+		)
+	}
 	result, err := calculator.Calculate(ctx, resourceChanges)
 	if err != nil {
 		return fmt.Errorf("failed to calculate costs: %w", err)
+	}
+	if estimateVerboseFlag {
+		globalLogger.Info("cost_calculation_complete",
+			"total_cost", result.TotalCost,
+			"fixed_cost", result.FixedCost,
+			"usage_cost", result.UsageCost,
+			"resource_estimates", len(result.ResourceEstimates),
+		)
 	}
 
 	// Select formatter based on format flag.
@@ -813,7 +572,7 @@ func runUsageComparison(
 	args []string,
 	resourceChanges []parser.ResourceChange,
 	registry *handlers.Registry,
-	lookupEngine *lookup.Engine,
+	lookupEngine lookup.Engine,
 	profileNames string,
 ) error {
 	// Parse profile names.

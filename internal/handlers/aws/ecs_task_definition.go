@@ -34,7 +34,7 @@ func NewECSTaskDefinitionHandler() *ECSTaskDefinitionHandler {
 // EstimateCost estimates the monthly cost for an AWS ECS task definition.
 // For Fargate: calculates cost based on vCPU and memory.
 // For EC2: returns $0 (costs come from underlying EC2 instances).
-func (h *ECSTaskDefinitionHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *ECSTaskDefinitionHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract region.
 	region := h.extractRegion(resourceConfig)
 	if region == "" {

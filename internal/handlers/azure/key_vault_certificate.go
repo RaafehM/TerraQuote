@@ -28,7 +28,7 @@ func NewKeyVaultCertificateHandler() *KeyVaultCertificateHandler {
 // EstimateCost returns $0 with ConfidenceExact for Key Vault Certificate.
 // Certificates have no direct cost - costs come from the parent Key Vault.
 // Operations on certificates are charged at the vault level and require usage profile.
-func (h *KeyVaultCertificateHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *KeyVaultCertificateHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	return &handlers.Estimate{
 		Cost:       0,
 		Confidence: handlers.ConfidenceExact,

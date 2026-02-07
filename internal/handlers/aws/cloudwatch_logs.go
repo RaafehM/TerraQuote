@@ -28,7 +28,7 @@ func NewCloudWatchLogsHandler() *CloudWatchLogsHandler {
 
 // EstimateCost estimates the monthly cost for an AWS CloudWatch Log Group.
 // CloudWatch Logs pricing includes ingestion (first 5 GB/month free) and storage costs.
-func (h *CloudWatchLogsHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *CloudWatchLogsHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract region.
 	region := h.extractRegion(resourceConfig)
 	if region == "" {

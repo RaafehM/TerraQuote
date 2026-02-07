@@ -25,7 +25,7 @@ func NewDataprocJobHandler() *DataprocJobHandler {
 }
 
 // EstimateCost returns $0 with note that costs come from cluster.
-func (h *DataprocJobHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *DataprocJobHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	return &handlers.Estimate{
 		Cost:       0,
 		Confidence: handlers.ConfidenceExact,

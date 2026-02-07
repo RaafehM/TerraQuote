@@ -27,7 +27,7 @@ func NewBigqueryDatasetHandler() *BigqueryDatasetHandler {
 }
 
 // EstimateCost estimates the monthly cost for a BigQuery Dataset.
-func (h *BigqueryDatasetHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *BigqueryDatasetHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract region.
 	region := h.extractRegion(resourceConfig)
 	if region == "" {

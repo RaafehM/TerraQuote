@@ -10,8 +10,6 @@ import (
 	"github.com/raafeh/terraquote/internal/handlers"
 	"github.com/raafeh/terraquote/internal/handlers/aws"
 	"github.com/raafeh/terraquote/internal/pricing"
-	"github.com/raafeh/terraquote/internal/pricing/cache"
-	"github.com/raafeh/terraquote/internal/pricing/lookup"
 )
 
 func TestNewRedshiftHandler(t *testing.T) {
@@ -41,11 +39,7 @@ func TestNewRedshiftHandler(t *testing.T) {
 func TestRedshiftHandler_EstimateCost(t *testing.T) {
 	ctx := context.Background()
 
-	// Create test database and lookup engine.
-	db, err := cache.NewDB(cache.Config{})
-	if err != nil {
-		t.Fatalf("failed to create test database: %v", err)
-	}
+	// Test pricing data.
 
 	// Insert test pricing data for Redshift dc2.large.
 	testPrice := pricing.Price{
@@ -55,9 +49,6 @@ func TestRedshiftHandler_EstimateCost(t *testing.T) {
 		Region:   "us-east-1",
 		Amount:   0.25, // $0.25 per hour
 		Unit:     "Hrs",
-	}
-	if err := db.InsertPricingEntry(testPrice); err != nil {
-		t.Fatalf("failed to insert test price: %v", err)
 	}
 
 	// Insert test pricing data for Redshift ra3.xlplus.
@@ -69,9 +60,6 @@ func TestRedshiftHandler_EstimateCost(t *testing.T) {
 		Amount:   0.25, // $0.25 per hour
 		Unit:     "Hrs",
 	}
-	if err := db.InsertPricingEntry(ra3Price); err != nil {
-		t.Fatalf("failed to insert RA3 price: %v", err)
-	}
 
 	// Insert storage pricing for RA3 nodes.
 	storagePrice := pricing.Price{
@@ -82,11 +70,9 @@ func TestRedshiftHandler_EstimateCost(t *testing.T) {
 		Amount:   0.024, // $0.024 per GB-month
 		Unit:     "GB-Mo",
 	}
-	if err := db.InsertPricingEntry(storagePrice); err != nil {
-		t.Fatalf("failed to insert storage price: %v", err)
-	}
 
-	lookupEngine, err := lookup.NewEngine(lookup.Config{DB: db})
+	// Create test lookup engine with mock pricing.
+	lookupEngine, err := NewAWSTestLookupEngine(testPrice, ra3Price, storagePrice)
 	if err != nil {
 		t.Fatalf("failed to create lookup engine: %v", err)
 	}

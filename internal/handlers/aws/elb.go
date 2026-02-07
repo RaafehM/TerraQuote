@@ -39,7 +39,7 @@ func NewCLBHandler() *ELBHandler {
 
 // EstimateCost estimates the monthly cost for an AWS Load Balancer.
 // It extracts the load balancer type and region from the resource configuration.
-func (h *ELBHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *ELBHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract load balancer type.
 	lbType := h.extractLoadBalancerType(resourceConfig)
 

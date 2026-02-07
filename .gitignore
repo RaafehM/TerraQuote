@@ -32,6 +32,8 @@ go.work.sum
 # .vscode/
 docs/
 bin
+test/smoke/tmp
+test/smoke/bin
 CLAUDE.md
 terraquote
 terraquote-action

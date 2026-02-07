@@ -35,7 +35,7 @@ func (h *DatabricksHandler) UsageCostKeys() []string {
 
 // EstimateCost estimates the monthly cost for an Azure Databricks Workspace.
 // Databricks pricing is based on SKU (standard, premium) and DBU consumption.
-func (h *DatabricksHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *DatabricksHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract location.
 	location := h.extractLocation(resourceConfig)
 	if location == "" {

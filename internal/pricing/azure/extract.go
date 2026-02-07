@@ -104,9 +104,12 @@ func extractPriceFromItem(item PriceItem) (*pricing.Price, error) {
 	}
 
 	// Extract SKU.
-	sku := item.SKUName
+	// For Virtual Machines, prefer ArmSKUName (e.g., "Standard_B1s") as this matches
+	// what Terraform uses in the vm_size attribute. SKUName is human-readable (e.g., "B1S Standard")
+	// which doesn't match the Terraform config.
+	sku := item.ArmSKUName
 	if sku == "" {
-		sku = item.ArmSKUName
+		sku = item.SKUName
 	}
 	if sku == "" {
 		sku = item.MeterName

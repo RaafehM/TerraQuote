@@ -31,7 +31,7 @@ func NewKinesisHandler() *KinesisHandler {
 // EstimateCost estimates the monthly cost for an AWS Kinesis stream.
 // It extracts the shard count and region from the resource configuration.
 // Note: Actual costs depend on data_ingested_gb and data_retrieval_gb from usage profile.
-func (h *KinesisHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *KinesisHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract region.
 	region := h.extractRegion(resourceConfig)
 	if region == "" {

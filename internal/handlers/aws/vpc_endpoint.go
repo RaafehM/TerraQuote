@@ -31,7 +31,7 @@ func NewVPCEndpointHandler() *VPCEndpointHandler {
 // EstimateCost estimates the monthly cost for an AWS VPC Endpoint.
 // Gateway endpoints are free for S3 and DynamoDB, $7.20/month for others.
 // Interface endpoints cost $0.01/hour (~$7.20/month) plus data transfer.
-func (h *VPCEndpointHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *VPCEndpointHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract endpoint type (Gateway or Interface).
 	endpointType := h.extractEndpointType(resourceConfig)
 

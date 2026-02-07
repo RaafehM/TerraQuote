@@ -25,7 +25,7 @@ func NewIAMOpenIDConnectProviderHandler() *IAMOpenIDConnectProviderHandler {
 }
 
 // EstimateCost returns $0 with ConfidenceExact for IAM OpenID Connect Provider (free resource).
-func (h *IAMOpenIDConnectProviderHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *IAMOpenIDConnectProviderHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	return &handlers.Estimate{
 		Cost:       0,
 		Confidence: handlers.ConfidenceExact,

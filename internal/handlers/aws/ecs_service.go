@@ -32,7 +32,7 @@ func NewECSServiceHandler() *ECSServiceHandler {
 // EstimateCost estimates the monthly cost for an AWS ECS service.
 // For Fargate: calculates cost based on vCPU and memory from task definition.
 // For EC2: returns $0 (costs come from underlying EC2 instances).
-func (h *ECSServiceHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *ECSServiceHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract launch type.
 	launchType, ok := getStringValue(resourceConfig, "launch_type")
 	if !ok || launchType == "" {

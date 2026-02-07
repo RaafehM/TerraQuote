@@ -28,7 +28,7 @@ func NewPollyHandler() *PollyHandler {
 
 // EstimateCost estimates the monthly cost for an AWS Polly voice.
 // Polly pricing is per character synthesized.
-func (h *PollyHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *PollyHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	region := h.extractRegion(resourceConfig)
 	if region == "" {
 		region = "us-east-1"

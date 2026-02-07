@@ -25,7 +25,7 @@ func NewAvailabilitySetHandler() *AvailabilitySetHandler {
 }
 
 // EstimateCost returns $0 with ConfidenceExact for Availability Set (free resource).
-func (h *AvailabilitySetHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *AvailabilitySetHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	return &handlers.Estimate{
 		Cost:       0,
 		Confidence: handlers.ConfidenceExact,

@@ -31,7 +31,7 @@ func NewAPIGatewayHandler() *APIGatewayHandler {
 // EstimateCost estimates the monthly cost for an AWS API Gateway REST API.
 // Base cost is $0 (free tier covers first 1M requests/month).
 // Actual costs depend on request volume and cache size.
-func (h *APIGatewayHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *APIGatewayHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract region.
 	region := h.extractRegion(resourceConfig)
 	if region == "" {

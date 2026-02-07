@@ -12,14 +12,11 @@ import (
 	"github.com/raafeh/terraquote/internal/handlers/aws"
 	"github.com/raafeh/terraquote/internal/parser"
 	"github.com/raafeh/terraquote/internal/pricing"
-	"github.com/raafeh/terraquote/internal/pricing/cache"
-	"github.com/raafeh/terraquote/internal/pricing/lookup"
 )
 
 func TestNewCalculator(t *testing.T) {
 	registry := handlers.NewRegistry()
-	db, _ := cache.NewDB(cache.Config{})
-	lookupEngine, _ := lookup.NewEngine(lookup.Config{DB: db})
+	lookupEngine, _ := NewEmptyTestLookupEngine()
 
 	tests := []struct {
 		name    string
@@ -76,13 +73,7 @@ func TestNewCalculator(t *testing.T) {
 func TestCalculator_Calculate(t *testing.T) {
 	ctx := context.Background()
 
-	// Create test database and lookup engine.
-	db, err := cache.NewDB(cache.Config{})
-	if err != nil {
-		t.Fatalf("failed to create test database: %v", err)
-	}
-
-	// Insert test pricing data.
+	// Test pricing data.
 	testPrice := pricing.Price{
 		Provider: "aws",
 		Service:  "ec2",
@@ -91,11 +82,9 @@ func TestCalculator_Calculate(t *testing.T) {
 		Amount:   0.0104,
 		Unit:     "Hrs",
 	}
-	if err := db.InsertPricingEntry(testPrice); err != nil {
-		t.Fatalf("failed to insert test price: %v", err)
-	}
 
-	lookupEngine, err := lookup.NewEngine(lookup.Config{DB: db})
+	// Create test lookup engine with mock pricing.
+	lookupEngine, err := NewAWSTestLookupEngine(testPrice)
 	if err != nil {
 		t.Fatalf("failed to create lookup engine: %v", err)
 	}

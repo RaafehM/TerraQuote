@@ -29,7 +29,7 @@ func NewRoute53ZoneHandler() *Route53ZoneHandler {
 // EstimateCost estimates the monthly cost for an AWS Route53 Hosted Zone.
 // Public and private hosted zones both cost $0.50/month.
 // Query costs are handled via usage-based cost modeling.
-func (h *Route53ZoneHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine *lookup.Engine) (*handlers.Estimate, error) {
+func (h *Route53ZoneHandler) EstimateCost(ctx context.Context, resourceConfig map[string]interface{}, lookupEngine lookup.Engine) (*handlers.Estimate, error) {
 	// Extract zone type (public vs private).
 	zoneType := h.extractZoneType(resourceConfig)
 
