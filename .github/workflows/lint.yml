@@ -29,11 +29,12 @@ jobs:
       - name: Install golangci-lint
         uses: golangci/golangci-lint-action@v9
         with:
-          version: latest
+          version: v1.64.8
 
       - name: Run golangci-lint
         uses: golangci/golangci-lint-action@v9
         with:
+          version: v1.64.8
           args: --timeout=5m
 
       - name: Check code formatting
