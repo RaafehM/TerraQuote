@@ -22,20 +22,20 @@ jobs:
       - name: Set up Go
         uses: actions/setup-go@v6
         with:
-          go-version: '1.21'
+          go-version: '1.24'
 
       - name: Verify Go version
         run: |
           go version
-          # Verify Go 1.21 or higher is installed
+          # Verify Go 1.24 or higher is installed
           GO_VERSION=$(go version | awk '{print $3}' | sed 's/go//')
           GO_MAJOR=$(echo $GO_VERSION | cut -d. -f1)
           GO_MINOR=$(echo $GO_VERSION | cut -d. -f2)
-          if [ "$GO_MAJOR" -lt 1 ] || ([ "$GO_MAJOR" -eq 1 ] && [ "$GO_MINOR" -lt 21 ]); then
-            echo "Error: Go version $GO_VERSION is too old. Required: 1.21+"
+          if [ "$GO_MAJOR" -lt 1 ] || ([ "$GO_MAJOR" -eq 1 ] && [ "$GO_MINOR" -lt 24 ]); then
+            echo "Error: Go version $GO_VERSION is too old. Required: 1.24+"
             exit 1
           fi
-          echo "Go version $GO_VERSION is acceptable (requires 1.21+)"
+          echo "Go version $GO_VERSION is acceptable (requires 1.24+)"
 
       - name: Install dependencies
         run: go mod download
