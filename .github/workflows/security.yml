@@ -36,7 +36,7 @@ jobs:
           args: '-no-fail -fmt json -out gosec-report.json ./...'
 
       - name: Upload gosec results
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: gosec-report
           path: gosec-report.json
