@@ -2,12 +2,10 @@ package main
 
 import (
 	"context"
-	"encoding/json"
 	"fmt"
 	"io"
 	"os"
 	"strings"
-	"time"
 
 	"golang.org/x/text/cases"
 	"golang.org/x/text/language"
@@ -162,30 +160,6 @@ func runEstimate(cmd *cobra.Command, args []string) error {
 	// Extract resource changes.
 	resourceChanges := parser.ExtractResourceChanges(plan)
 
-	// #region agent log
-	{
-		payload := map[string]interface{}{
-			"sessionId":    "debug-session",
-			"runId":        "pre-fix",
-			"hypothesisId": "H1",
-			"location":     "cmd/terraquote/estimate.go:165",
-			"message":      "plan_resource_changes_summary",
-			"data": map[string]interface{}{
-				"plan_format_version":   plan.FormatVersion,
-				"terraform_version":     plan.TerraformVersion,
-				"resource_changes_count": len(resourceChanges),
-			},
-			"timestamp": time.Now().UnixMilli(),
-		}
-		if b, err := json.Marshal(payload); err == nil {
-			if f, err := os.OpenFile("/Users/raafeh/Documents/Projects/TerraQuote/.cursor/debug.log", os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0644); err == nil {
-				_, _ = f.Write(append(b, '\n'))
-				_ = f.Close()
-			}
-		}
-	}
-	// #endregion
-
 	if estimateVerboseFlag {
 		logger := globalLogger.With("plan_file", planFile)
 		logger.Info("parsing_plan_file",
@@ -265,30 +239,6 @@ func runEstimate(cmd *cobra.Command, args []string) error {
 			}
 		}
 	}
-
-	// #region agent log
-	{
-		payload := map[string]interface{}{
-			"sessionId":    "debug-session",
-			"runId":        "pre-fix",
-			"hypothesisId": "H3",
-			"location":     "cmd/terraquote/estimate.go:243",
-			"message":      "provider_clients_summary",
-			"data": map[string]interface{}{
-				"aws_client":   awsClient != nil,
-				"azure_client": azureClient != nil,
-				"gcp_client":   gcpClient != nil,
-			},
-			"timestamp": time.Now().UnixMilli(),
-		}
-		if b, err := json.Marshal(payload); err == nil {
-			if f, err := os.OpenFile("/Users/raafeh/Documents/Projects/TerraQuote/.cursor/debug.log", os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0644); err == nil {
-				_, _ = f.Write(append(b, '\n'))
-				_ = f.Close()
-			}
-		}
-	}
-	// #endregion
 
 	// Check if we have at least one provider client.
 	if awsClient == nil && azureClient == nil && gcpClient == nil {

@@ -5,10 +5,7 @@ package estimate
 
 import (
 	"context"
-	"encoding/json"
 	"fmt"
-	"os"
-	"time"
 
 	"github.com/raafeh/terraquote/internal/handlers"
 	"github.com/raafeh/terraquote/internal/parser"
@@ -125,28 +122,6 @@ func (c *Calculator) Calculate(ctx context.Context, resourceChanges []parser.Res
 		UnknownResources:  make([]string, 0),
 	}
 
-	// #region agent log
-	{
-		payload := map[string]interface{}{
-			"sessionId":    "debug-session",
-			"runId":        "pre-fix",
-			"hypothesisId": "H1",
-			"location":     "internal/estimate/calculator.go:129",
-			"message":      "calculator_start",
-			"data": map[string]interface{}{
-				"resource_changes_count": len(resourceChanges),
-			},
-			"timestamp": time.Now().UnixMilli(),
-		}
-		if b, err := json.Marshal(payload); err == nil {
-			if f, err := os.OpenFile("/Users/raafeh/Documents/Projects/TerraQuote/.cursor/debug.log", os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0644); err == nil {
-				_, _ = f.Write(append(b, '\n'))
-				_ = f.Close()
-			}
-		}
-	}
-	// #endregion
-
 	// Create coverage tracker.
 	coverageTracker := handlers.NewCoverageTracker()
 
@@ -154,7 +129,7 @@ func (c *Calculator) Calculate(ctx context.Context, resourceChanges []parser.Res
 	unknownTypes := make(map[string]bool)
 
 	// Process each resource change.
-	for idx, change := range resourceChanges {
+	for _, change := range resourceChanges {
 		resourceEstimate := ResourceEstimate{
 			Address: change.Address,
 			Type:    change.Type,
@@ -192,31 +167,6 @@ func (c *Calculator) Calculate(ctx context.Context, resourceChanges []parser.Res
 			}
 			result.ResourceEstimates = append(result.ResourceEstimates, resourceEstimate)
 
-			// #region agent log
-			if idx < 5 {
-				payload := map[string]interface{}{
-					"sessionId":    "debug-session",
-					"runId":        "pre-fix",
-					"hypothesisId": "H2",
-					"location":     "internal/estimate/calculator.go:179",
-					"message":      "resource_handler_missing",
-					"data": map[string]interface{}{
-						"address":       change.Address,
-						"type":          change.Type,
-						"actions":       change.Change.Actions,
-						"handler_found": false,
-					},
-					"timestamp": time.Now().UnixMilli(),
-				}
-				if b, err := json.Marshal(payload); err == nil {
-					if f, err := os.OpenFile("/Users/raafeh/Documents/Projects/TerraQuote/.cursor/debug.log", os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0644); err == nil {
-						_, _ = f.Write(append(b, '\n'))
-						_ = f.Close()
-					}
-				}
-			}
-			// #endregion
-
 			// Track unknown resource type.
 			if !unknownTypes[change.Type] {
 				unknownTypes[change.Type] = true
@@ -248,36 +198,6 @@ func (c *Calculator) Calculate(ctx context.Context, resourceChanges []parser.Res
 		} else {
 			resourceEstimate.Estimate = estimate
 		}
-
-		// #region agent log
-		if idx < 5 {
-			payload := map[string]interface{}{
-				"sessionId":    "debug-session",
-				"runId":        "pre-fix",
-				"hypothesisId": "H4",
-				"location":     "internal/estimate/calculator.go:213",
-				"message":      "resource_estimate_result",
-				"data": map[string]interface{}{
-					"address":         change.Address,
-					"type":            change.Type,
-					"actions":         change.Change.Actions,
-					"handler_found":   true,
-					"config_key_count": len(resourceConfig),
-					"estimate_cost":   estimate.Cost,
-					"confidence":      string(estimate.Confidence),
-					"source":          string(estimate.Source),
-					"details":         estimate.Details,
-				},
-				"timestamp": time.Now().UnixMilli(),
-			}
-			if b, err := json.Marshal(payload); err == nil {
-				if f, err := os.OpenFile("/Users/raafeh/Documents/Projects/TerraQuote/.cursor/debug.log", os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0644); err == nil {
-					_, _ = f.Write(append(b, '\n'))
-					_ = f.Close()
-				}
-			}
-		}
-		// #endregion
 
 		// Calculate usage costs if usage profile is provided.
 		var usageCost *usage.ResourceUsageCost
@@ -319,38 +239,6 @@ func (c *Calculator) Calculate(ctx context.Context, resourceChanges []parser.Res
 
 	// Generate coverage report.
 	result.CoverageReport = coverageTracker.GenerateReport()
-
-	// #region agent log
-	{
-		unknownSample := result.UnknownResources
-		if len(unknownSample) > 10 {
-			unknownSample = unknownSample[:10]
-		}
-		payload := map[string]interface{}{
-			"sessionId":    "debug-session",
-			"runId":        "pre-fix",
-			"hypothesisId": "H2",
-			"location":     "internal/estimate/calculator.go:249",
-			"message":      "calculator_summary",
-			"data": map[string]interface{}{
-				"total_cost":              result.TotalCost,
-				"fixed_cost":              result.FixedCost,
-				"usage_cost":              result.UsageCost,
-				"resource_estimates":      len(result.ResourceEstimates),
-				"unknown_resources_count": len(result.UnknownResources),
-				"unknown_resources":       unknownSample,
-				"confidence":              string(result.Confidence),
-			},
-			"timestamp": time.Now().UnixMilli(),
-		}
-		if b, err := json.Marshal(payload); err == nil {
-			if f, err := os.OpenFile("/Users/raafeh/Documents/Projects/TerraQuote/.cursor/debug.log", os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0644); err == nil {
-				_, _ = f.Write(append(b, '\n'))
-				_ = f.Close()
-			}
-		}
-	}
-	// #endregion
 
 	return result, nil
 }

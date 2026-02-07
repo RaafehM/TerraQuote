@@ -2,13 +2,11 @@ package main
 
 import (
 	"context"
-	"encoding/json"
 	"fmt"
 	"io"
 	"os"
 	"path/filepath"
 	"strings"
-	"time"
 
 	"github.com/hashicorp/hcl/v2"
 	"github.com/raafeh/terraquote/internal/estimate"
@@ -189,40 +187,6 @@ func runCheck(cmd *cobra.Command, args []string) error {
 		fmt.Fprintf(os.Stderr, "Warning: %s\n", warning)
 	}
 
-	// #region agent log
-	{
-		warningsSample := warnings
-		if len(warningsSample) > 10 {
-			warningsSample = warningsSample[:10]
-		}
-		payload := map[string]interface{}{
-			"sessionId":    "debug-session",
-			"runId":        "pre-fix",
-			"hypothesisId": "H1",
-			"location":     "cmd/terraquote/check.go:196",
-			"message":      "hcl_resource_changes_summary",
-			"data": map[string]interface{}{
-				"path":                    path,
-				"resource_changes_count":  len(resourceChanges),
-				"warnings_count":          len(warnings),
-				"warnings_sample":         warningsSample,
-				"resolved_vars_count":     len(resolvedVars),
-				"unresolved_vars_count":   len(unresolvedVars),
-				"exclude_modules":         checkExcludeModulesFlag,
-				"parsed_hcl_files_count":  len(hclFiles),
-				"hcl_files_is_dir":        info.IsDir(),
-			},
-			"timestamp": time.Now().UnixMilli(),
-		}
-		if b, err := json.Marshal(payload); err == nil {
-			if f, err := os.OpenFile("/Users/raafeh/Documents/Projects/TerraQuote/.cursor/debug.log", os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0644); err == nil {
-				_, _ = f.Write(append(b, '\n'))
-				_ = f.Close()
-			}
-		}
-	}
-	// #endregion
-
 	if len(resourceChanges) == 0 {
 		fmt.Println("No resources found in HCL files.")
 		return nil
@@ -255,33 +219,6 @@ func runCheck(cmd *cobra.Command, args []string) error {
 	if err != nil {
 		return fmt.Errorf("failed to calculate costs: %w", err)
 	}
-
-	// #region agent log
-	{
-		payload := map[string]interface{}{
-			"sessionId":    "debug-session",
-			"runId":        "pre-fix",
-			"hypothesisId": "H2",
-			"location":     "cmd/terraquote/check.go:234",
-			"message":      "hcl_cost_calculation_summary",
-			"data": map[string]interface{}{
-				"total_cost":              result.TotalCost,
-				"fixed_cost":              result.FixedCost,
-				"usage_cost":              result.UsageCost,
-				"resource_estimates":      len(result.ResourceEstimates),
-				"unknown_resources_count": len(result.UnknownResources),
-				"confidence":              string(result.Confidence),
-			},
-			"timestamp": time.Now().UnixMilli(),
-		}
-		if b, err := json.Marshal(payload); err == nil {
-			if f, err := os.OpenFile("/Users/raafeh/Documents/Projects/TerraQuote/.cursor/debug.log", os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0644); err == nil {
-				_, _ = f.Write(append(b, '\n'))
-				_ = f.Close()
-			}
-		}
-	}
-	// #endregion
 
 	// Calculate confidence.
 	confidence := parser.CalculateHCLConfidence(resourceChanges, unresolvedVars)
