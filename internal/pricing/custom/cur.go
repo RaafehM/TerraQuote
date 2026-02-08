@@ -69,7 +69,7 @@ func (i *CURImporter) ImportFromReader(reader io.Reader) (*PricingFile, error) {
 	pricingMap := make(map[string]*pricingEntry)
 
 	// Read data rows.
-	lineNum := 2 // Start at 2 (after header)
+	lineNum := 2 // Start at 2 (after header).
 	for {
 		record, err := csvReader.Read()
 		if err == io.EOF {
@@ -176,7 +176,7 @@ func (i *CURImporter) extractPricingFromRow(record []string, indices columnIndic
 	}
 	productCode := record[indices.productCode]
 	if productCode == "" {
-		return nil, nil // Skip empty rows
+		return nil, nil // Skip empty rows.
 	}
 
 	// Parse cost.
@@ -217,13 +217,13 @@ func (i *CURImporter) extractPricingFromRow(record []string, indices columnIndic
 	}
 
 	// Extract unit.
-	unit := "Hrs" // Default
+	unit := "Hrs" // Default.
 	if indices.unit < len(record) && record[indices.unit] != "" {
 		unit = record[indices.unit]
 	}
 
 	// Extract region.
-	region := "us-east-1" // Default
+	region := "us-east-1" // Default.
 	if indices.region < len(record) && record[indices.region] != "" {
 		region = i.normalizeRegion(record[indices.region])
 	}
@@ -311,7 +311,7 @@ func (i *CURImporter) buildPricingFile(pricingMap map[string]*pricingEntry) *Pri
 	// Group entries by provider and service.
 	for _, entry := range pricingMap {
 		if entry.sku == "" {
-			continue // Skip entries without SKU
+			continue // Skip entries without SKU.
 		}
 
 		// Initialize provider map if needed.

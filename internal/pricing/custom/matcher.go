@@ -97,41 +97,41 @@ func (m *Matcher) Match(req MatchRequest, listPrice float64) *MatchResult {
 		evalDate = *req.Date
 	}
 
-	// 1. Try custom SKU override (exact region match)
+	// 1. Try custom SKU override (exact region match).
 	if result := m.matchOverride(req, evalDate, false); result != nil {
 		return result
 	}
 
-	// 2. Try custom SKU override (wildcard region)
+	// 2. Try custom SKU override (wildcard region).
 	if result := m.matchOverride(req, evalDate, true); result != nil {
 		return result
 	}
 
-	// 3. Try partner pricing override
+	// 3. Try partner pricing override.
 	if m.file.PartnerPricing != nil && string(req.Provider) == m.file.PartnerPricing.Provider {
 		if result := m.matchPartnerOverride(req, evalDate); result != nil {
 			return result
 		}
 	}
 
-	// 4. Try enterprise discount
+	// 4. Try enterprise discount.
 	if discount := m.getEnterpriseDiscount(string(req.Provider), req.Service); discount > 0 {
 		discountedPrice := listPrice * (1 - discount/100)
 		return &MatchResult{
 			Price:  discountedPrice,
-			Unit:   "", // Unit comes from list price
+			Unit:   "", // Unit comes from list price.
 			Source: SourceEnterpriseDiscount,
 			Found:  true,
 		}
 	}
 
-	// 5. Try partner discount
+	// 5. Try partner discount.
 	if m.file.PartnerPricing != nil && string(req.Provider) == m.file.PartnerPricing.Provider {
 		if discount := m.file.PartnerPricing.Discounts[req.Service]; discount > 0 {
 			discountedPrice := listPrice * (1 - discount/100)
 			return &MatchResult{
 				Price:  discountedPrice,
-				Unit:   "", // Unit comes from list price
+				Unit:   "", // Unit comes from list price.
 				Source: SourcePartnerDiscount,
 				Found:  true,
 			}

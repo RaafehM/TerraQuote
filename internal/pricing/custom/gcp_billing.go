@@ -155,7 +155,7 @@ func (i *GCPBillingImporter) extractPricingFromRow(record []string, indices gcpC
 	}
 	skuID := record[indices.skuID]
 	if skuID == "" {
-		return nil, nil // Skip empty rows
+		return nil, nil // Skip empty rows.
 	}
 
 	// Parse unit price.
@@ -193,13 +193,13 @@ func (i *GCPBillingImporter) extractPricingFromRow(record []string, indices gcpC
 	sku := i.extractGCPSKU(skuID, skuDesc, service)
 
 	// Extract unit (default to "Hrs" for compute, "GB-Mo" for storage).
-	unit := "Hrs" // Default
+	unit := "Hrs" // Default.
 	if strings.Contains(strings.ToLower(skuDesc), "storage") || strings.Contains(strings.ToLower(skuDesc), "gb") {
 		unit = "GB-Mo"
 	}
 
 	// Extract region.
-	region := "us-central1" // Default
+	region := "us-central1" // Default.
 	if indices.region < len(record) && record[indices.region] != "" {
 		region = i.normalizeGCPRegion(record[indices.region])
 	}
@@ -259,7 +259,7 @@ func (i *GCPBillingImporter) extractGCPSKU(skuID, skuDesc, service string) strin
 				if strings.Contains(part, "standard") || strings.Contains(part, "highmem") || strings.Contains(part, "highcpu") {
 					// Try to construct machine type.
 					if strings.Contains(part, "standard") {
-						return "n1-standard-1" // Default, could be improved with better parsing
+						return "n1-standard-1" // Default, could be improved with better parsing.
 					}
 				}
 			}
@@ -289,7 +289,7 @@ func (i *GCPBillingImporter) buildPricingFileFromGCP(pricingMap map[string]*gcpP
 	// Group entries by provider and service.
 	for _, entry := range pricingMap {
 		if entry.sku == "" {
-			continue // Skip entries without SKU
+			continue // Skip entries without SKU.
 		}
 
 		// Initialize provider map if needed.
