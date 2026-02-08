@@ -66,8 +66,8 @@ changelog:
 
 release:
   github:
-    owner: raafeh
-    name: terraquote
+    owner: RaafehM
+    name: TerraQuote
   draft: false
   prerelease: 'false'
   name_template: "{{.Version}}"
