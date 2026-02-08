@@ -44,7 +44,7 @@ jobs:
         run: make lint
 
       - name: Run tests
-        run: make test
+        run: go test -tags=unit ./...
 
       - name: Check documentation
         run: make check-docs
