@@ -72,5 +72,3 @@ func init() {
 	globalLogger = logging.NewLogger(config)
 	logging.SetDefault(globalLogger)
 }
-
-// Test comment

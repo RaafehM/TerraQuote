@@ -94,7 +94,7 @@ func init() {
 	rootCmd.AddCommand(estimateCmd)
 
 	// Estimate command flags.
-	estimateCmd.Flags().StringVar(&estimateFormatFlag, "format", "table", "Output format (table, json, detailed)")
+	estimateCmd.Flags().StringVar(&estimateFormatFlag, "format", "table", "Output format (table, json, detailed, github, gitlab, azure-devops, bitbucket, jenkins, auto)")
 	estimateCmd.Flags().StringVar(&estimateOutputFlag, "output", "", "Output file path (default: stdout)")
 	estimateCmd.Flags().BoolVar(&estimateVerboseFlag, "verbose", false, "Enable verbose output with detailed step-by-step logging (resource processing, API calls, parsing, prices)")
 	estimateCmd.Flags().StringVar(&estimateUsageProfile, "usage-profile", "", "Usage profile (low, medium, high) for usage-based cost modeling")
