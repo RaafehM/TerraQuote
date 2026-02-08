@@ -26,8 +26,7 @@ jobs:
       - name: Calculate next version
         id: version
         run: |
-          chmod +x .github/scripts/calculate-version.sh
-          NEXT_VERSION=$(.github/scripts/calculate-version.sh)
+          NEXT_VERSION=$(bash .github/scripts/calculate-version.sh)
           echo "next_version=$NEXT_VERSION" >> "$GITHUB_OUTPUT"
 
       - name: Configure Git identity
@@ -50,15 +49,14 @@ jobs:
       - name: Generate release notes
         id: notes
         run: |
-          chmod +x .github/scripts/generate-release-notes.sh
-          .github/scripts/generate-release-notes.sh > release-notes.md
-          echo "notes_path=release-notes.md" >> "$GITHUB_OUTPUT"
+          bash .github/scripts/generate-release-notes.sh > "$RUNNER_TEMP/release-notes.md"
+          echo "RELEASE_NOTES_PATH=$RUNNER_TEMP/release-notes.md" >> "$GITHUB_ENV"
 
       - name: Set up Goreleaser
         uses: goreleaser/goreleaser-action@v6
         with:
           version: latest
-          args: release --clean --release-notes release-notes.md
+          args: release --clean --release-notes ${{ env.RELEASE_NOTES_PATH }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GORELEASER_CURRENT_TAG: ${{ steps.version.outputs.next_version }}
