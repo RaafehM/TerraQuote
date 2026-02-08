@@ -193,7 +193,7 @@ func (i *AzureBillingImporter) extractPricingFromCSVRow(record []string, indices
 	}
 	meterID := record[indices.meterID]
 	if meterID == "" {
-		return nil, nil // Skip empty rows
+		return nil, nil // Skip empty rows.
 	}
 
 	// Parse unit price.
@@ -222,13 +222,13 @@ func (i *AzureBillingImporter) extractPricingFromCSVRow(record []string, indices
 	sku := i.extractAzureSKU(meterName, meterID, service)
 
 	// Extract unit.
-	unit := "Hrs" // Default
+	unit := "Hrs" // Default.
 	if indices.unitOfMeasure < len(record) && record[indices.unitOfMeasure] != "" {
 		unit = record[indices.unitOfMeasure]
 	}
 
 	// Extract region.
-	region := "eastus" // Default
+	region := "eastus" // Default.
 	if indices.resourceLocation < len(record) && record[indices.resourceLocation] != "" {
 		region = i.normalizeAzureRegion(record[indices.resourceLocation])
 	}
@@ -248,7 +248,7 @@ func (i *AzureBillingImporter) extractPricingFromJSONRecord(record map[string]in
 	// Get MeterId.
 	meterID, ok := getStringField(record, "MeterId", "meter_id", "meterId")
 	if !ok || meterID == "" {
-		return nil, nil // Skip empty rows
+		return nil, nil // Skip empty rows.
 	}
 
 	// Parse unit price.
@@ -265,13 +265,13 @@ func (i *AzureBillingImporter) extractPricingFromJSONRecord(record map[string]in
 	sku := i.extractAzureSKU(meterName, meterID, service)
 
 	// Extract unit.
-	unit := "Hrs" // Default
+	unit := "Hrs" // Default.
 	if unitStr, ok := getStringField(record, "UnitOfMeasure", "unit_of_measure", "unitOfMeasure"); ok {
 		unit = unitStr
 	}
 
 	// Extract region.
-	region := "eastus" // Default
+	region := "eastus" // Default.
 	if regionStr, ok := getStringField(record, "ResourceLocation", "resource_location", "location"); ok {
 		region = i.normalizeAzureRegion(regionStr)
 	}
@@ -360,7 +360,7 @@ func (i *AzureBillingImporter) buildPricingFileFromAzure(pricingMap map[string]*
 	// Group entries by provider and service.
 	for _, entry := range pricingMap {
 		if entry.sku == "" {
-			continue // Skip entries without SKU
+			continue // Skip entries without SKU.
 		}
 
 		// Initialize provider map if needed.
