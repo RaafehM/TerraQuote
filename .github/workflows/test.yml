@@ -32,9 +32,22 @@ jobs:
       - name: Install dependencies
         run: go mod download
 
-      - name: Run tests with coverage
+      - name: Set up GCP credentials
+        env:
+          GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
         run: |
-          go test -v -race -coverprofile=coverage.out -covermode=atomic ./...
+          if [ -n "$GCP_SA_KEY" ]; then
+            echo "$GCP_SA_KEY" > "$RUNNER_TEMP/gcp-sa-key.json"
+            echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/gcp-sa-key.json" >> "$GITHUB_ENV"
+          fi
+
+      - name: Run tests with coverage
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          GCP_PROJECT_ID: ${{ secrets.GCP_PROJECT_ID }}
+        run: |
+          go test -v -race -tags=unit -coverprofile=coverage.out -covermode=atomic ./...
 
       - name: Generate coverage report
         run: |
@@ -47,5 +60,9 @@ jobs:
           path: coverage.html
 
       - name: Run integration tests
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          GCP_PROJECT_ID: ${{ secrets.GCP_PROJECT_ID }}
         run: |
           go test -v -tags=integration ./test/integration/... || echo "Integration tests skipped (require network/credentials)"
