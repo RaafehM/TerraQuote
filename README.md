@@ -48,6 +48,8 @@ cd terraquote
 go build -o bin/terraquote ./cmd/terraquote
 ```
 
+Run with `./bin/terraquote` from the project root, or add `bin` to your PATH and use `terraquote` directly.
+
 ### Basic Usage
 
 #### Estimate Costs from a Terraform Plan
@@ -87,6 +89,8 @@ terraquote estimate plan.json --usage-profile medium
 # Compare multiple usage scenarios
 terraquote estimate plan.json --compare-usage low,medium,high
 ```
+
+For CI cost gates use `--threshold-monthly` or `--threshold-percentage` with `--threshold-action fail|warn`. For offline or air-gapped use, run `terraquote estimate plan.json --offline` (see [Air-Gapped](guides/users/air-gapped/README.md)).
 
 ## Output Formats
 

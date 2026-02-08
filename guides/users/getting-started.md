@@ -30,9 +30,13 @@ What you get:
 
 ## Directly from HCL (No Plan)
 
+Point terraquote at a directory containing your `.tf` files (e.g. current directory or a module path):
+
 ```bash
-./bin/terraquote check ./examples --var-file=prod.tfvars --format json
+./bin/terraquote check . --var-file=prod.tfvars --format json
 ```
+
+If the binary is in your PATH, you can run `terraquote` instead of `./bin/terraquote`.
 
 ## Prepare Pricing Cache (Recommended)
 
